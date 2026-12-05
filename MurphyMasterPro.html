@@ -1186,11 +1186,12 @@ function expandAbbreviationsForSpeech(text) {
   var list = getMergedAbbrList();
   list.forEach(function(item) {
     var escaped = escapeRegexLiteral(item.key);
-    var pattern = /^[A-Za-z0-9]+$/.test(item.key)
+    var isWordOnly = /^[A-Za-z0-9]+$/.test(item.key);
+    var pattern = isWordOnly
       ? new RegExp("\\b" + escaped + "\\b", "g")
       : new RegExp("(^|[\\s(+/])" + escaped + "(?=$|[\\s)+/,.:;?!])", "g");
-    s = s.replace(pattern, function(full, prefix) {
-      return (prefix || "") + item.val;
+    s = s.replace(pattern, function(full, p1) {
+      return isWordOnly ? item.val : ((p1 || "") + item.val);
     });
   });
   return s;
@@ -1224,11 +1225,11 @@ function segmentMixedLanguageRuns(text, baseLang) {
   while ((m = enTermRegex.exec(text)) !== null) {
     var viPart = text.slice(lastIdx, m.index).trim();
     if (viPart) {
-      out.push({ text: viPart, lang: "vi-VN", pauseAfter: 110 });
+      out.push({ text: viPart, lang: "vi-VN", pauseAfter: 160 });
     }
     var enPart = m[1].replace(/^'|'$/g, "").trim();
     if (enPart) {
-      out.push({ text: enPart, lang: "en-US", pauseAfter: 110 });
+      out.push({ text: enPart, lang: "en-US", pauseAfter: 160 });
     }
     lastIdx = enTermRegex.lastIndex;
   }
@@ -1315,7 +1316,10 @@ function createUtteranceForPart(part, rateOverride, accentOverride) {
       : (voices.find(function(v) { return v.voiceURI === appState.audioPrefs.enVoiceURI; }) ||
          voices.find(function(v) { return v.lang && v.lang.indexOf(targetAccent) !== -1; }) ||
          voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; }));
-    if (chosenEn) utter.voice = chosenEn;
+    if (chosenEn) {
+      utter.voice = chosenEn;
+      utter.lang = chosenEn.lang || targetAccent;
+    }
   }
 
   utter.rate = rateOverride !== null && rateOverride !== undefined ? rateOverride : (parseFloat(appState.audioPrefs.rate) || 1.0);
