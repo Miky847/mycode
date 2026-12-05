@@ -4,10 +4,15 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>MurphyMaster Pro — Ngữ Pháp Tiếng Anh Raymond Murphy</title>
+<meta name="description" content="Ứng dụng học ngữ pháp tiếng Anh tương tác MurphyMaster Pro (16 chuyên đề cốt lõi English Grammar in Use — Raymond Murphy) với bộ đọc song ngữ, luyện tập, trò chơi, phát âm US/UK và ôn thẻ SRS.">
+<meta property="og:title" content="MurphyMaster Pro — Ngữ Pháp Tiếng Anh Raymond Murphy">
+<meta property="og:description" content="Học 16 chuyên đề ngữ pháp tiếng Anh cốt lõi tương tác, hỗ trợ đọc song ngữ chạy nền, luyện tập, phát âm US/UK và ôn thẻ SRS.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ctext x='50%25' y='54%25' dominant-baseline='middle' text-anchor='middle' font-size='34' font-family='Arial' fill='%2338bdf8'%3EM%3C/text%3E%3C/svg%3E">
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #0f172a;
@@ -25,8 +30,9 @@
   }
   * {
     box-sizing: border-box;
-    font-family: 'Be Vietnam Pro', 'Inter', system-ui, -apple-system, sans-serif;
+    font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
   }
+  .hidden { display: none !important; }
   body {
     background-color: var(--bg);
     color: var(--text);
@@ -840,7 +846,8 @@ var appState = {
     volume: 1.0,
     autoNext: true,
     keepWakeLock: true,
-    showSettings: false
+    showSettings: false,
+    customAbbrs: ""
   },
   audioBookmark: null
 };
@@ -1038,6 +1045,18 @@ async function applyWakeLockPreference() {
   }
 }
 
+function saveCustomAbbreviations() {
+  var el = document.getElementById("custom-abbr-input");
+  if (!el) return;
+  appState.audioPrefs.customAbbrs = el.value;
+  saveState();
+  var st = document.getElementById("custom-abbr-status");
+  if (st) {
+    st.textContent = "✅ Đã lưu danh sách từ viết tắt!";
+    setTimeout(function() { st.textContent = ""; }, 2500);
+  }
+}
+
 function toggleWakeLockSetting() {
   appState.audioPrefs.keepWakeLock = !appState.audioPrefs.keepWakeLock;
   saveAppState();
@@ -1116,13 +1135,77 @@ function isVietnameseSegment(str) {
   return /\b(khong|nhung|hoac|khi|neu|thi|cua|cho|voi|trong|ngoai|sau|truoc|hanh dong|su that|thoi quen|hien tai|qua khu|tuong lai|vi du|dung|sai|cam|khac|nguoi|vat)\b/i.test(str);
 }
 
+var DEFAULT_TTS_ABBR_LIST = [
+  { key: "V(s/es)", val: "Verb s or e s" },
+  { key: "V2/V-ed", val: "Verb 2 or Verb e d" },
+  { key: "V3/V-ed", val: "Verb 3 or Verb e d" },
+  { key: "V2/were", val: "Verb 2 or were" },
+  { key: "To-inf", val: "To infinitive" },
+  { key: "Bare-inf", val: "Bare infinitive" },
+  { key: "V-ing", val: "Verb ing" },
+  { key: "V-ed", val: "Verb e d" },
+  { key: "Wh-", val: "W H word" },
+  { key: "Adj", val: "Adjective" },
+  { key: "Adv", val: "Adverb" },
+  { key: "V1", val: "Verb 1" },
+  { key: "V2", val: "Verb 2" },
+  { key: "V3", val: "Verb 3" },
+  { key: "S", val: "Subject" },
+  { key: "V", val: "Verb" },
+  { key: "O", val: "Object" },
+  { key: "N", val: "Noun" }
+];
+
+function escapeRegexLiteral(str) {
+  return String(str).replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+}
+
+function getMergedAbbrList() {
+  var list = [];
+  var raw = (appState.audioPrefs && appState.audioPrefs.customAbbrs) ? String(appState.audioPrefs.customAbbrs) : "";
+  if (raw.trim()) {
+    raw.split(/\r?\n/).forEach(function(line) {
+      var idx = line.indexOf("=");
+      if (idx > 0) {
+        var k = line.slice(0, idx).trim();
+        var v = line.slice(idx + 1).trim();
+        if (k && v) list.push({ key: k, val: v });
+      }
+    });
+  }
+  DEFAULT_TTS_ABBR_LIST.forEach(function(item) {
+    var exists = list.some(function(x) { return x.key.toLowerCase() === item.key.toLowerCase(); });
+    if (!exists) list.push(item);
+  });
+  list.sort(function(a, b) { return b.key.length - a.key.length; });
+  return list;
+}
+
+function expandAbbreviationsForSpeech(text) {
+  var s = String(text || "");
+  var list = getMergedAbbrList();
+  list.forEach(function(item) {
+    var escaped = escapeRegexLiteral(item.key);
+    var pattern = /^[A-Za-z0-9]+$/.test(item.key)
+      ? new RegExp("\\b" + escaped + "\\b", "g")
+      : new RegExp("(^|[\\s(+/])" + escaped + "(?=$|[\\s)+/,.:;?!])", "g");
+    s = s.replace(pattern, function(full, prefix) {
+      return (prefix || "") + item.val;
+    });
+  });
+  return s;
+}
+
+function normalizeFormulaTokens(text) {
+  var s = expandAbbreviationsForSpeech(text);
+  s = s.replace(/\s*\|\s*/g, ", ");
+  s = s.replace(/\s*->\s*/g, ", ");
+  return s;
+}
+
 function cleanTextForSpeech(text, lang) {
-  var s = String(text || "").trim();
+  var s = normalizeFormulaTokens(text).trim();
   if (!s) return "";
-  s = s.replace(/\bV\(s\/es\)/gi, "V, s, es");
-  s = s.replace(/\bV2\/V-ed\b/gi, "V2, V-ed");
-  s = s.replace(/\bV3\/V-ed\b/gi, "V3, V-ed");
-  s = s.replace(/\bV2\/were\b/gi, "V2, were");
   s = s.replace(/\bS\s*\+\s*/g, lang === "vi-VN" ? "S cộng " : "S plus ");
   s = s.replace(/\s*\+\s*/g, lang === "vi-VN" ? " cộng " : " plus ");
   s = s.replace(/^=\s*/, lang === "vi-VN" ? "tức là " : "meaning ");
@@ -1130,23 +1213,57 @@ function cleanTextForSpeech(text, lang) {
   return s;
 }
 
+function segmentMixedLanguageRuns(text, baseLang) {
+  if (baseLang !== "vi-VN") {
+    return [{ text: text, lang: baseLang, pauseAfter: 240 }];
+  }
+  var enTermRegex = /(\b(?:Verb s or e s|Verb 2 or Verb e d|Verb 3 or Verb e d|Verb 2 or were|Verb ing|Verb e d|Verb 1|Verb 2|Verb 3|To infinitive|Bare infinitive|W H word|used to|going to|have to|V-ing|V-ed|V1|V2|V3|To-inf|Bare-inf|Subject|Object|Noun|Pronoun|Verb|Adjective|Adverb|Preposition|Modal|Participle|Gerund|Infinitive|Present|Past|Future|Continuous|Perfect|Simple|Passive|Active|am|is|are|was|were|have|has|had|do|does|did|will|would|shall|should|can|could|may|might|must|mustn't|ought)\b|'[^']+')/gi;
+  var out = [];
+  var lastIdx = 0;
+  var m;
+  while ((m = enTermRegex.exec(text)) !== null) {
+    var viPart = text.slice(lastIdx, m.index).trim();
+    if (viPart) {
+      out.push({ text: viPart, lang: "vi-VN", pauseAfter: 110 });
+    }
+    var enPart = m[1].replace(/^'|'$/g, "").trim();
+    if (enPart) {
+      out.push({ text: enPart, lang: "en-US", pauseAfter: 110 });
+    }
+    lastIdx = enTermRegex.lastIndex;
+  }
+  var tail = text.slice(lastIdx).trim();
+  if (tail) {
+    out.push({ text: tail, lang: "vi-VN", pauseAfter: 240 });
+  }
+  if (out.length === 0) {
+    return [{ text: text, lang: baseLang, pauseAfter: 240 }];
+  }
+  out[out.length - 1].pauseAfter = 240;
+  return out;
+}
+
 function splitSlashWithShortPauses(text, lang) {
-  var pieces = text.split(/\s*\/\s*/g).map(function(p) {
+  var preNormalized = normalizeFormulaTokens(text);
+  var pieces = preNormalized.split(/\s*\/\s*/g).map(function(p) {
     return cleanTextForSpeech(p, lang);
   }).filter(Boolean);
 
-  return pieces.map(function(piece, idx) {
-    return {
-      text: piece,
-      lang: lang,
-      pauseAfter: idx < pieces.length - 1 ? 185 : 240
-    };
+  var result = [];
+  pieces.forEach(function(piece, idx) {
+    var subChunks = segmentMixedLanguageRuns(piece, lang);
+    if (idx < pieces.length - 1 && subChunks.length > 0) {
+      subChunks[subChunks.length - 1].pauseAfter = 185;
+    }
+    result.push.apply(result, subChunks);
   });
+  return result;
 }
 
 function parseSmartBilingualChunks(rawLine, defaultLang) {
   if (!defaultLang) defaultLang = "en-US";
   if (!rawLine) return [];
+  rawLine = expandAbbreviationsForSpeech(rawLine);
   var chunks = [];
   var parenRegex = /(\([^)]+\))/g;
   var lastIdx = 0;
@@ -1192,9 +1309,12 @@ function createUtteranceForPart(part, rateOverride, accentOverride) {
   } else {
     var targetAccent = accentOverride || "en-US";
     utter.lang = targetAccent;
-    var chosenEn = voices.find(function(v) { return v.voiceURI === appState.audioPrefs.enVoiceURI; }) ||
-                   voices.find(function(v) { return v.lang && v.lang.indexOf(targetAccent) !== -1; }) ||
-                   voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; });
+    var chosenEn = accentOverride
+      ? (voices.find(function(v) { return v.lang && v.lang.indexOf(targetAccent) !== -1; }) ||
+         voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; }))
+      : (voices.find(function(v) { return v.voiceURI === appState.audioPrefs.enVoiceURI; }) ||
+         voices.find(function(v) { return v.lang && v.lang.indexOf(targetAccent) !== -1; }) ||
+         voices.find(function(v) { return v.lang && v.lang.toLowerCase().indexOf("en") === 0; }));
     if (chosenEn) utter.voice = chosenEn;
   }
 
@@ -1749,6 +1869,14 @@ function renderLessonDetail(unitId) {
             '<div class="flex justify-between text-slate-400 font-semibold mb-1"><span>🔊 Âm lượng</span><strong id="lbl-reader-volume" class="text-sky-400">' + Math.round(Number(appState.audioPrefs.volume) * 100) + '%</strong></div>' +
             '<input type="range" min="0" max="1" step="0.05" value="' + appState.audioPrefs.volume + '" oninput="updateAudioPreference(\'volume\', this.value)" class="w-full accent-sky-400">' +
           '</div>' +
+          '<div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-800">' +
+            '<label class="text-xs font-bold text-slate-300 block mb-1">📖 Từ viết tắt khi đọc (mỗi dòng: <code>Viết tắt = Cách đọc</code>)</label>' +
+            '<div class="flex flex-col sm:flex-row gap-2">' +
+              '<textarea id="custom-abbr-input" rows="2" placeholder="Ví dụ:&#10;S = Subject&#10;V-ing = Verb ing" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">' + String(appState.audioPrefs.customAbbrs || "").replace(/</g, "&lt;") + '</textarea>' +
+              '<button type="button" onclick="saveCustomAbbreviations()" class="btn-action text-xs py-1.5 px-3 shrink-0 self-start">💾 Lưu từ viết tắt</button>' +
+            '</div>' +
+            '<div id="custom-abbr-status" class="text-[11px] text-emerald-400 mt-1"></div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
 
@@ -1758,6 +1886,14 @@ function renderLessonDetail(unitId) {
         '<div class="flex gap-2 shrink-0">' +
           '<button onclick="speakUnitFormula(' + u.id + ', 1.0)" class="btn-action text-xs py-1.5 px-2.5">🔊 1.0x</button>' +
           '<button onclick="speakUnitFormula(' + u.id + ', 0.65)" class="btn-ghost text-xs py-1.5 px-2.5">🐢 0.65x</button>' +
+          '<div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-800">' +
+            '<label class="text-xs font-bold text-slate-300 block mb-1">📖 Từ viết tắt khi đọc (mỗi dòng: <code>Viết tắt = Cách đọc</code>)</label>' +
+            '<div class="flex flex-col sm:flex-row gap-2">' +
+              '<textarea id="custom-abbr-input" rows="2" placeholder="Ví dụ:&#10;S = Subject&#10;V-ing = Verb ing" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">' + String(appState.audioPrefs.customAbbrs || "").replace(/</g, "&lt;") + '</textarea>' +
+              '<button type="button" onclick="saveCustomAbbreviations()" class="btn-action text-xs py-1.5 px-3 shrink-0 self-start">💾 Lưu từ viết tắt</button>' +
+            '</div>' +
+            '<div id="custom-abbr-status" class="text-[11px] text-emerald-400 mt-1"></div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
 
@@ -1777,6 +1913,14 @@ function renderLessonDetail(unitId) {
         '<div class="flex gap-2">' +
           (u.id > 1 ? '<button onclick="navigateToUnit(' + (u.id - 1) + ')" class="btn-ghost">← Bài trước</button>' : "") +
           (u.id < MURPHY_UNITS.length ? '<button onclick="navigateToUnit(' + (u.id + 1) + ')" class="btn-action">Bài tiếp theo →</button>' : "") +
+          '<div class="sm:col-span-2 lg:col-span-3 pt-2 border-t border-slate-800">' +
+            '<label class="text-xs font-bold text-slate-300 block mb-1">📖 Từ viết tắt khi đọc (mỗi dòng: <code>Viết tắt = Cách đọc</code>)</label>' +
+            '<div class="flex flex-col sm:flex-row gap-2">' +
+              '<textarea id="custom-abbr-input" rows="2" placeholder="Ví dụ:&#10;S = Subject&#10;V-ing = Verb ing" class="flex-1 bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-1.5 text-xs text-slate-200 font-mono">' + String(appState.audioPrefs.customAbbrs || "").replace(/</g, "&lt;") + '</textarea>' +
+              '<button type="button" onclick="saveCustomAbbreviations()" class="btn-action text-xs py-1.5 px-3 shrink-0 self-start">💾 Lưu từ viết tắt</button>' +
+            '</div>' +
+            '<div id="custom-abbr-status" class="text-[11px] text-emerald-400 mt-1"></div>' +
+          '</div>' +
         '</div>' +
       '</div>' +
     '</div>';
@@ -1862,7 +2006,13 @@ function submitQuizChoice(chosenIdx) {
   var chosenBtn = document.getElementById("quiz-opt-" + chosenIdx);
   var correctBtn = document.getElementById("quiz-opt-" + item.ans);
   var fb = document.getElementById("quiz-feedback-box");
-  var fullSentence = item.q.replace(/_{2,}/g, item.opts[item.ans]).replace(/\s*\([^)]*\)/g, "");
+  var ansParts = String(item.opts[item.ans] || "").split(/\s*\/\s*/);
+  var partCursor = 0;
+  var fullSentence = item.q.replace(/_{2,}/g, function() {
+    var val = ansParts[partCursor] !== undefined ? ansParts[partCursor] : ansParts[ansParts.length - 1];
+    partCursor++;
+    return val;
+  }).replace(/\s*\([^)]*\)/g, "");
 
   if (chosenIdx === item.ans) {
     if (chosenBtn) chosenBtn.className += " border-emerald-500 bg-emerald-500/20 text-emerald-200";
@@ -1954,8 +2104,13 @@ function checkSentenceBuilder() {
 
   if (userSentence === targetSentence) {
     fb.className = "mt-3 text-sm font-bold text-emerald-400";
-    fb.textContent = "✅ Chính xác tuyệt đối! (+25 XP)";
-    addXP(25);
+    if (sbState.lastSolvedIdx !== sbState.idx) {
+      sbState.lastSolvedIdx = sbState.idx;
+      fb.textContent = "✅ Chính xác tuyệt đối! (+25 XP)";
+      addXP(25);
+    } else {
+      fb.textContent = "✅ Chính xác tuyệt đối! (Đã nhận XP cho câu này)";
+    }
     speakSmartSequence(targetSentence, 1.0, "en-US");
   } else {
     fb.className = "mt-3 text-sm font-bold text-rose-400";
@@ -2236,7 +2391,6 @@ document.addEventListener("DOMContentLoaded", function() {
   populateQuizUnitDropdown();
   startNewQuiz();
   loadSentenceBuilder();
-  initSpeedMatch();
   renderPronunciationLab();
   renderSrsCard();
   renderProgressDashboard();
