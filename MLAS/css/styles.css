@@ -1,0 +1,198 @@
+    :root {
+      --bg-canvas: #f8fafc;
+      --grid-dot: #cbd5e1;
+      --panel-bg: #ffffff;
+      --panel-border: #e2e8f0;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --accent: #2563eb;
+    }
+    body.dark-theme {
+      --bg-canvas: #151b28;
+      --grid-dot: #344155;
+      --panel-bg: #202a3a;
+      --panel-border: #3a4960;
+      --text-primary: #f3f6fb;
+      --text-secondary: #c0cada;
+      --accent: #78a9ff;
+    }
+    body.dark-theme .bg-blue-50, body.dark-theme .bg-emerald-50, body.dark-theme .bg-violet-50, body.dark-theme .bg-amber-50, body.dark-theme .bg-rose-50 { background-color:#29384d !important; color:#e6eefb !important; }
+    body.dark-theme .text-blue-700, body.dark-theme .text-emerald-700, body.dark-theme .text-violet-700, body.dark-theme .text-amber-700 { color:#b8d2ff !important; }
+    body.dark-theme button { color:var(--text-primary); }
+    body.dark-theme input, body.dark-theme textarea, body.dark-theme select { color:var(--text-primary); }
+    body.dark-theme .symbol-chip:hover, body.dark-theme .shape-chip:hover { background:#33445c; }
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      user-select: none;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    /* Canvas Viewport */
+    #canvas-container {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      touch-action: none;
+      background-color: var(--bg-canvas);
+    }
+    svg#diagram-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: default;
+    }
+    svg#diagram-svg.mode-pan {
+      cursor: grab;
+    }
+    svg#diagram-svg.mode-pan.panning {
+      cursor: grabbing;
+    }
+    svg#diagram-svg.mode-link,
+    svg#diagram-svg.mode-add-entity,
+    svg#diagram-svg.mode-add-text {
+      cursor: crosshair;
+    }
+
+    /* CRITICAL FIX: Waypoint Hover Stability (NO transform/scale changes that shift bounding box & cause jitter!) */
+    .waypoint-handle {
+      cursor: move;
+      transition: fill 0.12s ease, stroke 0.12s ease, stroke-width 0.12s ease;
+    }
+    .waypoint-handle:hover {
+      filter: drop-shadow(0 0 2px rgba(15,23,42,.9));
+      fill: #1d4ed8 !important;
+      stroke: #facc15 !important;
+      stroke-width: 3px;
+    }
+
+    .link-hit-area {
+      fill: none;
+      stroke: transparent;
+      stroke-width: 18px;
+      cursor: pointer;
+    }
+    .link-visible-path {
+      fill: none;
+      transition: stroke-opacity 0.15s ease;
+      pointer-events: none;
+    }
+    .link-group.selected .link-visible-path {
+      filter: drop-shadow(0 0 4px rgba(37, 99, 235, 0.45));
+    }
+    .entity-group {
+      cursor: move;
+    }
+    .entity-group.locked,
+    .textbox-group.locked {
+      cursor: not-allowed;
+    }
+    .resize-handle {
+      fill: #ffffff;
+      stroke: #2563eb;
+      stroke-width: 2px;
+      cursor: nwse-resize;
+    }
+    .rotate-handle {
+      fill: #10b981;
+      stroke: #ffffff;
+      stroke-width: 2px;
+      cursor: grab;
+    }
+    .link-label-group {
+      cursor: move;
+    }
+    .link-label-group:hover rect.label-pill {
+      stroke: #2563eb;
+      stroke-width: 1.5px;
+    }
+
+    /* Floating Context Menu */
+    #context-menu {
+      position: fixed;
+      z-index: 1000;
+      min-width: 230px;
+      max-width: 290px;
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.22);
+      padding: 6px;
+      display: none;
+      font-size: 13px;
+      color: var(--text-primary);
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+    .ctx-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: inherit;
+      text-align: left;
+      cursor: pointer;
+      font-weight: 500;
+    }
+    .ctx-item:hover {
+      background: rgba(37, 99, 235, 0.1);
+      color: #2563eb;
+    }
+    .ctx-item.danger:hover {
+      background: rgba(239, 68, 68, 0.12);
+      color: #ef4444;
+    }
+    .ctx-divider {
+      height: 1px;
+      background: var(--panel-border);
+      margin: 4px 0;
+    }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #94a3b8;
+      border-radius: 999px;
+    }
+
+    /* Print optimization */
+    @media print {
+      .no-print {
+        display: none !important;
+      }
+      body, #canvas-container {
+        background: #ffffff !important;
+      }
+    }
+  
+    .symbol-library { position:absolute; left:12px; top:12px; width:min(360px,calc(100% - 24px)); max-height:calc(100% - 24px); overflow:auto; z-index:35; background:var(--panel-bg); border:1px solid var(--panel-border); border-radius:14px; box-shadow:0 12px 35px #0f172a22; padding:12px; }
+    .symbol-chip { min-width:38px; min-height:38px; border:1px solid var(--panel-border); border-radius:9px; display:inline-flex; align-items:center; justify-content:center; font-size:21px; background:transparent; }
+    .symbol-chip:hover { border-color:#3b82f6; background:#eff6ff; }
+    .shape-chip { min-width:58px; min-height:54px; border:1px solid var(--panel-border); border-radius:9px; padding:4px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; font-size:10px; }
+    .shape-chip svg { width:35px; height:27px; stroke:currentColor; fill:none; stroke-width:1.8; }
+    #diagram-svg.mode-waypoint { cursor: crosshair; }
+    @media (pointer: coarse) { .tool-btn { min-height: 44px; } }
+    .tool-btn.active:hover { background: #1d4ed8 !important; color: #ffffff !important; }

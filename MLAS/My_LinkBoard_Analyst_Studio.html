@@ -1,0 +1,491 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>My LinkBoard Analyst Studio (MLAS) 1.1.24</title>
+  <meta name="application-name" content="My LinkBoard Analyst Studio (MLAS)" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='13' fill='none' stroke='%2393c5fd' stroke-opacity='0.35' stroke-width='1.5'/%3E%3Cpath d='M16 46 L16 20 L32 35 L48 20 L48 46' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 20 L48 20' fill='none' stroke='%2338bdf8' stroke-width='1.8' stroke-dasharray='3,3' stroke-opacity='0.75'/%3E%3Ccircle cx='16' cy='46' r='4.5' fill='%23ffffff' stroke='%231d4ed8' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='20' r='5' fill='%2338bdf8' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%2338bdf8' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='48' cy='46' r='4.5' fill='%23ffffff' stroke='%231d4ed8' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='35' r='6' fill='%23fbbf24' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for Excel (.xlsx / .xls / .csv) Import & Relational Export -->
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script>if(typeof XLSX==='undefined'){var _x=document.createElement('script');_x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(_x);}</script>
+  <!-- jsPDF for direct multi-resolution PDF export -->
+  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body class="flex flex-col h-[100dvh] w-screen overflow-hidden" style="padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);">
+
+  <!-- TOP HEADER & PRIMARY TOOLBAR -->
+  <header class="no-print flex flex-wrap items-center justify-between gap-2 px-3 py-2 border-b z-30 shrink-0" style="background: var(--panel-bg); border-color: var(--panel-border);">
+    <!-- Brand & Project Title -->
+    <div class="flex items-center gap-2.5 min-w-0">
+      <button type="button" onclick="openHelpDialog()" title="My LinkBoard Analyst Studio (MLAS)" aria-label="My LinkBoard Analyst Studio (MLAS)"
+        class="w-9 h-9 rounded-xl shadow-sm shrink-0 overflow-hidden focus:outline-none focus:ring-2 focus:ring-blue-500 transition-transform hover:scale-105">
+        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-full h-full block">
+          <defs>
+            <linearGradient id="mlas-logo-grad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#0f172a" />
+              <stop offset="55%" stop-color="#1d4ed8" />
+              <stop offset="100%" stop-color="#0284c7" />
+            </linearGradient>
+          </defs>
+          <rect width="64" height="64" rx="15" fill="url(#mlas-logo-grad)" />
+          <rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#93c5fd" stroke-opacity="0.35" stroke-width="1.5" />
+          <path d="M16 46 L16 20 L32 35 L48 20 L48 46" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M16 20 L48 20" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,3" stroke-opacity="0.75" />
+          <circle cx="16" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" />
+          <circle cx="16" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+          <circle cx="48" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2" />
+          <circle cx="48" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5" />
+          <circle cx="32" cy="35" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2.2" />
+        </svg>
+      </button>
+      <div class="min-w-0">
+        <div class="flex items-center gap-1.5">
+          <span class="px-1.5 py-0.5 rounded-md bg-blue-600/10 text-blue-700 dark:text-blue-300 border border-blue-600/20 text-[10px] font-bold tracking-wider shrink-0" title="My LinkBoard Analyst Studio">MLAS</span>
+          <input id="project-title-input" type="text" value="Sơ đồ Điều tra Liên kết #01"
+            class="font-semibold text-sm bg-transparent border border-transparent hover:border-slate-300 focus:border-blue-500 rounded px-1.5 py-0.5 outline-none w-36 sm:w-52 truncate" />
+        </div>
+        <div class="text-[11px] opacity-65 px-0.5 flex items-center gap-2">
+          <span id="autosave-status">Đã lưu tự động</span>
+          <span>•</span>
+          <span id="stats-badge">7 thực thể • 7 liên kết</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Core Interaction Tools -->
+    <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700 overflow-x-auto max-w-full">
+      <button data-tool="select" onclick="setTool('select')" title="Chọn & Di chuyển / Quét vùng (V)"
+        class="tool-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm">
+        <span>↖</span><span class="hidden md:inline">Chọn</span>
+      </button>
+      <button data-tool="pan" onclick="setTool('pan')" title="Kéo nền / Di chuyển vùng nhìn (Space / H)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>✋</span><span class="hidden md:inline">Kéo nền</span>
+      </button>
+      <button data-tool="add-entity" onclick="setTool('add-entity')" title="Thêm Thực thể mới (E)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>➕</span><span class="hidden sm:inline">Thực thể</span>
+      </button>
+      <button data-tool="link" onclick="setTool('link')" title="Vẽ Liên kết nhiều đoạn (L): Nhấp nguồn -> Nhấp các điểm uốn -> Nhấp đích"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>🔗</span><span class="hidden sm:inline">Vẽ Liên kết</span>
+      </button>
+      <button data-tool="waypoint" onclick="setTool('waypoint')" title="Đặt điểm uốn: bật chế độ rồi nhấp trực tiếp lên dây nối tại vị trí muốn uốn (Esc để thoát)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>↪</span><span class="hidden sm:inline">Điểm uốn</span>
+      </button>
+      <button data-tool="add-text" onclick="setTool('add-text')" title="Thêm Nhãn / Hộp văn bản (T)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>📝</span><span class="hidden md:inline">Nhãn Text</span>
+      </button>
+      <div class="h-5 w-px bg-slate-300 mx-0.5"></div>
+      <button onclick="undo()" title="Hoàn tác (Ctrl+Z)" class="px-2 py-1.5 rounded-lg text-xs hover:bg-white/60">↩️</button>
+      <button onclick="redo()" title="Làm lại (Ctrl+Y)" class="px-2 py-1.5 rounded-lg text-xs hover:bg-white/60">↪️</button>
+    </div>
+
+    <!-- Templates, Mermaid, Excel, Library, Export & Theme -->
+    <div class="flex items-center gap-1.5 overflow-x-auto">
+      <!-- Analytical Templates Dropdown -->
+      <div class="relative">
+        <button onclick="toggleDropdown('templates-menu')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-700 border border-indigo-200 hover:bg-indigo-100 flex items-center gap-1">
+          <span>📐</span><span>Mẫu Phân tích</span><span>▾</span>
+        </button>
+        <div id="templates-menu" class="hidden fixed right-auto mt-1.5 w-72 rounded-xl shadow-xl border p-1.5 z-50" style="background: var(--panel-bg); border-color: var(--panel-border);">
+          <div class="px-2.5 py-1 text-[11px] font-bold uppercase tracking-wider opacity-60">Mô hình Nghiệp vụ & Điều tra</div>
+          <button onclick="loadTemplate('blank')" class="ctx-item">
+            <div>
+              <div class="font-semibold">📄 Mẫu trắng (Blank template)</div>
+              <div class="text-[11px] opacity-70">Trang trắng, chưa có thực thể hay liên kết</div>
+            </div>
+          </button>
+          <button onclick="loadTemplate('anb_default')" class="ctx-item">
+            <div>
+              <div class="font-semibold">🕵️ Sơ đồ Liên kết ANB (Mẫu chuẩn)</div>
+              <div class="text-[11px] opacity-70">Đối tượng, SĐT, Phương tiện, Công ty, Địa điểm</div>
+            </div>
+          </button>
+          <button onclick="loadTemplate('crime_triangle')" class="ctx-item">
+            <div>
+              <div class="font-semibold">🔺 Tam giác Tội phạm (Crime Triangle)</div>
+              <div class="text-[11px] opacity-70">Đối tượng - Nạn nhân - Địa điểm & Lớp kiểm soát</div>
+            </div>
+          </button>
+          <button onclick="loadTemplate('crime_script')" class="ctx-item">
+            <div>
+              <div class="font-semibold">🎬 Kịch bản Tội phạm (Crime Script 7 bước)</div>
+              <div class="text-[11px] opacity-70">Chuẩn bị → Tiếp cận → Thực hiện → Rút lui & Điểm chặn</div>
+            </div>
+          </button>
+          <button onclick="loadTemplate('sara_model')" class="ctx-item">
+            <div>
+              <div class="font-semibold">🔄 Mô hình Phân tích SARA</div>
+              <div class="text-[11px] opacity-70">Scanning → Analysis → Response → Assessment</div>
+            </div>
+          </button>
+          <div class="ctx-divider"></div>
+          <button onclick="clearDiagramConfirm()" class="ctx-item danger">
+            <span>🗑️ Xóa trắng bảng vẽ (Canvas mới)</span>
+          </button>
+        </div>
+      </div>
+
+      <button onclick="toggleDrawer('mermaid-drawer')" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
+        <span>🧜‍♀️</span><span class="hidden sm:inline">Mermaid</span>
+      </button>
+
+      <button onclick="openEvidenceManager()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);" title="Quản lý nguồn và chứng cứ">
+        <span>📚</span><span class="hidden md:inline">Chứng cứ</span>
+      </button>
+      <button onclick="openAnalysisStudio()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 flex items-center gap-1" title="Phân tích chứng cứ, thời gian và đường liên kết"><span>🔎</span><span class="hidden md:inline">Phân tích</span></button>
+
+      <!-- Save / Saved Library -->
+      <button onclick="openLibraryModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
+        <span>💾</span><span class="hidden md:inline">Kho Sơ đồ</span>
+      </button>
+
+      <button onclick="openDiagramSettings()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);" title="Thiết lập khổ giấy, nền, tiêu đề và chú giải">▣ <span class="hidden md:inline">Bố cục trang</span></button>
+
+      <!-- Export Menu -->
+      <div class="relative">
+        <button onclick="toggleDropdown('export-menu')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-blue-600 text-white hover:bg-blue-700 flex items-center gap-1 shadow-sm">
+          <span>📁</span><span>File</span><span>▾</span>
+        </button>
+        <div id="export-menu" class="hidden fixed right-3 mt-1.5 w-56 rounded-xl shadow-xl border p-1.5 z-50" style="background: var(--panel-bg); border-color: var(--panel-border);">
+          <button onclick="exportSVG()" class="ctx-item"><span>✒️ Xuất ảnh Vector (SVG)</span></button>
+          <button onclick="exportRaster('png')" class="ctx-item"><span>🖼️ Xuất ảnh sắc nét (PNG)</span></button>
+          <button onclick="exportRaster('jpeg')" class="ctx-item"><span>📷 Xuất ảnh nén (JPG)</span></button>
+          <button onclick="exportPDF()" class="ctx-item"><span>📕 Xuất tài liệu (PDF)</span></button>
+          <div class="ctx-divider"></div>
+          <button onclick="exportJSON()" class="ctx-item"><span>📦 Lưu file dự án (.json)</span></button>
+          <button onclick="triggerJSONImport()" class="ctx-item"><span>📂 Mở file dự án (.json)</span></button>
+          <div class="ctx-divider"></div>
+          <button onclick="exportExcelProject()" class="ctx-item"><span>📊 Lưu dự án Excel (.xlsx)</span></button>
+          <button onclick="triggerExcelProjectImport()" class="ctx-item"><span>📂 Mở dự án Excel (.xlsx)</span></button>
+          <div class="ctx-divider"></div>
+          <button onclick="triggerExcelImport()" class="ctx-item"><span>📥 Nhập dữ liệu Excel / CSV</span></button>
+          <button onclick="downloadSampleExcel()" class="ctx-item"><span>📄 Tải file Excel mẫu</span></button>
+          <button onclick="exportRelationalExcel()" class="ctx-item"><span>📤 Xuất bảng dữ liệu quan hệ (.xlsx)</span></button>
+        </div>
+      </div>
+
+      <div class="relative flex items-center gap-1"><div class="relative" id="lang-dropdown-wrap"><button id="language-btn" type="button" onclick="event.stopPropagation();const m=document.getElementById('lang-menu');const r=this.getBoundingClientRect();m.style.top=(r.bottom+4)+'px';m.style.left=Math.max(8,r.right-44)+'px';m.classList.toggle('hidden')" title="Ngôn ngữ / Language" class="px-2 py-1.5 rounded-lg border flex items-center gap-1" style="background:var(--panel-bg);border-color:var(--panel-border)"><span id="language-flag-current" class="inline-flex items-center"></span><span class="text-[10px] opacity-60">▾</span></button><div id="lang-menu" class="hidden fixed p-1 rounded-lg border shadow-xl z-[9999] flex flex-col gap-1" style="background:var(--panel-bg);border-color:var(--panel-border)"><button type="button" onclick="setAppLanguage('vi');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="Tiếng Việt"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#da251d" rx="2"/><polygon points="15,4 16.8,9.5 22.5,9.5 17.9,12.8 19.6,18.2 15,14.9 10.4,18.2 12.1,12.8 7.5,9.5 13.2,9.5" fill="#ffff00"/></svg></button><button type="button" onclick="setAppLanguage('en');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="English"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169" rx="2"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#fff" stroke-width="3.5"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#c8102e" stroke-width="1.8"/><path d="M15,0 V20 M0,10 H30" stroke="#fff" stroke-width="5"/><path d="M15,0 V20 M0,10 H30" stroke="#c8102e" stroke-width="3"/></svg></button><button type="button" onclick="setAppLanguage('lo');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="ລາວ"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#ce1126" rx="2"/><rect y="5" width="30" height="10" fill="#002868"/><circle cx="15" cy="10" r="3.5" fill="#fff"/></svg></button><button type="button" onclick="setAppLanguage('th');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="ไทย"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#a51931" rx="2"/><rect y="3.3" width="30" height="13.4" fill="#fff"/><rect y="6.6" width="30" height="6.8" fill="#2d2a4a"/></svg></button><button type="button" onclick="setAppLanguage('km');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="ខ្មែរ"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#032ea1" rx="2"/><rect y="5" width="30" height="10" fill="#e00025"/><rect x="11" y="7" width="8" height="6" fill="#fff" rx="1"/></svg></button><button type="button" onclick="setAppLanguage('zh');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="中文"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="20" fill="#de2910" rx="2"/><polygon points="6,3 7,6 10,6 7.5,7.8 8.5,10.8 6,9 3.5,10.8 4.5,7.8 2,6 5,6" fill="#ffde00"/></svg></button><button type="button" onclick="setAppLanguage('fr');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="Français"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="10" height="20" fill="#002395" rx="2"/><rect x="10" width="10" height="20" fill="#fff"/><rect x="20" width="10" height="20" fill="#ed2939" rx="2"/></svg></button><button type="button" onclick="setAppLanguage('de');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="Deutsch"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="6.7" fill="#000" rx="2"/><rect y="6.7" width="30" height="6.6" fill="#dd0000"/><rect y="13.3" width="30" height="6.7" fill="#ffce00" rx="2"/></svg></button><button type="button" onclick="setAppLanguage('pt');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="Português"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="12" height="20" fill="#006600" rx="2"/><rect x="12" width="18" height="20" fill="#ff0000" rx="2"/><circle cx="12" cy="10" r="3.5" fill="#ffcc00"/></svg></button><button type="button" onclick="setAppLanguage('es');document.getElementById('lang-menu').classList.add('hidden')" class="p-1.5 rounded hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center" title="Español"><svg width="20" height="14" viewBox="0 0 30 20"><rect width="30" height="5" fill="#aa151b" rx="2"/><rect y="5" width="30" height="10" fill="#f1bf00"/><rect y="15" width="30" height="5" fill="#aa151b" rx="2"/></svg></button></div></div><button onclick="openHelpDialog()" title="Hướng dẫn sử dụng và phiên bản" class="px-2.5 py-1.5 rounded-lg border text-xs font-bold" style="border-color:var(--panel-border)">?</button><input id="language-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="importLanguageWorkbook(event)"></div>
+      <button onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối" class="p-1.5 rounded-lg border text-xs hover:bg-slate-100 dark:hover:bg-slate-800" style="border-color: var(--panel-border);">
+        <span id="theme-icon">🌙</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- SECONDARY CONTEXTUAL QUICK-ACTION BAR (Adapts to Selected Object / Link Drawing State) -->
+  <div id="quick-action-bar" class="no-print flex flex-wrap items-center justify-between gap-2 px-3 py-1.5 border-b text-xs z-20 shrink-0" style="background: var(--panel-bg); border-color: var(--panel-border);">
+    <div id="quick-bar-content" class="flex flex-wrap items-center gap-1.5 overflow-x-auto">
+      <span class="opacity-70">💡 Mẹo: <b>1-Click</b> chọn • <b>Kéo</b> di chuyển • <b>Double-Click / Chuột phải</b> mở Menu tắt & Sửa • <b>Double-Click</b> mở menu thao tác; dùng công cụ <b>Điểm uốn</b> để đặt tại vị trí click trên dây.</span>
+    </div>
+    <div class="flex items-center gap-1.5 shrink-0">
+      <div id="object-font-controls" class="flex items-center gap-1" title="Định dạng chữ cho thực thể / hộp văn bản đang chọn"><span class="opacity-60">Font</span><select id="object-font-family" class="max-w-28 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()"><option value="Inter, Arial, sans-serif">Inter</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times</option><option value="Verdana, sans-serif">Verdana</option></select><input id="object-font-size" type="number" min="7" max="48" value="12" class="w-12 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()" title="Cỡ chữ" /></div>
+      <button onclick="togglePanel('layers-panel')" class="px-2 py-1 rounded-md border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
+        <span>📑</span><span>Lớp</span><span>(<span id="layer-count">1</span>)</span>
+      </button>
+      <button onclick="togglePanel('palette-panel')" class="px-2 py-1 rounded-md border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
+        <span>🎨</span><span>Bảng màu</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="relative flex-1 flex overflow-hidden">
+    <!-- Left Entity Quick-Stencils Dock (Collapsible on Mobile) -->
+    <aside class="no-print flex flex-col items-center gap-1.5 p-1.5 border-r z-20 shrink-0 overflow-y-auto" style="background: var(--panel-bg); border-color: var(--panel-border);">
+      <div class="text-[10px] font-bold uppercase opacity-50 pt-1">Thêm nhanh</div>
+      <button onclick="openSymbolLibrary()" title="Thư viện hình dạng và biểu tượng" class="w-10 h-10 rounded-xl border flex flex-col items-center justify-center hover:border-blue-500 hover:bg-blue-50/50 transition" style="border-color: var(--panel-border);"><span class="text-base">🧩</span><span class="text-[9px]">Thư viện</span></button>
+      <div id="favorite-tools" class="flex flex-col items-center gap-1"></div>
+      <button onclick="manageFavoriteTools()" title="Tùy chỉnh thanh công cụ nhanh" class="w-10 h-10 rounded-xl border flex flex-col items-center justify-center hover:border-blue-500" style="border-color:var(--panel-border)"><span>⚙️</span><span class="text-[9px]">Ghim</span></button>
+    </aside>
+
+    <!-- INTERACTIVE SVG DIAGRAM CANVAS -->
+    <main id="canvas-container" class="flex-1 relative">
+      <svg id="diagram-svg" xmlns="http://www.w3.org/2000/svg">
+        <defs id="svg-defs">
+          <!-- Subtle Dot Grid -->
+          <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+            <circle cx="2" cy="2" r="1.1" fill="var(--grid-dot)" />
+          </pattern>
+          <!-- Drop Shadow Filter -->
+          <filter id="card-shadow" x="-15%" y="-15%" width="130%" height="130%">
+            <feDropShadow dx="0" dy="2" stdDeviation="2.5" flood-color="#0f172a" flood-opacity="0.08" />
+          </filter>
+          <!-- Dynamic Markers Container populated by JS -->
+        </defs>
+
+        <!-- Background Grid Rect -->
+        <rect id="canvas-bg-rect" x="-10000" y="-10000" width="20000" height="20000" fill="url(#dot-grid)" />
+
+        <!-- Main Pan/Zoom Viewport Group -->
+        <g id="viewport-group">
+          <g id="layer-frame"></g>
+          <g id="layer-links"></g>
+          <g id="layer-entities"></g>
+          <g id="layer-textboxes"></g>
+          <g id="layer-overlays"></g>
+        </g>
+      </svg>
+
+      <section id="diagram-settings-panel" class="hidden no-print absolute top-3 left-1/2 -translate-x-1/2 w-[min(560px,calc(100%-24px))] max-h-[85%] overflow-auto rounded-xl border shadow-2xl p-4 z-40" style="background:var(--panel-bg);border-color:var(--panel-border)">
+        <div class="flex items-center justify-between mb-3"><b class="text-sm">▣ Thiết lập trang sơ đồ</b><button onclick="closeDiagramSettings()" class="px-2 py-1 border rounded">✕</button></div>
+        <div class="grid grid-cols-2 gap-3 text-xs">
+          <label class="col-span-2">Tiêu đề sơ đồ<input id="ds-title" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          <label>Font tiêu đề<select id="ds-title-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option></select></label>
+          <label>Cỡ chữ tiêu đề<input id="ds-title-size" type="number" min="10" max="72" value="20" class="w-full mt-1 p-2 rounded border" /></label>
+          <label>Font chú giải<select id="ds-legend-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option></select></label>
+          <label>Cỡ chữ chú giải<input id="ds-legend-size" type="number" min="7" max="36" value="11" class="w-full mt-1 p-2 rounded border" /></label>
+          <label>Khổ trang<select id="ds-ratio" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" onchange="syncDiagramRatioFields()"><option value="16:9">16:9 — Màn hình</option><option value="4:3">4:3 — Tiêu chuẩn</option><option value="A4L">A4 ngang</option><option value="A4P">A4 dọc</option><option value="custom">Tùy chỉnh</option></select></label>
+          <label class="flex items-center gap-2 pt-5"><input id="ds-frame" type="checkbox" /> Hiện khung trang</label>
+          <label>Chiều rộng (đơn vị)<input id="ds-width" type="number" min="400" max="10000" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          <label>Chiều cao (đơn vị)<input id="ds-height" type="number" min="300" max="10000" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          <label>Màu nền trang<input id="ds-bg" type="color" class="w-full h-9 mt-1 p-1 rounded border" /></label>
+          <label>Màu viền<input id="ds-border" type="color" class="w-full h-9 mt-1 p-1 rounded border" /></label>
+          <label class="col-span-2 flex items-center gap-2"><input id="ds-legend" type="checkbox" /> Hiện chú giải / thông tin sơ đồ</label>
+          <label>Người tạo<input id="ds-creator" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          <label>Ngày tạo<input id="ds-created" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          <label class="col-span-2">Lần cập nhật cuối<input id="ds-modified" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+        </div>
+        <div class="flex justify-end gap-2 mt-4"><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
+      </section>
+
+      <section id="symbol-library" class="symbol-library hidden no-print">
+        <div class="flex items-center justify-between gap-2 mb-2"><div class="font-bold text-sm">🧩 Thư viện hình dạng & biểu tượng</div><button onclick="closeSymbolLibrary()" class="px-2 py-1 rounded border">✕</button></div>
+        <input id="symbol-search" type="search" placeholder="Tìm emoji, hình dạng..." class="w-full p-2 rounded-lg border text-xs mb-2" style="background:var(--bg-canvas);border-color:var(--panel-border)" oninput="renderSymbolLibrary()" />
+        <div class="flex flex-wrap gap-1 mb-2" id="symbol-categories"></div>
+        <div id="symbol-library-content" class="grid grid-cols-5 gap-1.5"></div>
+        <div class="text-[10px] opacity-65 mt-2">Chọn một biểu tượng để áp dụng cho thực thể đang chọn; nếu chưa chọn thực thể, biểu tượng sẽ tạo thực thể mới.</div>
+      </section>
+      <!-- Active Link Drawing Banner -->
+      <div id="link-drawing-banner" class="hidden no-print absolute top-3 left-1/2 -translate-x-1/2 bg-blue-600 text-white px-4 py-2 rounded-full shadow-lg text-xs font-medium flex items-center gap-3 z-30">
+        <span id="link-banner-text">🔗 Nhấp vào vùng trống để tạo điểm uốn, hoặc nhấp vào Thực thể đích để hoàn tất</span>
+        <button onclick="finishOrCancelLinkDrawing(true)" class="bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded-full">Hủy (Esc)</button>
+      </div>
+
+      <div id="favorite-placement-banner" class="hidden no-print absolute top-3 left-1/2 -translate-x-1/2 bg-emerald-700 text-white px-4 py-2 rounded-full shadow-lg text-xs font-medium items-center gap-3 z-30">
+        <span id="favorite-placement-label">📌 Đang đặt mục đã ghim — nhấp vào sơ đồ để đặt bản sao</span>
+        <button onclick="cancelFavoritePlacement()" class="bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded-full">Thoát (Esc)</button>
+      </div>
+
+      <!-- Bottom-Right Zoom & Navigation Controls -->
+      <div class="no-print absolute bottom-3 right-3 flex items-center gap-1 p-1 rounded-xl border shadow-md z-20" style="background: var(--panel-bg); border-color: var(--panel-border);">
+        <button onclick="zoomBy(0.85)" title="Thu nhỏ (-)" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-sm">−</button>
+        <button id="zoom-level-btn" onclick="resetZoom()" title="Đặt lại 100%" class="px-2 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-semibold mono">100%</button>
+        <button onclick="zoomBy(1.18)" title="Phóng to (+)" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-sm">+</button>
+        <div class="w-px h-5 bg-slate-300 mx-0.5"></div>
+        <button onclick="fitToScreen()" title="Vừa màn hình" class="px-2.5 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium">⊡ Vừa khung</button>
+        <button onclick="toggleGrid()" title="Ẩn/Hiện lưới nền" class="px-2 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">⊞</button>
+      </div>
+
+      <!-- Floating Layers Panel -->
+      <div id="layers-panel" class="hidden no-print absolute top-3 right-3 w-64 rounded-xl border shadow-xl p-3 z-30 text-xs" style="background: var(--panel-bg); border-color: var(--panel-border);">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-sm">📑 Quản lý Lớp (Layers)</span>
+          <button onclick="togglePanel('layers-panel')" class="opacity-60 hover:opacity-100">✕</button>
+        </div>
+        <div id="layers-list" class="space-y-1.5 max-h-56 overflow-y-auto mb-2"></div>
+        <button onclick="addLayer()" class="w-full py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">+ Thêm lớp mới</button>
+      </div>
+
+      <!-- Floating Color Palettes Panel -->
+      <div id="palette-panel" class="hidden no-print absolute top-3 right-3 w-72 rounded-xl border shadow-xl p-3 z-30 text-xs" style="background: var(--panel-bg); border-color: var(--panel-border);">
+        <div class="flex items-center justify-between mb-2">
+          <span class="font-bold text-sm">🎨 Bảng màu Định sẵn</span>
+          <button onclick="togglePanel('palette-panel')" class="opacity-60 hover:opacity-100">✕</button>
+        </div>
+        <p class="opacity-70 mb-2">Áp dụng nhanh cho đối tượng đang chọn hoặc toàn bộ sơ đồ:</p>
+        <div id="palette-presets-list" class="space-y-2 max-h-64 overflow-y-auto"></div>
+      </div>
+    </main>
+
+    <!-- MERMAID.JS LIVE CODE DRAWER -->
+    <aside id="mermaid-drawer" class="hidden no-print w-full sm:w-96 border-l flex flex-col z-30 shrink-0" style="background: var(--panel-bg); border-color: var(--panel-border);">
+      <div class="flex items-center justify-between px-3 py-2.5 border-b" style="border-color: var(--panel-border);">
+        <div class="font-bold text-sm flex items-center gap-1.5">
+          <span>🧜‍♀️</span><span>Mã nguồn Mermaid.js</span>
+        </div>
+        <button onclick="toggleDrawer('mermaid-drawer')" class="px-2 py-1 rounded hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">✕ Đóng</button>
+      </div>
+      <div class="p-3 flex-1 flex flex-col gap-2 overflow-hidden">
+        <div class="text-[11px] opacity-75">
+          Đồng bộ 2 chiều: Dùng <code class="mono bg-slate-100 dark:bg-slate-800 px-1 rounded">--></code> cho liên kết Xác nhận (Confirm) và <code class="mono bg-slate-100 dark:bg-slate-800 px-1 rounded">-.-></code> cho Chưa xác nhận (Unconfirm).
+        </div>
+        <textarea id="mermaid-code-textarea" spellcheck="false"
+          class="flex-1 w-full p-2.5 rounded-xl border mono text-xs leading-relaxed outline-none focus:border-blue-500 resize-none"
+          style="background: var(--bg-canvas); border-color: var(--panel-border); color: var(--text-primary);"></textarea>
+        <div class="flex gap-2">
+          <button onclick="applyMermaidToCanvas()" class="flex-1 py-2 rounded-lg bg-blue-600 text-white text-xs font-semibold hover:bg-blue-700">
+            ⚡ Cập nhật lên Sơ đồ
+          </button>
+          <button onclick="copyMermaidCode()" class="px-3 py-2 rounded-lg border text-xs font-medium hover:bg-slate-100 dark:hover:bg-slate-800" style="border-color: var(--panel-border);">
+            📋 Copy
+          </button>
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <!-- FLOATING CONTEXT / SHORTCUT MENU (Right-Click or Double-Click) -->
+  <div id="context-menu" class="no-print"></div>
+
+  <!-- EDIT MODAL (For Entity, Link, or Textbox) -->
+  <div id="edit-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-lg rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[90vh]" style="background: var(--panel-bg); border-color: var(--panel-border);">
+      <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color: var(--panel-border);">
+        <h3 id="edit-modal-title" class="font-bold text-base">Chỉnh sửa Đối tượng</h3>
+        <button onclick="closeEditModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">✕</button>
+      </div>
+      <div id="edit-modal-body" class="p-4 overflow-y-auto space-y-3 text-xs"></div>
+      <div class="flex items-center justify-end gap-2 px-4 py-3 border-t" style="border-color: var(--panel-border);">
+        <button onclick="closeEditModal()" class="px-3.5 py-2 rounded-xl border font-medium hover:bg-slate-100 dark:hover:bg-slate-800" style="border-color: var(--panel-border);">Hủy</button>
+        <button onclick="saveEditModal()" class="px-4 py-2 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700 shadow-sm">Lưu thay đổi</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- SAVED DIAGRAMS LIBRARY MODAL -->
+  <div id="library-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[85vh]" style="background: var(--panel-bg); border-color: var(--panel-border);">
+      <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color: var(--panel-border);">
+        <h3 class="font-bold text-base">💾 Kho Lưu trữ Sơ đồ (Trình duyệt)</h3>
+        <button onclick="closeLibraryModal()" class="w-7 h-7 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center justify-center">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-3 text-xs">
+        <div class="flex gap-2">
+          <button onclick="saveCurrentToLibrary()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">
+            💾 Lưu sơ đồ hiện tại vào Kho
+          </button>
+        </div>
+        <div id="saved-diagrams-list" class="space-y-2"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- EVIDENCE & SOURCE MANAGER -->
+  <div id="evidence-modal" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-3xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[92vh]" style="background: var(--panel-bg); border-color: var(--panel-border);">
+      <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color: var(--panel-border);">
+        <div><h3 class="font-bold text-base">📚 Nguồn thông tin & Chứng cứ</h3><p class="text-[11px] opacity-65">Ghi nhận thông tin hỗ trợ, phản bác hoặc bổ sung bối cảnh cho một thực thể / quan hệ.</p></div>
+        <button onclick="closeEvidenceManager()" class="px-2 py-1 rounded hover:bg-slate-100">✕</button>
+      </div>
+      <div class="p-4 overflow-y-auto space-y-4 text-xs">
+        <div class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)">
+          <div class="font-bold text-sm">Thêm chứng cứ mới</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <label class="block">Đối tượng được đề cập<select id="ev-target" onchange="handleEvidenceTargetChange()" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select></label>
+            <label class="block">Vai trò chứng cứ<select id="ev-stance" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="supports">Hỗ trợ nhận định</option><option value="refutes">Phản bác nhận định</option><option value="context">Bổ sung bối cảnh</option></select></label>
+            <label class="block">Tên nguồn / tài liệu<input id="ev-source-title" class="w-full mt-1 p-2 rounded-lg border" placeholder="Ví dụ: Biên bản, báo cáo, URL bài viết..." style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+            <label class="block">Cơ quan / tác giả<input id="ev-publisher" class="w-full mt-1 p-2 rounded-lg border" placeholder="Đơn vị phát hành hoặc người cung cấp" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+            <label class="block">URL nguồn<input id="ev-url" type="url" class="w-full mt-1 p-2 rounded-lg border" placeholder="https://... (nếu có)" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+            <label class="block">Ngày công bố<input id="ev-published" type="date" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+            <label class="block">Độ tin cậy nguồn (1–5)<select id="ev-reliability" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="1">1 — Chưa rõ / thấp</option><option value="2">2 — Hạn chế</option><option value="3" selected>3 — Trung bình</option><option value="4">4 — Cao</option><option value="5">5 — Rất cao / trực tiếp</option></select></label>
+            <label class="block">Mức tin cậy chứng cứ (0–100%)<input id="ev-confidence" type="number" min="0" max="100" value="50" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+          </div>
+          <label class="block">Nội dung / trích yếu chứng cứ<textarea id="ev-note" rows="3" class="w-full mt-1 p-2 rounded-lg border" placeholder="Ghi rõ nội dung, vị trí, ngày thu thập và giới hạn của thông tin..." style="background:var(--bg-canvas);border-color:var(--panel-border)"></textarea></label>
+          <div id="ev-form-status" class="text-xs rounded-lg px-3 py-2 hidden" role="status" aria-live="polite"></div><div class="flex justify-end gap-2"><button id="ev-cancel-btn" type="button" onclick="cancelEvidenceEdit()" class="px-4 py-2 rounded-lg border hidden" style="border-color:var(--panel-border)">Hủy sửa</button><button id="ev-save-btn" onclick="addEvidenceRecord()" class="px-4 py-2 rounded-lg bg-blue-600 text-white font-semibold">+ Lưu chứng cứ</button></div>
+        </div>
+        <div><div class="font-bold text-sm mb-2">Danh sách chứng cứ đã ghi nhận</div><div id="evidence-list" class="space-y-2"></div></div>
+      </div>
+      <div class="flex justify-end px-4 py-3 border-t" style="border-color:var(--panel-border)"><button onclick="closeEvidenceManager()" class="px-4 py-2 rounded-lg border" style="border-color:var(--panel-border)">Đóng</button></div>
+    </div>
+  </div>
+
+
+  <!-- ANALYSIS STUDIO 0.4.0 -->
+  <div id="analysis-modal" class="hidden fixed inset-0 bg-slate-950/60 backdrop-blur-sm z-50 flex items-center justify-center p-3">
+    <div class="w-full max-w-5xl rounded-2xl border shadow-2xl overflow-hidden flex flex-col max-h-[94vh]" style="background:var(--panel-bg);border-color:var(--panel-border)">
+      <div class="flex items-center justify-between px-4 py-3 border-b" style="border-color:var(--panel-border)"><div><h3 class="font-bold text-base">🔎 Analytical Workbench · 1.1.5</h3><p class="text-[11px] opacity-65">Phân tích có thể kiểm tra lại; chỉ số hỗ trợ không phải xác suất hay kết luận sự thật.</p></div><button onclick="closeAnalysisStudio()" class="px-2 py-1 rounded hover:bg-slate-100">✕</button></div>
+      <div class="p-4 overflow-y-auto space-y-5 text-xs">
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)"><div class="font-bold text-sm">1. Phân tích chứng cứ và mức độ hỗ trợ</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label>Chọn quan hệ<select id="an-link" onchange="renderLinkAssessment()" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select></label><div class="flex items-end"><button onclick="renderLinkAssessment()" class="px-3 py-2 rounded-lg bg-violet-600 text-white">Phân tích quan hệ</button></div></div><div id="an-assessment" class="rounded-lg p-3" style="background:var(--bg-canvas)">Chọn một quan hệ để xem phân tích.</div><div class="font-semibold">Chứng cứ liên quan</div><div class="flex flex-wrap gap-2"><button class="px-2 py-1 rounded border" onclick="filterAnalysisEvidence('all')">Tất cả</button><button class="px-2 py-1 rounded border" onclick="filterAnalysisEvidence('supports')">Ủng hộ</button><button class="px-2 py-1 rounded border" onclick="filterAnalysisEvidence('refutes')">Phản bác</button><button class="px-2 py-1 rounded border" onclick="filterAnalysisEvidence('context')">Bối cảnh</button></div><div id="an-evidence-list" class="space-y-2"></div></section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)"><div class="font-bold text-sm">2. Phân tích đường liên kết giữa hai thực thể</div><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label>Điểm bắt đầu<select id="an-path-from" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select></label><label>Điểm kết thúc<select id="an-path-to" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select></label></div><label class="flex items-center gap-2"><input id="an-path-directed" type="checkbox" checked /> Tôn trọng chiều mũi tên (bỏ chọn để xem mạng vô hướng)</label><button onclick="runPathAnalysis()" class="px-3 py-2 rounded-lg bg-blue-600 text-white">Tìm đường ngắn nhất</button><div id="an-path-result" class="rounded-lg p-3" style="background:var(--bg-canvas)">Chọn hai thực thể để bắt đầu.</div></section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)"><div class="font-bold text-sm">3. Dòng thời gian quan hệ và chứng cứ</div><p class="opacity-70">Sắp xếp theo ngày công bố nguồn, ngày thu thập chứng cứ và khoảng hiệu lực quan hệ. Mốc không có ngày được ghi riêng.</p><div id="an-timeline" class="space-y-2"></div></section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)"><div class="font-bold text-sm">4. Cấu trúc mạng lưới và thực thể trung gian</div><p class="opacity-70">Phân tích trên đồ thị vô hướng để tìm các thành phần liên thông và thực thể cầu nối (loại bỏ thực thể này sẽ làm mạng bị chia tách). Đây là chỉ số cấu trúc, không phải kết luận về vai trò hay hành vi.</p><button onclick="renderNetworkStructure()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Phân tích cấu trúc mạng</button><div id="an-network-result" class="rounded-lg p-3" style="background:var(--bg-canvas)">Nhấn phân tích để xem kết quả.</div></section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)"><div class="font-bold text-sm">5. Giả thuyết cạnh tranh và mâu thuẫn chứng cứ</div><p class="opacity-70">Tạo các giả thuyết riêng, liên kết chứng cứ hiện có theo vai trò ủng hộ/phản bác/bối cảnh. Hệ thống chỉ chỉ ra xung đột và độ bao phủ, không tự kết luận giả thuyết nào đúng.</p><div class="grid grid-cols-1 sm:grid-cols-2 gap-2"><label>Tên giả thuyết<input id="hyp-title" class="w-full mt-1 p-2 rounded-lg border" placeholder="Ví dụ: H1 — Hai đối tượng có liên hệ trực tiếp" style="background:var(--bg-canvas);border-color:var(--panel-border)"></label><label>Trạng thái<select id="hyp-status" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="open">Đang xem xét</option><option value="supported">Được hỗ trợ</option><option value="challenged">Bị thách thức</option><option value="rejected">Đã loại bỏ</option></select></label></div><label>Mô tả / dự đoán<textarea id="hyp-description" rows="2" class="w-full mt-1 p-2 rounded-lg border" placeholder="Nêu nội dung giả thuyết và điều gì có thể kiểm chứng..." style="background:var(--bg-canvas);border-color:var(--panel-border)"></textarea></label><div class="flex flex-wrap gap-2"><button id="hyp-save-btn" onclick="addHypothesis()" class="px-3 py-2 rounded-lg bg-blue-600 text-white">+ Tạo giả thuyết</button><button id="hyp-cancel-btn" type="button" onclick="cancelHypothesisEdit()" class="px-3 py-2 rounded-lg border hidden" style="border-color:var(--panel-border)">Hủy sửa</button></div><div id="hypothesis-list" class="space-y-2"></div><div class="border-t pt-3 space-y-2" style="border-color:var(--panel-border)"><b>Liên kết chứng cứ với giả thuyết</b><div class="grid grid-cols-1 sm:grid-cols-3 gap-2"><select id="hyp-select" onchange="renderHypotheses()" class="p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select><select id="hyp-evidence-select" class="p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"></select><select id="hyp-evidence-role" class="p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="supports">Ủng hộ</option><option value="refutes">Phản bác</option><option value="context">Bối cảnh</option></select></div><button onclick="linkEvidenceToHypothesis()" class="px-3 py-2 rounded-lg border" style="border-color:var(--panel-border)">Gắn chứng cứ</button><div id="hyp-analysis" class="rounded-lg p-3" style="background:var(--bg-canvas)">Chưa có giả thuyết.</div></div></section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)">
+          <div class="font-bold text-sm">6. Evidence Matrix · Ma trận chứng cứ và báo cáo</div>
+          <p class="opacity-70">Đối chiếu từng chứng cứ với từng giả thuyết. Ô trống nghĩa là chưa liên kết, không có nghĩa chứng cứ không liên quan.</p>
+          <div class="flex flex-wrap gap-2"><button onclick="renderEvidenceMatrix()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Làm mới ma trận</button><button onclick="toggleReportBuilder()" class="px-3 py-2 rounded-lg border" style="border-color:var(--panel-border)">Mở trình dựng báo cáo</button></div>
+          <div id="an-report-builder" class="hidden rounded-lg border p-3 space-y-3" style="border-color:var(--panel-border);background:var(--bg-canvas)">
+            <b class="block">Investigation Report Builder</b><label class="block">Tên báo cáo<input id="report-title" class="w-full mt-1 p-2 rounded border" style="background:var(--panel-bg);border-color:var(--panel-border)" placeholder="Báo cáo phân tích"></label>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-summary" checked> Tổng quan dự án</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-entities" checked> Danh mục thực thể</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-links" checked> Danh mục quan hệ</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-evidence" checked> Sổ chứng cứ và nguồn</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-matrix" checked> Ma trận chứng cứ</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-hypotheses" checked> Phân tích giả thuyết</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-gaps" checked> Khoảng trống & cảnh báo</label>
+              <label class="flex gap-2"><input type="checkbox" id="report-sec-timeline"> Dòng thời gian</label>
+            </div><p class="opacity-65">Báo cáo kèm ID tham chiếu để truy xuất về dữ liệu dự án. Nội dung phản ánh dữ liệu hiện có, không tự kết luận đúng/sai.</p>
+            <div class="flex flex-wrap gap-2"><button onclick="exportInvestigationReport()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Tạo báo cáo HTML</button><button onclick="window.print()" class="px-3 py-2 rounded-lg border" style="border-color:var(--panel-border)">In / Lưu PDF</button></div>
+          </div>
+          <div id="an-evidence-matrix" class="overflow-x-auto rounded-lg p-2" style="background:var(--bg-canvas)">Nhấn làm mới ma trận để xem.</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><div><b class="block mb-1">Khoảng trống chứng cứ</b><div id="an-evidence-gaps" class="rounded-lg p-2" style="background:var(--bg-canvas)">Chưa phân tích.</div></div><div><b class="block mb-1">Phụ thuộc nguồn & mâu thuẫn phân loại</b><div id="an-source-dependency" class="rounded-lg p-2" style="background:var(--bg-canvas)">Chưa phân tích.</div></div></div>
+          <p class="opacity-60">Ma trận chỉ phản ánh cách người phân tích đã gắn nhãn. Cảnh báo trùng nguồn hoặc vai trò trái ngược không tự chứng minh thông tin sai.</p>
+        </section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)">
+          <div class="font-bold text-sm">7. Data Quality & Consistency Control · Kiểm tra chất lượng dữ liệu</div>
+          <p class="opacity-70">Rà soát trùng lặp, tham chiếu bị thiếu và chỉ mục chứng cứ không nhất quán. Kiểm tra chỉ đọc dữ liệu; không tự sửa, gộp hoặc xóa bản ghi.</p>
+          <div class="flex flex-wrap items-center gap-2"><button onclick="runDataQualityAudit()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Quét chất lượng dữ liệu</button><select id="quality-filter" onchange="renderDataQualityFindings()" class="px-3 py-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="all">Tất cả mức độ</option><option value="error">Lỗi</option><option value="warning">Cảnh báo</option><option value="info">Thông tin</option></select><button onclick="exportDataQualityReport()" class="px-3 py-2 rounded-lg border" style="border-color:var(--panel-border)">Xuất báo cáo kiểm tra</button></div>
+          <div id="quality-summary" class="rounded-lg p-3" style="background:var(--bg-canvas)">Nhấn “Quét chất lượng dữ liệu” để bắt đầu.</div><div id="quality-findings" class="space-y-2"></div>
+        </section>
+        <section class="rounded-xl border p-3 space-y-3" style="border-color:var(--panel-border)">
+          <div class="font-bold text-sm">8. Audit Trail · Nhật ký thao tác trong phiên</div>
+          <p class="opacity-70">Ghi nhận các lần di chuyển nhóm thực thể trong phiên làm việc hiện tại, bao gồm số đường quan hệ có điểm uốn được di chuyển cùng. Nhật ký này chưa thay thế lịch sử chỉnh sửa bền vững theo từng bản ghi.</p>
+          <div class="flex flex-wrap gap-2"><button onclick="renderSessionAuditTrail()" class="px-3 py-2 rounded-lg border" style="border-color:var(--panel-border)">Làm mới nhật ký</button><button onclick="exportSessionAuditTrail()" class="px-3 py-2 rounded-lg bg-indigo-600 text-white">Xuất nhật ký HTML</button></div>
+          <div id="session-audit-list" class="space-y-2 rounded-lg p-3" style="background:var(--bg-canvas)">Chưa có thao tác được ghi nhận.</div>
+        </section>
+      </div><div class="flex justify-end px-4 py-3 border-t" style="border-color:var(--panel-border)"><button onclick="closeAnalysisStudio()" class="px-4 py-2 rounded-lg border" style="border-color:var(--panel-border)">Đóng</button></div>
+    </div>
+  </div>
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-box" class="hidden no-print fixed bottom-14 left-1/2 -translate-x-1/2 bg-slate-900 text-white px-4 py-2 rounded-full shadow-lg text-xs font-medium z-50 transition-opacity"></div>
+
+  <!-- Hidden File Inputs -->
+  <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileUpload(event)" />
+  <input id="json-file-input" type="file" accept=".json" class="hidden" onchange="handleJSONFileUpload(event)" />
+  <input id="excel-project-file-input" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelProjectFileUpload(event)" />
+  <input id="entity-image-input" type="file" accept="image/*" class="hidden" onchange="handleEntityImageUpload(event)" />
+
+  <div id="help-dialog" class="hidden fixed inset-0 z-[100] bg-black/40 items-center justify-center p-4"><div class="w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl border shadow-2xl p-5" style="background:var(--panel-bg);border-color:var(--panel-border)"><div class="flex justify-between items-center"><div class="flex items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 rounded-xl shadow-sm shrink-0"><defs><linearGradient id="mlas-help-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#mlas-help-grad)"/><rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#93c5fd" stroke-opacity="0.35" stroke-width="1.5"/><path d="M16 46 L16 20 L32 35 L48 20 L48 46" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20 L48 20" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,3" stroke-opacity="0.75"/><circle cx="16" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/><circle cx="16" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/><circle cx="48" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/><circle cx="48" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/><circle cx="32" cy="35" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2.2"/></svg><h2 class="font-bold text-lg leading-tight">Hướng dẫn My LinkBoard Analyst Studio (MLAS) <span class="text-xs opacity-60">v1.1.24</span></h2></div><button onclick="closeHelpDialog()" class="px-2 py-1 border rounded">✕</button></div><p class="text-sm opacity-70 mt-2">Công cụ phân tích mạng lưới, thực thể, quan hệ và chứng cứ.</p><div class="space-y-2 text-sm mt-3"><p><b>Chọn:</b> V hoặc nút Chọn. Kéo để di chuyển; kéo vùng trống để chọn nhiều đối tượng.</p><p><b>Đặt điểm uốn:</b> bật công cụ ↪ rồi nhấp trực tiếp lên dây; Esc để thoát.</p><p><b>Đặt mục đã ghim:</b> chọn mục trong Thêm nhanh, nhấp nhiều vị trí; Esc để thoát.</p><p><b>Liên kết:</b> chọn công cụ Vẽ liên kết, nhấp thực thể nguồn, điểm uốn, rồi thực thể đích.</p><p><b>Định dạng chữ:</b> chọn thực thể hoặc textbox, dùng Font và cỡ chữ ở thanh thao tác.</p><p><b>Ngôn ngữ:</b> chọn cờ/ngôn ngữ ở góc trên. Có thể nhập bảng dịch Excel để bổ sung/chỉnh sửa bản dịch.</p></div><div class="mt-4 flex flex-wrap gap-2"><button onclick="downloadLanguageWorkbook()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs">Tải mẫu Excel ngôn ngữ</button><button onclick="document.getElementById('language-file-input').click()" class="px-3 py-2 rounded border text-xs">Nạp Excel ngôn ngữ</button></div></div></div>
+
+  <!-- 1. Dữ liệu tĩnh (Static Data) -->
+  <script src="data/palettes.js"></script>
+  <script src="data/svg-registry.js"></script>
+  <script src="data/symbols-catalog.js"></script>
+  <script src="data/i18n-dict.js"></script>
+
+  <!-- 2. Lõi dữ liệu, Mẫu sơ đồ & Hình học (Core State & Geometry) -->
+  <script src="js/state.js"></script>
+  <script src="data/templates.js"></script>
+  <script src="js/geometry.js"></script>
+
+  <!-- 3. Dựng hình & Tương tác (Rendering & Interaction) -->
+  <script src="js/render.js"></script>
+  <script src="js/tools.js"></script>
+  <script src="js/context-menu.js"></script>
+  <script src="js/format-modals.js"></script>
+  <script src="js/layers-mermaid.js"></script>
+  <script src="js/symbol-library.js"></script>
+  <script src="js/ui-workspace.js"></script>
+
+  <!-- 4. Xuất/Nhập & Phân tích (I/O & Analytical Workbench) -->
+  <script src="js/io-excel.js"></script>
+  <script src="js/io-json-export.js"></script>
+  <script src="js/evidence.js"></script>
+  <script src="js/analysis-report.js"></script>
+
+  <!-- 5. Đa ngôn ngữ & Khởi chạy (i18n & Bootstrap) -->
+  <script src="js/i18n-engine.js"></script>
+  <script src="js/app-init.js"></script>
+</body>
+</html>

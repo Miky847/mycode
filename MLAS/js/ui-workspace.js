@@ -1,0 +1,221 @@
+// ============================================================================
+// js/ui-workspace.js — Kho sơ đồ trình duyệt, Zoom/Fit/Grid/Theme, Toast & đổi màu nền
+// ============================================================================
+
+    function openLibraryModal() {
+      closeAllMenus();
+      renderSavedDiagramsList();
+      document.getElementById('library-modal').classList.remove('hidden');
+    }
+
+    function closeLibraryModal() {
+      document.getElementById('library-modal').classList.add('hidden');
+    }
+
+    function getSavedLibrary() {
+      try {
+        return JSON.parse(safeLocalStorageGet(STORAGE_KEY_LIBRARY, '[]') || '[]');
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveCurrentToLibrary() {
+      const lib = getSavedLibrary();
+      lib.unshift({
+        id: 'lib_' + Date.now(),
+        title: state.title || 'Sơ đồ không tên',
+        updatedAt: new Date().toLocaleString('vi-VN'),
+        entityCount: state.entities.length,
+        linkCount: state.links.length,
+        data: getProjectSnapshot()
+      });
+      if (!safeLocalStorageSet(STORAGE_KEY_LIBRARY, JSON.stringify(lib.slice(0, 25)))) { showToast('Không đủ bộ nhớ để lưu thư viện. Hãy xuất dự án JSON.'); return; }
+      renderSavedDiagramsList();
+      showToast('Đã lưu vào Kho sơ đồ trên trình duyệt');
+    }
+
+    function renderSavedDiagramsList() {
+      const container = document.getElementById('saved-diagrams-list');
+      const lib = getSavedLibrary();
+      if (lib.length === 0) {
+        container.innerHTML = `<div class="text-center py-6 opacity-60">Chưa có sơ đồ nào được lưu trong kho.</div>`;
+        return;
+      }
+      container.innerHTML = lib.map(item => `
+        <div class="flex items-center justify-between p-2.5 rounded-xl border" style="border-color: var(--panel-border);">
+          <div class="min-w-0 pr-2">
+            <div class="font-bold truncate">${escapeHTML(item.title)}</div>
+            <div class="text-[11px] opacity-65">${escapeHTML(item.updatedAt)} • ${Number(item.entityCount)||0} thực thể, ${Number(item.linkCount)||0} liên kết</div>
+          </div>
+          <div class="flex gap-1.5 shrink-0">
+            <button onclick="loadFromLibrary(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">Mở sửa</button>
+            <button onclick="deleteFromLibrary(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function loadFromLibrary(libId) {
+      const item = getSavedLibrary().find(x => x.id === libId);
+      if (!item) return;
+      item.data = migrateProjectData(item.data);
+      const validationError = validateProjectData(item.data);
+      if (validationError) return showToast('Dữ liệu trong thư viện lỗi: ' + validationError);
+      pushHistory();
+      Object.assign(state, JSON.parse(JSON.stringify(item.data)));
+      state.selection = { type: null, ids: [] };
+      document.getElementById('project-title-input').value = state.title;
+      closeLibraryModal();
+      renderAll();
+      fitToScreen();
+      syncCanvasToMermaid();
+      scheduleAutosave();
+      showToast(`Đã tải sơ đồ: ${state.title}`);
+    }
+
+    function deleteFromLibrary(libId) {
+      const lib = getSavedLibrary().filter(x => x.id !== libId);
+      safeLocalStorageSet(STORAGE_KEY_LIBRARY, JSON.stringify(lib));
+      renderSavedDiagramsList();
+    }
+
+    /*************************************************************************
+     * ZOOM, PAN, FIT-TO-SCREEN & UI HELPERS
+     *************************************************************************/
+    function zoomBy(factor) {
+      const container = document.getElementById('canvas-container');
+      const rect = container.getBoundingClientRect();
+      const cx = rect.width / 2;
+      const cy = rect.height / 2;
+      const newScale = Math.max(0.2, Math.min(3.5, state.viewport.scale * factor));
+      state.viewport.x = cx - (cx - state.viewport.x) * (newScale / state.viewport.scale);
+      state.viewport.y = cy - (cy - state.viewport.y) * (newScale / state.viewport.scale);
+      state.viewport.scale = newScale;
+      updateViewportTransform();
+      scheduleAutosave();
+    }
+
+    function resetZoom() {
+      state.viewport = { x: 0, y: 0, scale: 1 };
+      updateViewportTransform();
+      scheduleAutosave();
+    }
+
+    function fitToScreen() {
+      if (state.diagram?.frame) {
+        const container=document.getElementById('canvas-container'); const rect=container.getBoundingClientRect();
+        const w=Math.max(400,Number(state.diagram.width)||1600), h=Math.max(300,Number(state.diagram.height)||900);
+        const scale=Math.max(0.15,Math.min(1.25,(rect.width-80)/w,(rect.height-80)/h));
+        state.viewport.scale=scale; state.viewport.x=(rect.width-w*scale)/2; state.viewport.y=(rect.height-h*scale)/2;
+        updateViewportTransform(); scheduleAutosave(); return;
+      }
+      if (state.entities.length === 0) return resetZoom();
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      state.entities.forEach(e => {
+        minX = Math.min(minX, e.x - 100);
+        maxX = Math.max(maxX, e.x + 100);
+        minY = Math.min(minY, e.y - 70);
+        maxY = Math.max(maxY, e.y + 115);
+      });
+      const container = document.getElementById('canvas-container');
+      const rect = container.getBoundingClientRect();
+      const contentW = Math.max(200, maxX - minX);
+      const contentH = Math.max(200, maxY - minY);
+
+      const scale = Math.max(0.25, Math.min(1.25, Math.min((rect.width - 80) / contentW, (rect.height - 80) / contentH)));
+      state.viewport.scale = scale;
+      state.viewport.x = (rect.width - contentW * scale) / 2 - minX * scale;
+      state.viewport.y = (rect.height - contentH * scale) / 2 - minY * scale;
+      updateViewportTransform();
+      scheduleAutosave();
+    }
+
+    function toggleGrid() {
+      state.showGrid = !state.showGrid;
+      applyThemeAndGrid();
+      scheduleAutosave();
+    }
+
+    function toggleTheme() {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      renderAll();
+      scheduleAutosave();
+    }
+
+    function toggleDropdown(id) {
+      const target = document.getElementById(id);
+      const wasHidden = target.classList.contains('hidden');
+      closeAllMenus();
+      if (wasHidden) target.classList.remove('hidden');
+    }
+
+    function togglePanel(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+    }
+
+    function toggleDrawer(id) {
+      const el = document.getElementById(id);
+      el.classList.toggle('hidden');
+      if (!el.classList.contains('hidden')) {
+        syncCanvasToMermaid();
+      }
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      box.textContent = window.translateAppText ? window.translateAppText(String(msg || '')) : msg;
+      box.classList.remove('hidden');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        box.classList.add('hidden');
+      }, 2600);
+    }
+  
+    // Fill color helpers (Quickbar live preview + single undo commit)
+    function normalizeHexColor(val, fallback = '#ffffff') {
+      if (!val || val === 'transparent' || val === 'none') return fallback;
+      const s = String(val).trim();
+      if (/^#[0-9a-fA-F]{6}$/.test(s)) return s;
+      if (/^#[0-9a-fA-F]{3}$/.test(s)) {
+        return '#' + s[1] + s[1] + s[2] + s[2] + s[3] + s[3];
+      }
+      return fallback;
+    }
+    function previewEntityFillColor(entityId, color) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      e.fillColor = color;
+      e.customFill = true;
+      renderEntities();
+    }
+    function commitEntityFillColor(entityId, color) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      pushHistory();
+      e.fillColor = color;
+      e.customFill = true;
+      renderAll();
+      scheduleAutosave();
+    }
+    function previewBatchFillColor(color) {
+      if (state.selection.type !== 'multi') return;
+      state.selection.ids.forEach(id => {
+        const e = state.entities.find(x => x.id === id);
+        if (e) { e.fillColor = color; e.customFill = true; }
+      });
+      renderEntities();
+    }
+    function commitBatchFillColor(color) {
+      if (state.selection.type !== 'multi') return;
+      pushHistory();
+      state.selection.ids.forEach(id => {
+        const e = state.entities.find(x => x.id === id);
+        if (e) { e.fillColor = color; e.customFill = true; }
+      });
+      renderAll();
+      scheduleAutosave();
+    }
+

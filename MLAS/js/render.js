@@ -1,0 +1,985 @@
+// ============================================================================
+// js/render.js — Engine dựng hình SVG (khung trang, liên kết, thực thể, textbox, overlay)
+// ============================================================================
+
+    /*************************************************************************
+     * SVG RENDERING ENGINE
+     *************************************************************************/
+    /* ===== MODULE: render ===== */
+    function renderAll() {
+      applyThemeAndGrid();
+      updateViewportTransform();
+      renderDiagramFrame();
+      renderLinks();
+      renderEntities();
+      renderTextboxes();
+      renderOverlays();
+      updateStatsAndBars();
+      if (typeof syncToolbarFontControls === 'function') syncToolbarFontControls();
+    }
+
+    function renderDiagramFrame() {
+      const host = document.getElementById('layer-frame');
+      if (!host) return;
+      host.innerHTML = '';
+      const d = state.diagram || {};
+      if (!d.frame) return;
+      const ns = 'http://www.w3.org/2000/svg';
+      const rect = document.createElementNS(ns, 'rect');
+      rect.setAttribute('x','0'); rect.setAttribute('y','0');
+      rect.setAttribute('width', Math.max(400, Number(d.width)||1600));
+      rect.setAttribute('height', Math.max(300, Number(d.height)||900));
+      rect.setAttribute('fill', d.background || '#ffffff');
+      rect.setAttribute('stroke', d.borderColor || '#94a3b8'); rect.setAttribute('stroke-width','2');
+      rect.setAttribute('class','diagram-page-frame');
+      host.appendChild(rect);
+      if (d.showLegend) {
+        const title = document.createElementNS(ns,'text');
+        title.setAttribute('x','28'); title.setAttribute('y','34'); title.setAttribute('font-size', String(d.titleFontSize || 20)); title.setAttribute('font-family', d.titleFont || 'Inter, Arial, sans-serif'); title.setAttribute('font-weight','700'); title.setAttribute('fill', state.theme==='dark'?'#0f172a':'#0f172a');
+        title.textContent = state.title || 'Sơ đồ phân tích'; host.appendChild(title);
+        const pageW = Math.max(400, Number(d.width)||1600);
+        const pageH = Math.max(300, Number(d.height)||900);
+        const legend = document.createElementNS(ns,'text');
+        legend.setAttribute('x', String(pageW - 28)); legend.setAttribute('y', String(pageH - 20)); legend.setAttribute('text-anchor', 'end'); legend.setAttribute('font-size', String(d.legendFontSize || 11)); legend.setAttribute('font-family', d.legendFont || 'Inter, Arial, sans-serif'); legend.setAttribute('fill','#475569');
+        const _tr = s => (window.translateAppText ? window.translateAppText(s) : s);
+        const parts = [`${_tr('Người tạo:')} ${d.creator ? d.creator : _tr('Chưa khai báo')}`, `${_tr('Ngày tạo:')} ${d.createdAt || '—'}`, `${_tr('Cập nhật:')} ${d.modifiedAt || '—'}`];
+        legend.textContent = parts.join('   •   '); host.appendChild(legend);
+        const statusItems = [];
+        const linkStatuses = [...new Set((state.links||[]).map(l => l.verificationStatus || (l.confirmed === false ? 'unverified' : 'confirmed')))];
+        const entityStatuses = [...new Set((state.entities||[]).map(e => e.verificationStatus || (e.confirmed === false ? 'unverified' : 'confirmed')))];
+        const statusLabels = {confirmed:'Đã xác minh', suspected:'Nghi vấn', unverified:'Chưa xác minh', disproved:'Đã bác bỏ', rejected:'Đã bác bỏ', refuted:'Đã bác bỏ'};
+        const statusColors = {confirmed:'#16a34a', suspected:'#d97706', unverified:'#64748b', disproved:'#dc2626', rejected:'#dc2626', refuted:'#dc2626'};
+        linkStatuses.forEach(k=>statusItems.push({isEntity:false,label:_tr('Đường:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
+        entityStatuses.forEach(k=>statusItems.push({isEntity:true,label:_tr('Đối tượng:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
+        if (statusItems.length) {
+          const fs = Math.max(8, Number(d.legendFontSize) || 11);
+          const fontFam = d.legendFont || 'Inter, Arial, sans-serif';
+          const gapAfterIcon = Math.max(8, Math.round(fs * 0.7));
+          const itemGap = Math.max(24, Math.round(fs * 2.1));
+          const rowStep = Math.max(20, Math.round(fs * 1.75));
+          let metaW = 0;
+          try { metaW = legend.getComputedTextLength ? legend.getComputedTextLength() : 0; } catch (_) { metaW = 0; }
+          if (!metaW) metaW = legend.textContent.length * fs * 0.62;
+          const maxRight = Math.max(260, pageW - 28 - metaW - 28);
+          let x = 28;
+          let y0 = pageH - 20;
+          statusItems.forEach(item => {
+            const iconW = item.isEntity ? 18 : 24;
+            const itemG = document.createElementNS(ns, 'g');
+            const tx = document.createElementNS(ns, 'text');
+            tx.setAttribute('x', String(iconW + gapAfterIcon));
+            tx.setAttribute('y', '0');
+            tx.setAttribute('font-size', String(fs));
+            tx.setAttribute('font-family', fontFam);
+            tx.setAttribute('fill', '#475569');
+            tx.textContent = item.label;
+            if (item.isEntity) {
+              const c = document.createElementNS(ns, 'circle');
+              c.setAttribute('cx', '9'); c.setAttribute('cy', '-4'); c.setAttribute('r', '7');
+              c.setAttribute('fill', '#ffffff'); c.setAttribute('stroke', item.color); c.setAttribute('stroke-width', '2');
+              if (item.dash) c.setAttribute('stroke-dasharray', '3,2');
+              itemG.appendChild(c);
+              const hd = document.createElementNS(ns, 'circle');
+              hd.setAttribute('cx', '9'); hd.setAttribute('cy', '-6'); hd.setAttribute('r', '2.2'); hd.setAttribute('fill', item.color);
+              itemG.appendChild(hd);
+              const bd = document.createElementNS(ns, 'path');
+              bd.setAttribute('d', 'M 5.5 -0.5 Q 9 -3.5 12.5 -0.5');
+              bd.setAttribute('fill', 'none'); bd.setAttribute('stroke', item.color); bd.setAttribute('stroke-width', '1.6');
+              itemG.appendChild(bd);
+            } else {
+              const sw = document.createElementNS(ns, 'line');
+              sw.setAttribute('x1', '0'); sw.setAttribute('y1', '-4'); sw.setAttribute('x2', '22'); sw.setAttribute('y2', '-4');
+              sw.setAttribute('stroke', item.color); sw.setAttribute('stroke-width', '3');
+              if (item.dash) sw.setAttribute('stroke-dasharray', '5,3');
+              itemG.appendChild(sw);
+            }
+            itemG.appendChild(tx);
+            host.appendChild(itemG);
+            let txtW = 0;
+            try { txtW = tx.getComputedTextLength ? tx.getComputedTextLength() : 0; } catch (_) { txtW = 0; }
+            if (!txtW) txtW = Math.ceil(item.label.length * fs * 0.68);
+            const totalW = iconW + gapAfterIcon + txtW;
+            if (x > 28 && x + totalW > maxRight) {
+              x = 28;
+              y0 -= rowStep;
+            }
+            itemG.setAttribute('transform', `translate(${Math.round(x)}, ${Math.round(y0)})`);
+            x += totalW + itemGap;
+          });
+        }
+      }
+    }
+
+    function applyThemeAndGrid() {
+      document.body.classList.toggle('dark-theme', state.theme === 'dark');
+      document.getElementById('theme-icon').textContent = state.theme === 'dark' ? '☀️' : '🌙';
+      const bgRect = document.getElementById('canvas-bg-rect');
+      if (bgRect) {
+        bgRect.setAttribute('fill', state.showGrid ? 'url(#dot-grid)' : 'transparent');
+      }
+    }
+
+    function updateViewportTransform() {
+      const vp = document.getElementById('viewport-group');
+      vp.setAttribute('transform', `translate(${state.viewport.x}, ${state.viewport.y}) scale(${state.viewport.scale})`);
+      document.getElementById('zoom-level-btn').textContent = `${Math.round(state.viewport.scale * 100)}%`;
+    }
+
+    function ensureArrowMarker(color, direction, strokeWidth = 2.5) {
+      const defs = document.getElementById('svg-defs');
+      const cleanHex = String(color || '#1e293b').replace('#', '');
+      const w = Math.max(0.5, Math.min(100, Number(strokeWidth) || 2.5));
+      const size = Math.round(Math.max(12, Math.min(180, 9 + w * 1.55)));
+      const markerId = `arrow_${direction}_${cleanHex}_${size}`;
+      if (document.getElementById(markerId)) return markerId;
+
+      const marker = document.createElementNS('http://www.w3.org/2000/svg', 'marker');
+      marker.setAttribute('id', markerId);
+      marker.setAttribute('viewBox', '0 0 12 12');
+      marker.setAttribute('markerUnits', 'userSpaceOnUse');
+      marker.setAttribute('refX', direction === 'end' ? '10.2' : '1.8');
+      marker.setAttribute('refY', '6');
+      marker.setAttribute('markerWidth', String(size));
+      marker.setAttribute('markerHeight', String(size));
+      marker.setAttribute('orient', 'auto');
+
+      const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+      if (direction === 'end') {
+        path.setAttribute('d', 'M 1 1.5 L 11 6 L 1 10.5 L 3.2 6 Z');
+      } else {
+        path.setAttribute('d', 'M 11 1.5 L 1 6 L 11 10.5 L 8.8 6 Z');
+      }
+      path.setAttribute('fill', color);
+      marker.appendChild(path);
+      defs.appendChild(marker);
+      return markerId;
+    }
+
+    function renderLinks() {
+      const container = document.getElementById('layer-links');
+      container.innerHTML = '';
+
+      state.links.forEach(link => {
+        if (!isLayerVisible(link.layerId)) return;
+        const pts = getLinkFullPoints(link);
+        if (pts.length < 2) return;
+
+        const isSelected = state.selection.type === 'link' && state.selection.ids.includes(link.id);
+        const color = link.color || (link.confirmed ? '#1e293b' : '#d97706');
+        const baseWidth = Math.max(0.5, Math.min(100, Number(link.width) || 2.5));
+        const renderWidth = isSelected ? Math.min(102, baseWidth + 1.2) : baseWidth;
+        const pathD = buildSmoothPath(pts, link.curved !== false);
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `link-group ${isSelected ? 'selected' : ''}`);
+        g.dataset.linkId = link.id;
+
+        // Invisible wide hit-target for effortless click, double-click (add waypoint), and right-click
+        const hitPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        hitPath.setAttribute('d', pathD);
+        hitPath.setAttribute('fill', 'none');
+        hitPath.setAttribute('class', 'link-hit-area');
+        hitPath.style.strokeWidth = `${Math.max(18, renderWidth + 12)}px`;
+        hitPath.dataset.linkId = link.id;
+        g.appendChild(hitPath);
+
+        // Visible styled path
+        const visPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        visPath.setAttribute('d', pathD);
+        visPath.setAttribute('fill', 'none'); // CSS is not embedded in exported SVG; prevent default black fill
+        visPath.setAttribute('class', 'link-visible-path');
+        visPath.setAttribute('stroke', isSelected ? '#2563eb' : color);
+        visPath.setAttribute('stroke-width', String(renderWidth));
+        visPath.setAttribute('stroke-linecap', link.confirmed ? 'round' : 'butt');
+        visPath.setAttribute('stroke-linejoin', 'round');
+
+        if (!link.confirmed) {
+          const dashLen = Math.max(8, Math.round(renderWidth * 2.2));
+          const gapLen = Math.max(6, Math.round(renderWidth * 1.45));
+          visPath.setAttribute('stroke-dasharray', `${dashLen},${gapLen}`);
+        }
+
+        const arrowMode = link.arrowMode || 'right';
+        if (arrowMode === 'right' || arrowMode === 'both') {
+          const endId = ensureArrowMarker(isSelected ? '#2563eb' : color, 'end', renderWidth);
+          visPath.setAttribute('marker-end', `url(#${endId})`);
+        }
+        if (arrowMode === 'left' || arrowMode === 'both') {
+          const startId = ensureArrowMarker(isSelected ? '#2563eb' : color, 'start', renderWidth);
+          visPath.setAttribute('marker-start', `url(#${startId})`);
+        }
+        g.appendChild(visPath);
+
+        // Link Label Pill (Movable & Rotatable)
+        const mid = getPolylineMidpointAndAngle(pts);
+        const offX = link.labelOffset?.x || 0;
+        const offY = link.labelOffset?.y || 0;
+        const lx = mid.x + offX;
+        const ly = mid.y + offY;
+        const angle = link.labelAngle || 0;
+
+        if (link.label && link.label.trim() !== '') {
+          const labelG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          labelG.setAttribute('class', 'link-label-group');
+          labelG.setAttribute('transform', `translate(${lx}, ${ly}) rotate(${angle})`);
+          labelG.dataset.linkLabelId = link.id;
+
+          const textLen = link.label.length;
+          const pillW = Math.max(78, textLen * 7.2 + 24);
+          const pillH = 26;
+
+          const pill = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          pill.setAttribute('class', 'label-pill');
+          pill.setAttribute('x', -pillW / 2);
+          pill.setAttribute('y', -pillH / 2);
+          pill.setAttribute('width', pillW);
+          pill.setAttribute('height', pillH);
+          pill.setAttribute('rx', '8');
+          pill.setAttribute('fill', state.theme === 'dark' ? '#1e293b' : '#ffffff');
+          pill.setAttribute('stroke', isSelected ? '#2563eb' : (link.confirmed ? '#cbd5e1' : '#f59e0b'));
+          pill.setAttribute('stroke-width', isSelected ? '1.8' : '1.2');
+          if (!link.confirmed) pill.setAttribute('stroke-dasharray', '4,3');
+          pill.setAttribute('filter', 'url(#card-shadow)');
+          labelG.appendChild(pill);
+
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', '0');
+          txt.setAttribute('y', '4');
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', String(link.fontSize || 11));
+          txt.setAttribute('font-family', link.fontFamily || 'Inter, Arial, sans-serif');
+          txt.setAttribute('font-weight', '600');
+          txt.setAttribute('fill', state.theme === 'dark' ? '#f1f5f9' : '#1e293b');
+          txt.textContent = link.label;
+          labelG.appendChild(txt);
+
+          if (isSelected) {
+            const rotLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            rotLine.setAttribute('x1', '0');
+            rotLine.setAttribute('y1', String(-pillH / 2));
+            rotLine.setAttribute('x2', '0');
+            rotLine.setAttribute('y2', String(-pillH / 2 - 16));
+            rotLine.setAttribute('stroke', '#10b981');
+            rotLine.setAttribute('stroke-width', '1.5');
+            labelG.appendChild(rotLine);
+
+            const rotHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rotHandle.setAttribute('cx', '0');
+            rotHandle.setAttribute('cy', String(-pillH / 2 - 18));
+            rotHandle.setAttribute('r', '5.5');
+            rotHandle.setAttribute('class', 'rotate-handle');
+            rotHandle.dataset.rotateId = link.id;
+            rotHandle.dataset.targetType = 'link-label';
+            labelG.appendChild(rotHandle);
+          }
+
+          g.appendChild(labelG);
+        }
+
+        // Waypoint Handles (Visible when Link is selected — NO transform on hover so zero jitter!)
+        if (isSelected && Array.isArray(link.waypoints)) {
+          link.waypoints.forEach((wp, idx) => {
+            const handle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            handle.setAttribute('cx', wp.x);
+            handle.setAttribute('cy', wp.y);
+            handle.setAttribute('r', '6.5');
+            handle.setAttribute('fill', '#2563eb');
+            handle.setAttribute('stroke', '#ffffff');
+            handle.setAttribute('stroke-width', '2');
+            handle.setAttribute('class', 'waypoint-handle');
+            handle.dataset.linkId = link.id;
+            handle.dataset.waypointIndex = idx;
+            g.appendChild(handle);
+          });
+        }
+
+        container.appendChild(g);
+      });
+    }
+
+    // Curved double-headed arrow (arc over the top, arrowheads pointing down at both ends)
+    function computeArcArrowPoints(hw, hh, single) {
+      const a = hw * 0.75, cy = hh * 0.6, b = hh * 1.4;
+      const N = 64, pts = [], len = [0];
+      for (let i = 0; i <= N; i++) {
+        const t = Math.PI * (1 - i / N);
+        pts.push([a * Math.cos(t), cy - b * Math.sin(t)]);
+        if (i > 0) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
+      }
+      const S = len[N];
+      const nrm = pts.map((p, i) => {
+        const p0 = pts[Math.max(0, i - 1)], p1 = pts[Math.min(N, i + 1)];
+        const tx = p1[0] - p0[0], ty = p1[1] - p0[1], l = Math.hypot(tx, ty) || 1;
+        return [-ty / l, tx / l];
+      });
+      const L = Math.min(hh * 0.55, S * 0.22);
+      const wS = Math.max(2, hh * 0.13), wH = Math.max(5, hh * 0.36);
+      let k = 0; while (k < N && len[k] < L) k++;
+      let m = N; while (m > 0 && len[m] > S - L) m--;
+      const off = (i, w, sign) => [pts[i][0] + nrm[i][0] * w * sign, pts[i][1] + nrm[i][1] * w * sign];
+      if (single) {
+        // Semi arc arrow: plain tail on the left, one arrowhead on the right.
+        const one = [off(0, wS, 1)];
+        for (let i = 1; i <= m; i++) one.push(off(i, wS, 1));
+        one.push(off(m, wH, 1), pts[N], off(m, wH, -1), off(m, wS, -1));
+        for (let i = m - 1; i >= 0; i--) one.push(off(i, wS, -1));
+        return one.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ');
+      }
+      const poly = [pts[0], off(k, wH, 1), off(k, wS, 1)];
+      for (let i = k + 1; i <= m; i++) poly.push(off(i, wS, 1));
+      poly.push(off(m, wH, 1), pts[N], off(m, wH, -1), off(m, wS, -1));
+      for (let i = m - 1; i >= k; i--) poly.push(off(i, wS, -1));
+      poly.push(off(k, wH, -1));
+      return poly.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ');
+    }
+
+    function createEntityShapeSVG(entity) {
+      const w = entity.width || 74;
+      const h = entity.height || 74;
+      const hw = w / 2;
+      const hh = h / 2;
+      const shape = entity.shape || 'circle';
+      let el;
+
+      if (shape === 'square') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x', -Math.min(hw,hh)); el.setAttribute('y', -Math.min(hw,hh)); el.setAttribute('width', Math.min(w,h)); el.setAttribute('height', Math.min(w,h)); el.setAttribute('rx', '2');
+      } else if (shape === 'rect') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        el.setAttribute('x', -hw);
+        el.setAttribute('y', -hh);
+        el.setAttribute('width', w);
+        el.setAttribute('height', h);
+        el.setAttribute('rx', '14');
+      } else if (shape === 'roundRect' || shape === 'process') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x',-hw); el.setAttribute('y',-hh); el.setAttribute('width',w); el.setAttribute('height',h); el.setAttribute('rx',shape==='process'?2:18);
+      } else if (shape === 'oval' || shape === 'terminator' || shape === 'circle') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); el.setAttribute('cx','0'); el.setAttribute('cy','0'); el.setAttribute('rx',shape==='circle'?Math.min(hw,hh):hw); el.setAttribute('ry',shape==='circle'?Math.min(hw,hh):hh);
+      } else if (shape === 'parallelogram') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw+14},${-hh} ${hw},${-hh} ${hw-14},${hh} ${-hw},${hh}`);
+      } else if (shape === 'trapezoid') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw+12},${-hh} ${hw-12},${-hh} ${hw},${hh} ${-hw},${hh}`);
+      } else if (shape === 'rightArrow' || shape === 'leftArrow' || shape === 'doubleArrow') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+        const pts = shape==='rightArrow'
+          ? `${-hw},${-hh*.42} ${hw*.25},${-hh*.42} ${hw*.25},${-hh} ${hw},0 ${hw*.25},${hh} ${hw*.25},${hh*.42} ${-hw},${hh*.42}`
+          : shape==='leftArrow'
+            ? `${hw},${-hh*.42} ${-hw*.25},${-hh*.42} ${-hw*.25},${-hh} ${-hw},0 ${-hw*.25},${hh} ${-hw*.25},${hh*.42} ${hw},${hh*.42}`
+            : `${-hw},0 ${-hw*.38},${-hh} ${-hw*.38},${-hh*.42} ${hw*.38},${-hh*.42} ${hw*.38},${-hh} ${hw},0 ${hw*.38},${hh} ${hw*.38},${hh*.42} ${-hw*.38},${hh*.42} ${-hw*.38},${hh}`;
+        el.setAttribute('points',pts);
+      } else if (shape === 'concentricCircles' || shape === 'nestedCircles') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path');
+        const circ = (cx, r) => `M ${cx - r} 0 A ${r} ${r} 0 1 0 ${cx + r} 0 A ${r} ${r} 0 1 0 ${cx - r} 0 Z`;
+        if (shape === 'concentricCircles') {
+          const R = Math.min(hw, hh);
+          el.setAttribute('d', circ(0, R) + ' ' + circ(0, R * 0.55));
+        } else {
+          const R = Math.min(hh, hw * 0.6);
+          const off = hw - R;
+          el.setAttribute('d', circ(-off, R) + ' ' + circ(off, R));
+        }
+      } else if (shape === 'concentricSquares' || shape === 'concentricRects') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path');
+        const ox = shape === 'concentricSquares' ? Math.min(hw, hh) : hw;
+        const oy = shape === 'concentricSquares' ? Math.min(hw, hh) : hh;
+        const k = 0.55;
+        const rc = (x, y) => `M ${-x} ${-y} H ${x} V ${y} H ${-x} Z`;
+        el.setAttribute('d', rc(ox, oy) + ' ' + rc(ox * k, oy * k));
+      } else if (shape === 'concentricTriangles') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path');
+        const gy = hh / 3; // centroid of the triangle (0,-hh)(hw,hh)(-hw,hh)
+        const k = 0.5;
+        const P = [[0, -hh], [hw, hh], [-hw, hh]];
+        const tri = (arr) => `M ${arr.map(p => p[0] + ' ' + p[1]).join(' L ')} Z`;
+        const inner = P.map(p => [p[0] * k, gy + (p[1] - gy) * k]);
+        el.setAttribute('d', tri(P) + ' ' + tri(inner));
+      } else if (shape === 'arcArrow' || shape === 'semiArcArrow') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+        el.setAttribute('points', computeArcArrowPoints(hw, hh, shape === 'semiArcArrow'));
+      } else if (shape === 'manualInput') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw},${-hh*.45} ${hw},${-hh} ${hw},${hh} ${-hw},${hh}`);
+      } else if (shape === 'document') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw} ${-hh} H ${hw} V ${hh-12} Q ${hw*.55} ${hh+8} 0 ${hh-5} Q ${-hw*.55} ${hh-15} ${-hw} ${hh-5} Z`);
+      } else if (shape === 'cylinder' || shape === 'database') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw} ${-hh+8} C ${-hw} ${-hh-5} ${hw} ${-hh-5} ${hw} ${-hh+8} V ${hh-8} C ${hw} ${hh+5} ${-hw} ${hh+5} ${-hw} ${hh-8} Z M ${-hw} ${-hh+8} C ${-hw} ${-hh+22} ${hw} ${-hh+22} ${hw} ${-hh+8}`);
+      } else if (shape === 'cloud') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw*.65} ${hh*.35} C ${-hw*1.1} ${hh*.3} ${-hw} ${-hh*.2} ${-hw*.55} ${-hh*.25} C ${-hw*.45} ${-hh*.9} ${hw*.2} ${-hh} ${hw*.35} ${-hh*.45} C ${hw} ${-hh*.65} ${hw*1.05} ${hh*.05} ${hw*.65} ${hh*.25} C ${hw*.7} ${hh*.8} ${-hw*.1} ${hh*.8} ${-hw*.25} ${hh*.45} Z`);
+      } else if (shape === 'callout' || shape === 'speech') {
+        el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw} ${-hh} H ${hw} V ${hh*.55} H ${-hw*.15} L ${-hw*.45} ${hh} V ${hh*.55} H ${-hw} Z`);
+      } else if (shape === 'triangle') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        el.setAttribute('points', `0,${-hh} ${hw},${hh} ${-hw},${hh}`);
+      } else if (shape === 'diamond') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        el.setAttribute('points', `0,${-hh} ${hw},0 0,${hh} ${-hw},0`);
+      } else if (shape === 'hexagon') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
+        const qx = hw * 0.88;
+        const qy = hh * 0.5;
+        el.setAttribute('points', `0,${-hh} ${qx},${-qy} ${qx},${qy} 0,${hh} ${-qx},${qy} ${-qx},${-qy}`);
+      } else {
+        // circle or oval
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+        el.setAttribute('cx', '0');
+        el.setAttribute('cy', '0');
+        el.setAttribute('rx', hw);
+        el.setAttribute('ry', hh);
+      }
+
+      const resolvedFill = (entity.fillColor === 'transparent' || entity.fillColor === 'none')
+        ? 'none'
+        : (entity.fillColor && String(entity.fillColor).trim() ? entity.fillColor : '#ffffff');
+      el.setAttribute('fill', resolvedFill);
+      const bw = (entity.borderWidth !== undefined && Number.isFinite(Number(entity.borderWidth)))
+        ? Math.max(0, Math.min(50, Number(entity.borderWidth)))
+        : 3.5;
+      const strokeHidden = bw <= 0 || entity.strokeColor === 'transparent' || entity.strokeColor === 'none';
+      el.setAttribute('stroke', strokeHidden ? 'none' : (entity.strokeColor || '#2563eb'));
+      el.setAttribute('stroke-width', strokeHidden ? '0' : String(bw));
+      if (!entity.confirmed && !strokeHidden) {
+        const dLen = Math.max(7, Math.round(bw * 2.2));
+        const gLen = Math.max(5, Math.round(bw * 1.5));
+        el.setAttribute('stroke-dasharray', `${dLen},${gLen}`);
+      }
+      el.setAttribute('filter', 'url(#card-shadow)');
+      return el;
+    }
+
+    function renderEntities() {
+      const container = document.getElementById('layer-entities');
+      container.innerHTML = '';
+
+      state.entities.forEach(entity => {
+        if (!isLayerVisible(entity.layerId)) return;
+
+        const isSelected = state.selection.ids.includes(entity.id) &&
+          (state.selection.type === 'entity' || state.selection.type === 'multi');
+        const w = entity.width || 74;
+        const h = entity.height || 74;
+        const rot = entity.rotation || 0;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `entity-group ${entity.locked || isLayerLocked(entity.layerId) ? 'locked' : ''}`);
+        g.setAttribute('transform', `translate(${entity.x}, ${entity.y})`);
+        g.dataset.entityId = entity.id;
+
+        // Rotatable Shape + Icon Sub-group
+        const shapeG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        if (rot !== 0) {
+          shapeG.setAttribute('transform', `rotate(${rot})`);
+        }
+        shapeG.appendChild(createEntityShapeSVG(entity));
+
+        // Image, Offline Vector SVG (Flags/Logos), or Emoji inside entity
+        const isDiagramBlock = Boolean(entity.diagramShape || entity.type === 'diagram_shape');
+        if (!isDiagramBlock && entity.imageUrl && entity.imageUrl.trim() !== '') {
+          const clipId = `clip_${entity.id}`;
+          let clipPath = document.getElementById(clipId);
+          if (!clipPath) {
+            clipPath = document.createElementNS('http://www.w3.org/2000/svg', 'clipPath');
+            clipPath.setAttribute('id', clipId);
+            document.getElementById('svg-defs').appendChild(clipPath);
+          }
+          clipPath.innerHTML = '';
+          const clipEllipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
+          clipEllipse.setAttribute('cx', '0');
+          clipEllipse.setAttribute('cy', '0');
+          clipEllipse.setAttribute('rx', Math.max(10, w / 2 - 4));
+          clipEllipse.setAttribute('ry', Math.max(10, h / 2 - 4));
+          clipPath.appendChild(clipEllipse);
+
+          const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
+          if (/^https?:\/\//i.test(entity.imageUrl)) img.setAttribute('crossorigin','anonymous');
+          img.setAttribute('href', entity.imageUrl);
+          img.addEventListener('error', () => { img.remove(); const fallback=document.createElementNS('http://www.w3.org/2000/svg','text'); fallback.setAttribute('x','0');fallback.setAttribute('y','6');fallback.setAttribute('text-anchor','middle');fallback.setAttribute('font-size',String(Math.round(Math.min(w,h)*.38)));fallback.textContent=entity.icon||'🖼️';shapeG.appendChild(fallback); });
+          img.setAttribute('x', -(w / 2 - 4));
+          img.setAttribute('y', -(h / 2 - 4));
+          img.setAttribute('width', Math.max(20, w - 8));
+          img.setAttribute('height', Math.max(20, h - 8));
+          img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+          img.setAttribute('clip-path', `url(#${clipId})`);
+          shapeG.appendChild(img);
+        } else if (!isDiagramBlock && entity.customSvg && typeof SVG_REGISTRY !== 'undefined' && SVG_REGISTRY[entity.customSvg]) {
+          const regItem = SVG_REGISTRY[entity.customSvg];
+          const innerSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          const isFlag = entity.customSvg.startsWith('flag_');
+          const boxW = isFlag ? Math.round(Math.min(w, h) * 0.66) : Math.round(Math.min(w, h) * 0.56);
+          const boxH = isFlag ? Math.round(boxW * (2 / 3)) : boxW;
+          innerSvg.setAttribute('x', String(-boxW / 2));
+          innerSvg.setAttribute('y', String(-boxH / 2));
+          innerSvg.setAttribute('width', String(boxW));
+          innerSvg.setAttribute('height', String(boxH));
+          innerSvg.setAttribute('viewBox', regItem.viewBox || '0 0 60 40');
+          innerSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          if (regItem.isStroke) {
+            const validStroke = (entity.strokeColor && entity.strokeColor !== 'transparent' && entity.strokeColor !== 'none') ? entity.strokeColor : '';
+            const iconColor = validStroke || entity.textColor || '#1e293b';
+            innerSvg.setAttribute('color', iconColor);
+            innerSvg.style.color = iconColor;
+            innerSvg.innerHTML = regItem.body.replace(/currentColor/g, iconColor);
+          } else {
+            innerSvg.innerHTML = regItem.body;
+          }
+          shapeG.appendChild(innerSvg);
+        } else if (!isDiagramBlock && entity.icon && String(entity.icon).trim() !== '') {
+          const iconTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          iconTxt.setAttribute('x', '0');
+          iconTxt.setAttribute('y', Math.round(Math.min(w, h) * 0.16));
+          iconTxt.setAttribute('text-anchor', 'middle');
+          iconTxt.setAttribute('font-size', Math.round(Math.min(w, h) * 0.44));
+          iconTxt.textContent = entity.icon;
+          shapeG.appendChild(iconTxt);
+        }
+        const effectiveShapeText = (entity.shapeText && entity.shapeText.trim())
+          ? entity.shapeText.trim()
+          : (isDiagramBlock && entity.name && entity.name.trim() ? entity.name.trim() : '');
+        if (effectiveShapeText) {
+          const shapeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          const lines = String(effectiveShapeText).split('\n').slice(0, 6);
+          const lineHeight = Math.max(12, Math.min(17, h / 4));
+          shapeLabel.setAttribute('x', '0');
+          shapeLabel.setAttribute('y', -((lines.length - 1) * lineHeight) / 2 + lineHeight * 0.34);
+          shapeLabel.setAttribute('text-anchor', 'middle'); shapeLabel.setAttribute('font-size', Math.max(9, Math.min(14, w / 8)));
+          shapeLabel.setAttribute('font-weight', '700'); shapeLabel.setAttribute('fill', entity.textColor || '#0f172a');
+          lines.forEach((line, i) => { const tspan=document.createElementNS('http://www.w3.org/2000/svg','tspan'); tspan.setAttribute('x','0'); if(i) tspan.setAttribute('dy',String(lineHeight)); tspan.textContent=line; shapeLabel.appendChild(tspan); });
+          shapeG.appendChild(shapeLabel);
+        }
+        g.appendChild(shapeG);
+
+        // Lock Badge if locked
+        if (entity.locked || isLayerLocked(entity.layerId)) {
+          const lockBadge = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          lockBadge.setAttribute('x', w / 2 - 4);
+          lockBadge.setAttribute('y', -h / 2 + 8);
+          lockBadge.setAttribute('font-size', '13');
+          lockBadge.textContent = '🔒';
+          g.appendChild(lockBadge);
+        }
+
+        // Analytical entities keep their ANB caption; pure diagram blocks use text inside the shape.
+        if (!(entity.diagramShape || entity.type === 'diagram_shape') && !entity.labelHidden) {
+        const nameLines = (entity.name || 'Thực thể').split('\n');
+        const maxLineLen = Math.max(...nameLines.map(l => l.length));
+        const boxW = Math.max(116, maxLineLen * 7.6 + 24);
+        const boxH = nameLines.length * 17 + 10;
+        const boxTop = h / 2 + 8;
+
+        const nameRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        nameRect.setAttribute('x', -boxW / 2);
+        nameRect.setAttribute('y', boxTop);
+        nameRect.setAttribute('width', boxW);
+        nameRect.setAttribute('height', boxH);
+        nameRect.setAttribute('rx', '8');
+        nameRect.setAttribute('fill', state.theme === 'dark' ? '#1e293b' : '#ffffff');
+        nameRect.setAttribute('stroke', isSelected ? '#2563eb' : (entity.labelBorderColor || '#cbd5e1'));
+        nameRect.setAttribute('stroke-width', isSelected ? '2' : '1.2');
+        if (!entity.confirmed) nameRect.setAttribute('stroke-dasharray', '5,4');
+        nameRect.setAttribute('filter', 'url(#card-shadow)');
+        g.appendChild(nameRect);
+
+        nameLines.forEach((line, idx) => {
+          const t = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          t.setAttribute('x', '0');
+          t.setAttribute('y', boxTop + 17 + idx * 17);
+          t.setAttribute('text-anchor', 'middle');
+          t.setAttribute('font-size', String(entity.fontSize || 12.5));
+          t.setAttribute('font-family', entity.fontFamily || 'Inter, Arial, sans-serif');
+          t.setAttribute('font-weight', '700');
+          t.setAttribute('fill', state.theme === 'dark' ? '#f8fafc' : (entity.textColor || '#0f172a'));
+          t.textContent = line;
+          g.appendChild(t);
+        });
+
+        // Nationality flag: place it inline to the left of the first subtitle line.
+        const natCode = String(entity.nationality || '').trim().toLowerCase();
+        const natKey = /^[a-z]{2}$/.test(natCode) ? `flag_${natCode}` : '';
+        const natFlagItem = natKey && typeof SVG_REGISTRY !== 'undefined' ? SVG_REGISTRY[natKey] : null;
+        const firstSubtitleLine = String(entity.subtitle || '').split('\n')[0].trim();
+        const subtitleApproxWidth = Math.min(220, firstSubtitleLine.length * 6.2);
+        const flagX = -(subtitleApproxWidth / 2) - 22;
+        if (natFlagItem) {
+          const flagSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+          flagSvg.setAttribute('x', String(firstSubtitleLine ? flagX : -9));
+          flagSvg.setAttribute('y', String(boxTop + boxH + (firstSubtitleLine ? 5 : 5)));
+          flagSvg.setAttribute('width', '18'); flagSvg.setAttribute('height', '12');
+          flagSvg.setAttribute('viewBox', natFlagItem.viewBox || '0 0 60 40');
+          flagSvg.setAttribute('preserveAspectRatio', 'xMidYMid meet');
+          flagSvg.innerHTML = natFlagItem.body;
+          g.appendChild(flagSvg);
+        } else if (natCode) {
+          const codeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          codeLabel.setAttribute('x', String(firstSubtitleLine ? flagX + 9 : 0));
+          codeLabel.setAttribute('y', boxTop + boxH + 14);
+          codeLabel.setAttribute('text-anchor', 'middle'); codeLabel.setAttribute('font-size', '9');
+          codeLabel.setAttribute('fill', state.theme === 'dark' ? '#cbd5e1' : '#475569');
+          codeLabel.textContent = natCode.toUpperCase();
+          g.appendChild(codeLabel);
+        }
+        // Subtitle lines (CCCD, Vai trò, Nhà mạng, Hiệu xe, MST...)
+        if (entity.subtitle && entity.subtitle.trim() !== '') {
+          const subLines = entity.subtitle.split('\n');
+          subLines.forEach((sLine, sIdx) => {
+            const st = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            st.setAttribute('x', '0');
+            st.setAttribute('y', boxTop + boxH + 15 + sIdx * 15);
+            st.setAttribute('text-anchor', 'middle');
+            st.setAttribute('font-size', String(entity.subtitleFontSize || entity.fontSize || 11));
+            st.setAttribute('font-family', entity.fontFamily || 'Inter, Arial, sans-serif');
+            st.setAttribute('font-weight', '500');
+            st.setAttribute('fill', state.theme === 'dark' ? '#94a3b8' : '#475569');
+            st.textContent = sLine;
+            g.appendChild(st);
+          });
+        }
+
+        }
+
+        // Selection Bounding Box + Resize & Rotate Handles
+        if (isSelected) {
+          const selRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          selRect.setAttribute('x', -w / 2 - 6);
+          selRect.setAttribute('y', -h / 2 - 6);
+          selRect.setAttribute('width', w + 12);
+          selRect.setAttribute('height', h + 12);
+          selRect.setAttribute('rx', '10');
+          selRect.setAttribute('fill', 'none');
+          selRect.setAttribute('stroke', '#2563eb');
+          selRect.setAttribute('stroke-width', '1.5');
+          selRect.setAttribute('stroke-dasharray', '4,3');
+          g.appendChild(selRect);
+
+          if (!entity.locked && !isLayerLocked(entity.layerId)) {
+            // Corner Resize Handle
+            const rHandle = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+            rHandle.setAttribute('x', w / 2 + 1);
+            rHandle.setAttribute('y', h / 2 + 1);
+            rHandle.setAttribute('width', '10');
+            rHandle.setAttribute('height', '10');
+            rHandle.setAttribute('rx', '2');
+            rHandle.setAttribute('class', 'resize-handle');
+            rHandle.dataset.resizeId = entity.id;
+            rHandle.dataset.targetType = 'entity';
+            g.appendChild(rHandle);
+
+            // Top Rotate Handle
+            const rotLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+            rotLine.setAttribute('x1', '0');
+            rotLine.setAttribute('y1', -h / 2 - 6);
+            rotLine.setAttribute('x2', '0');
+            rotLine.setAttribute('y2', -h / 2 - 22);
+            rotLine.setAttribute('stroke', '#10b981');
+            rotLine.setAttribute('stroke-width', '1.5');
+            g.appendChild(rotLine);
+
+            const rotHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            rotHandle.setAttribute('cx', '0');
+            rotHandle.setAttribute('cy', -h / 2 - 24);
+            rotHandle.setAttribute('r', '5.5');
+            rotHandle.setAttribute('class', 'rotate-handle');
+            rotHandle.dataset.rotateId = entity.id;
+            rotHandle.dataset.targetType = 'entity';
+            g.appendChild(rotHandle);
+          }
+        }
+
+        container.appendChild(g);
+      });
+    }
+
+    function renderTextboxes() {
+      const container = document.getElementById('layer-textboxes');
+      container.innerHTML = '';
+
+      state.textboxes.forEach(tb => {
+        if (!isLayerVisible(tb.layerId)) return;
+
+        // If attached to a link, follow that link's midpoint + local offset!
+        let renderX = tb.x;
+        let renderY = tb.y;
+        if (tb.attachedLinkId) {
+          const link = state.links.find(l => l.id === tb.attachedLinkId);
+          if (link) {
+            const pts = getLinkFullPoints(link);
+            const mid = getPolylineMidpointAndAngle(pts);
+            renderX = mid.x + (tb.attachOffset?.x || 0);
+            renderY = mid.y + (tb.attachOffset?.y || -34);
+          }
+        }
+
+        const isSelected = state.selection.type === 'textbox' && state.selection.ids.includes(tb.id);
+        const lines = (tb.text || 'Nhãn ghi chú').split('\n');
+        const w = tb.width || Math.max(150, Math.max(...lines.map(l => l.length)) * 7.5 + 28);
+        const h = tb.height || Math.max(36, lines.length * 18 + 16);
+        const rot = tb.rotation || 0;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', `textbox-group ${tb.locked ? 'locked' : ''}`);
+        g.setAttribute('transform', `translate(${renderX}, ${renderY}) rotate(${rot})`);
+        g.dataset.textboxId = tb.id;
+
+        const tbBw = (tb.borderWidth !== undefined && Number.isFinite(Number(tb.borderWidth)))
+          ? Math.max(0, Math.min(50, Number(tb.borderWidth)))
+          : 1.4;
+        const tbStrokeHidden = tbBw <= 0 || tb.borderColor === 'transparent' || tb.borderColor === 'none';
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', -w / 2);
+        rect.setAttribute('y', -h / 2);
+        rect.setAttribute('width', w);
+        rect.setAttribute('height', h);
+        rect.setAttribute('rx', '10');
+        rect.setAttribute('fill', tb.bgColor || (state.theme === 'dark' ? '#1e293b' : '#ffffff'));
+        rect.setAttribute('stroke', tbStrokeHidden ? 'none' : (isSelected ? '#2563eb' : (tb.borderColor || '#94a3b8')));
+        rect.setAttribute('stroke-width', tbStrokeHidden ? '0' : String(tbBw));
+        if (!tb.confirmed && !tbStrokeHidden) {
+          rect.setAttribute('stroke-dasharray', `${Math.max(6, Math.round(tbBw * 2.2))},${Math.max(4, Math.round(tbBw * 1.5))}`);
+        }
+        rect.setAttribute('filter', 'url(#card-shadow)');
+        g.appendChild(rect);
+
+        if (isSelected) {
+          const pad = Math.max(4, tbBw / 2 + 3);
+          const selRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          selRect.setAttribute('x', String(-w / 2 - pad));
+          selRect.setAttribute('y', String(-h / 2 - pad));
+          selRect.setAttribute('width', String(w + pad * 2));
+          selRect.setAttribute('height', String(h + pad * 2));
+          selRect.setAttribute('rx', '12');
+          selRect.setAttribute('fill', 'none');
+          selRect.setAttribute('stroke', '#2563eb');
+          selRect.setAttribute('stroke-width', '1.5');
+          selRect.setAttribute('stroke-dasharray', '4,3');
+          g.appendChild(selRect);
+        }
+
+        lines.forEach((line, i) => {
+          const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          txt.setAttribute('x', '0');
+          txt.setAttribute('y', -h / 2 + 20 + i * 18);
+          txt.setAttribute('text-anchor', 'middle');
+          txt.setAttribute('font-size', String(tb.fontSize || 12));
+          txt.setAttribute('font-family', tb.fontFamily || 'Inter, Arial, sans-serif');
+          txt.setAttribute('font-weight', '600');
+          txt.setAttribute('fill', tb.textColor || (state.theme === 'dark' ? '#f1f5f9' : '#0f172a'));
+          txt.textContent = line;
+          g.appendChild(txt);
+        });
+
+        if (tb.attachedLinkId) {
+          const pin = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          pin.setAttribute('x', w / 2 - 14);
+          pin.setAttribute('y', -h / 2 + 13);
+          pin.setAttribute('font-size', '10');
+          pin.textContent = '📎';
+          g.appendChild(pin);
+        }
+
+        if (isSelected && !tb.locked) {
+          const rHandle = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rHandle.setAttribute('x', w / 2 - 4);
+          rHandle.setAttribute('y', h / 2 - 4);
+          rHandle.setAttribute('width', '10');
+          rHandle.setAttribute('height', '10');
+          rHandle.setAttribute('rx', '2');
+          rHandle.setAttribute('class', 'resize-handle');
+          rHandle.dataset.resizeId = tb.id;
+          rHandle.dataset.targetType = 'textbox';
+          g.appendChild(rHandle);
+
+          const rotLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          rotLine.setAttribute('x1', '0');
+          rotLine.setAttribute('y1', String(-h / 2 - 4));
+          rotLine.setAttribute('x2', '0');
+          rotLine.setAttribute('y2', String(-h / 2 - 20));
+          rotLine.setAttribute('stroke', '#10b981');
+          rotLine.setAttribute('stroke-width', '1.5');
+          g.appendChild(rotLine);
+
+          const rotHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          rotHandle.setAttribute('cx', '0');
+          rotHandle.setAttribute('cy', -h / 2 - 22);
+          rotHandle.setAttribute('r', '5.5');
+          rotHandle.setAttribute('class', 'rotate-handle');
+          rotHandle.dataset.rotateId = tb.id;
+          rotHandle.dataset.targetType = 'textbox';
+          g.appendChild(rotHandle);
+        }
+
+        container.appendChild(g);
+      });
+    }
+
+    function renderOverlays() {
+      const container = document.getElementById('layer-overlays');
+      container.innerHTML = '';
+
+      // 1. Multi-segment Link Draft Preview
+      if (state.linkDraft) {
+        const src = state.entities.find(e => e.id === state.linkDraft.sourceId);
+        if (src) {
+          const pts = [{ x: src.x, y: src.y }, ...state.linkDraft.waypoints, state.linkDraft.cursor];
+          const pathD = buildSmoothPath(pts, true);
+
+          const previewPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          previewPath.setAttribute('d', pathD);
+          previewPath.setAttribute('fill', 'none');
+          previewPath.setAttribute('stroke', '#2563eb');
+          previewPath.setAttribute('stroke-width', '2.5');
+          previewPath.setAttribute('stroke-dasharray', '6,4');
+          container.appendChild(previewPath);
+
+          state.linkDraft.waypoints.forEach(wp => {
+            const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+            c.setAttribute('cx', wp.x);
+            c.setAttribute('cy', wp.y);
+            c.setAttribute('r', '5');
+            c.setAttribute('fill', '#2563eb');
+            c.setAttribute('stroke', '#ffffff');
+            c.setAttribute('stroke-width', '2');
+            container.appendChild(c);
+          });
+        }
+      }
+
+      // 2. Marquee Selection Box
+      if (interaction.mode === 'marquee' && interaction.marqueeRect) {
+        const r = interaction.marqueeRect;
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', r.x);
+        rect.setAttribute('y', r.y);
+        rect.setAttribute('width', r.width);
+        rect.setAttribute('height', r.height);
+        rect.setAttribute('fill', 'rgba(37, 99, 235, 0.12)');
+        rect.setAttribute('stroke', '#2563eb');
+        rect.setAttribute('stroke-width', '1.5');
+        rect.setAttribute('stroke-dasharray', '5,3');
+        container.appendChild(rect);
+      }
+    }
+
+    function updateStatsAndBars() {
+      document.getElementById('stats-badge').textContent = `${state.entities.length} thực thể • ${state.links.length} liên kết`;
+      document.getElementById('layer-count').textContent = state.layers.length;
+      renderLayersList();
+      renderQuickActionBar();
+    }
+
+    function renderQuickActionBar() {
+      const bar = document.getElementById('quick-bar-content');
+      const sel = state.selection;
+
+      if (!sel.type || sel.ids.length === 0) {
+        bar.innerHTML = `<span class="opacity-75">💡 <b>1-Click</b> chọn • <b>Kéo</b> di chuyển • <b>Double-Click / Chuột phải</b> mở Menu tắt & Sửa • <b>Double-Click</b> mở menu thao tác; dùng công cụ <b>Điểm uốn</b> để đặt tại vị trí click trên dây.</span>`;
+        if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
+      }
+
+      if (sel.type === 'multi') {
+        const firstEnt = state.entities.find(e => e.id === sel.ids[0]);
+        const groupHex = normalizeHexColor(firstEnt?.fillColor);
+        bar.innerHTML = `
+          <span class="font-semibold text-blue-600">Đã chọn nhóm ${sel.ids.length} thực thể:</span>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi màu nền toàn bộ nhóm đang chọn">
+            <span>🎨 Nền</span>
+            <input type="color" value="${groupHex}" oninput="previewBatchFillColor(this.value)" onchange="commitBatchFillColor(this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" />
+          </label>
+          <button onclick="commitBatchFillColor('transparent')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Đặt nền trong suốt cho nhóm">◻ Trong suốt</button>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền nhóm (0–50 px)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${firstEnt?.borderWidth ?? 3.5}" onchange="batchSetBorderWidth(this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
+          <span class="inline-flex items-center gap-0.5">
+            <button onpointerdown="startContinuousRotate(event,'multi',state.selection.ids,-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>
+            <button onpointerdown="startContinuousRotate(event,'multi',state.selection.ids,1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
+            <button onclick="resetRotation('multi',state.selection.ids)" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">0°</button>
+          </span>
+          <button onclick="batchSetConfirm(true)" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">✓ Xác nhận (Solid)</button>
+          <button onclick="batchSetConfirm(false)" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">⋯ Chưa xác nhận (Dashed)</button>
+          <button onclick="batchToggleLock()" class="px-2 py-1 rounded border hover:bg-slate-100">🔒 Khóa/Mở nhóm</button>
+          <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 font-medium">🗑️ Xóa nhóm</button>
+        `;
+        if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
+      }
+
+      if (sel.type === 'entity') {
+        const ent = state.entities.find(e => e.id === sel.ids[0]);
+        if (!ent) return;
+        const fillHex = normalizeHexColor(ent.fillColor);
+        const isTransparent = ent.fillColor === 'transparent' || ent.fillColor === 'none';
+        const displayBadge = ent.customSvg && typeof SVG_REGISTRY !== 'undefined' && SVG_REGISTRY[ent.customSvg]
+          ? `<span class="inline-flex items-center justify-center w-4 h-4 align-middle mr-0.5">${renderCustomSvgInline(ent.customSvg, 16, 12)}</span>`
+          : escapeHTML(ent.icon || '');
+        const displayLabel = escapeHTML((ent.name || ent.shapeText || (ent.diagramShape ? 'Khối sơ đồ' : 'Thực thể')).replace(/\n/g, ' '));
+        bar.innerHTML = `
+          <span class="font-semibold text-blue-600 truncate max-w-[150px]">${displayBadge} ${displayLabel}</span>
+          <button onclick="openEditModal('entity', '${ent.id}')" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">✏️ Sửa chi tiết</button>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi màu nền hình trực tiếp">
+            <span>🎨 Nền</span>
+            <input type="color" value="${fillHex}" oninput="previewEntityFillColor('${ent.id}', this.value)" onchange="commitEntityFillColor('${ent.id}', this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" />
+          </label>
+          <button onclick="commitEntityFillColor('${ent.id}', '${isTransparent ? '#ffffff' : 'transparent'}')" class="px-2 py-1 rounded border ${isTransparent ? 'bg-blue-100 border-blue-400 font-semibold text-blue-700' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}" title="Bật/tắt nền trong suốt">${isTransparent ? '◼ Nền trắng' : '◻ Trong suốt'}</button>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền đối tượng (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${ent.borderWidth ?? 3.5}" onchange="setEntityBorderWidth('${ent.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
+          <span class="inline-flex items-center gap-0.5">
+            <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>
+            <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
+            <button onclick="resetRotation('entity',['${ent.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(ent.rotation || 0)}°</button>
+          </span>
+          <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
+          <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>
+          <button onclick="toggleConfirm('entity', '${ent.id}')" class="px-2 py-1 rounded border font-medium ${ent.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
+            ${ent.confirmed ? '✓ Đã xác nhận (Solid)' : '⋯ Nghi vấn (Dashed)'}
+          </button>
+          <button onclick="cycleEntityShape('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100">⬡ Đổi hình (${escapeHTML(ent.shape || 'circle')})</button>
+          <button onclick="triggerEntityImageUpload('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100">🖼️ Thay ảnh</button>
+          <button onclick="toggleLock('entity', '${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100">${ent.locked ? '🔓 Mở khóa' : '🔒 Khóa'}</button>
+          <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
+        `;
+        if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
+      }
+
+      if (sel.type === 'link') {
+        const lnk = state.links.find(l => l.id === sel.ids[0]);
+        if (!lnk) return;
+        bar.innerHTML = `
+          <span class="font-semibold text-blue-600">🔗 Liên kết:</span>
+          <button onclick="openEditModal('link', '${lnk.id}')" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">✏️ Sửa nhãn</button>
+          <label class="inline-flex items-center gap-1 px-2 py-1 rounded border" title="Màu dây nối">🎨 <input type="color" value="${normalizeHexColor(lnk.color || '#1e293b')}" onchange="setLinkColor('${lnk.id}', this.value)" class="w-6 h-6 border-0 bg-transparent cursor-pointer p-0" /></label>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày dây nối (0.5–100 px, tự scale đầu mũi tên)">↔ <input type="number" min="0.5" max="100" step="0.5" value="${Number(lnk.width || 2.5)}" onchange="setLinkWidth('${lnk.id}', this.value)" class="w-14 bg-transparent text-xs outline-none text-right" />px</label>
+          <button onclick="toggleConfirm('link', '${lnk.id}')" class="px-2 py-1 rounded border font-medium ${lnk.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
+            ${lnk.confirmed ? '✓ Confirm (Nét liền)' : '⋯ Unconfirm (Nét đứt)'}
+          </button>
+          <button onclick="setLinkArrow('${lnk.id}', 'right')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'right' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">→</button>
+          <button onclick="setLinkArrow('${lnk.id}', 'left')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'left' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">←</button>
+          <button onclick="setLinkArrow('${lnk.id}', 'both')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'both' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">↔</button>
+          <button onclick="setLinkArrow('${lnk.id}', 'none')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'none' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">✕ Mũi tên</button>
+          <button onclick="reverseLinkDirection('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Đảo chiều liên kết">⇄ Đảo chiều</button>
+          <button onclick="toggleLinkCurved('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100">${lnk.curved !== false ? '〰️ Uốn mềm' : '📐 Gấp khúc'}</button>
+          <span class="inline-flex items-center gap-0.5">
+            <button onpointerdown="startContinuousRotate(event,'link',['${lnk.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay nhãn -90° · Nhấn giữ xoay liên tục">↺</button>
+            <button onpointerdown="startContinuousRotate(event,'link',['${lnk.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay nhãn +90° · Nhấn giữ xoay liên tục">↻</button>
+            <button onclick="resetRotation('link',['${lnk.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc nhãn 0°">${Math.round(lnk.labelAngle || 0)}°</button>
+          </span>
+          <button onclick="alignLinkLabel('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Xoay nhãn song song đường dây">🧭 Căn nhãn</button>
+          <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
+        `;
+        if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
+      }
+
+      if (sel.type === 'textbox') {
+        const tb = state.textboxes.find(t => t.id === sel.ids[0]);
+        if (!tb) return;
+        bar.innerHTML = `
+          <span class="font-semibold text-blue-600">🏷️ Hộp văn bản:</span>
+          <button onclick="openEditModal('textbox', '${tb.id}')" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">✏️ Sửa nội dung</button>
+          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền hộp văn bản (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${tb.borderWidth ?? 1.4}" onchange="setTextboxBorderWidth('${tb.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
+          <span class="inline-flex items-center gap-0.5">
+            <button onpointerdown="startContinuousRotate(event,'textbox',['${tb.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>
+            <button onpointerdown="startContinuousRotate(event,'textbox',['${tb.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
+            <button onclick="resetRotation('textbox',['${tb.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(tb.rotation || 0)}°</button>
+          </span>
+          <button onclick="toggleConfirm('textbox', '${tb.id}')" class="px-2 py-1 rounded border">${tb.confirmed ? '✓ Viền liền' : '⋯ Viền đứt'}</button>
+          <button onclick="toggleLock('textbox', '${tb.id}')" class="px-2 py-1 rounded border">${tb.locked ? '🔓 Mở khóa' : '🔒 Khóa'}</button>
+          <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
+        `;
+      }
+      if (window.reapplyActiveLang) window.reapplyActiveLang();
+    }
+
+    /*************************************************************************
+     * POINTER, TOUCH, DOUBLE-CLICK & CONTEXT MENU EVENTS
+     *************************************************************************/
+    /* ===== END MODULE: render ===== */
