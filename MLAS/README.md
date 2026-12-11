@@ -15,6 +15,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── svg-registry.js                # Kho vector SVG offline (Quốc kỳ, MXH, Động vật hoang dã)
 │   ├── symbols-catalog.js             # Danh mục biểu tượng tìm kiếm & thư viện hình dạng
 │   ├── i18n-dict.js                   # Từ điển 10 ngôn ngữ & SVG cờ ngôn ngữ
+│   ├── i18n-dict-ext.js               # Bản dịch bổ sung cho nhãn mới (nạp sau i18n-dict.js)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave

@@ -333,6 +333,76 @@
       return poly.map(p => p[0].toFixed(2) + ',' + p[1].toFixed(2)).join(' ');
     }
 
+    // ----- Đo & xuống dòng chữ trong hình (hỗ trợ cả ngôn ngữ không có dấu cách: Lào, Thái, Khmer, Trung) -----
+    let _shapeMeasureCtx = null;
+    function measureShapeText(str, size, family, bold, italic) {
+      try {
+        if (!_shapeMeasureCtx) _shapeMeasureCtx = document.createElement('canvas').getContext('2d');
+        _shapeMeasureCtx.font = `${italic ? 'italic ' : ''}${bold ? '700' : '400'} ${size}px ${family}`;
+        return _shapeMeasureCtx.measureText(str).width;
+      } catch (err) { return String(str).length * size * 0.58; }
+    }
+    function wrapShapeText(rawLines, maxW, size, family, bold, italic) {
+      const out = [];
+      const W = s => measureShapeText(s, size, family, bold, italic);
+      const graphemes = t => { try { return t.match(/\P{M}\p{M}*/gu) || []; } catch (e) { return Array.from(t); } };
+      rawLines.forEach(raw => {
+        if (raw === '') { out.push(''); return; }
+        let cur = '';
+        const pushTok = tok => {
+          const sep = cur && /\S/.test(tok) && !/^\s/.test(tok) ? ' ' : '';
+          if (!cur) { cur = tok; return; }
+          if (W(cur + sep + tok) <= maxW) { cur += sep + tok; } else { out.push(cur); cur = tok; }
+        };
+        raw.split(/\s+/).filter(Boolean).forEach(word => {
+          if (W(word) <= maxW) { pushTok(word); return; }
+          // từ dài hơn khung → cắt theo ký tự
+          if (cur) { out.push(cur); cur = ''; }
+          let piece = '';
+          graphemes(word).forEach(ch => {
+            if (piece && W(piece + ch) > maxW) { out.push(piece); piece = ch; } else piece += ch;
+          });
+          cur = piece;
+        });
+        out.push(cur);
+      });
+      return out.slice(0, 40);
+    }
+
+    function alignIconSvg(a) {
+      const ys = [2, 5, 8, 11];
+      const lens = a === 'center' ? [12, 8, 12, 8] : [12, 8, 12, 8];
+      const x0 = i => a === 'left' ? 1 : (a === 'right' ? 13 - lens[i] : (14 - lens[i]) / 2);
+      return `<svg width="14" height="13" viewBox="0 0 14 13" style="display:block">${ys.map((y, i) => `<line x1="${x0(i)}" y1="${y}" x2="${x0(i) + lens[i]}" y2="${y}" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/>`).join('')}</svg>`;
+    }
+
+    const INNER_FILL_SHAPES = ['concentricCircles','nestedCircles','concentricTriangles','concentricSquares','concentricRects'];
+    // Đường bao vùng "bên trong" (phần trong cùng / phần giao nhau) để tô màu riêng
+    function getInnerRegionPath(entity) {
+      const w = entity.width || 74, h = entity.height || 74, hw = w / 2, hh = h / 2;
+      const shape = entity.shape;
+      if (shape === 'concentricCircles') {
+        const r = Math.min(hw, hh) * 0.55;
+        return `M ${-r} 0 A ${r} ${r} 0 1 0 ${r} 0 A ${r} ${r} 0 1 0 ${-r} 0 Z`;
+      }
+      if (shape === 'nestedCircles') {
+        const rx = w / 3, ry = hh, yi = ry * Math.sqrt(1 - 0.25);
+        return `M 0 ${-yi} A ${rx} ${ry} 0 0 0 0 ${yi} A ${rx} ${ry} 0 0 0 0 ${-yi} Z`;
+      }
+      if (shape === 'concentricSquares' || shape === 'concentricRects') {
+        const ox = shape === 'concentricSquares' ? Math.min(hw, hh) : hw;
+        const oy = shape === 'concentricSquares' ? Math.min(hw, hh) : hh;
+        const x = ox * 0.55, y = oy * 0.55;
+        return `M ${-x} ${-y} H ${x} V ${y} H ${-x} Z`;
+      }
+      if (shape === 'concentricTriangles') {
+        const gy = hh / 3, k = 0.5;
+        const P = [[0, -hh], [hw, hh], [-hw, hh]].map(p => [p[0] * k, gy + (p[1] - gy) * k]);
+        return `M ${P.map(p => p[0] + ' ' + p[1]).join(' L ')} Z`;
+      }
+      return null;
+    }
+
     function createEntityShapeSVG(entity) {
       const w = entity.width || 74;
       const h = entity.height || 74;
@@ -480,6 +550,17 @@
         const fsx = entity.flipX ? -1 : 1, fsy = entity.flipY ? -1 : 1;
         if (fsx !== 1 || fsy !== 1) flipG.setAttribute('transform', `scale(${fsx}, ${fsy})`);
         shapeG.appendChild(flipG);
+        // Màu nền riêng cho phần bên trong / phần giao nhau (mặc định: trong suốt)
+        if (INNER_FILL_SHAPES.includes(entity.shape) && entity.innerFillColor && entity.innerFillColor !== 'transparent' && entity.innerFillColor !== 'none') {
+          const innerD = getInnerRegionPath(entity);
+          if (innerD) {
+            const innerEl = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            innerEl.setAttribute('d', innerD);
+            innerEl.setAttribute('fill', entity.innerFillColor);
+            innerEl.setAttribute('stroke', 'none');
+            flipG.appendChild(innerEl);
+          }
+        }
         // Vùng bắt chuột trong suốt để vẫn chọn/kéo được khi phần giữa hình rỗng (evenodd)
         if (['concentricCircles','nestedCircles','concentricTriangles','concentricSquares','concentricRects'].includes(entity.shape)) {
           const hitEl = document.createElementNS('http://www.w3.org/2000/svg', entity.shape === 'concentricCircles' ? 'ellipse' : 'rect');
@@ -562,13 +643,45 @@
           : (isDiagramBlock && entity.name && entity.name.trim() ? entity.name.trim() : '');
         if (effectiveShapeText) {
           const shapeLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          const lines = String(effectiveShapeText).split('\n').slice(0, 6);
-          const lineHeight = Math.max(12, Math.min(17, h / 4));
-          shapeLabel.setAttribute('x', '0');
+          const rawLines = String(effectiveShapeText).split('\n');
+          const minDim = Math.min(w, h);
+          const stFamily = entity.shapeFontFamily || entity.fontFamily || 'Inter, Arial, sans-serif';
+          const stBold = entity.shapeBold !== false; // mặc định đậm như bản cũ
+          const stItalic = Boolean(entity.shapeItalic);
+          const stUnder = Boolean(entity.shapeUnderline);
+          const stWrap = Boolean(entity.shapeWrap);
+          const stAlign = (entity.shapeAlign === 'left' || entity.shapeAlign === 'right') ? entity.shapeAlign : 'center';
+          const narrowShape = ['circle','oval','terminator','concentricCircles','nestedCircles','diamond','hexagon','triangle','concentricTriangles','cloud'].includes(entity.shape);
+          const areaW = w * (narrowShape ? 0.66 : 0.84);
+          const layout = sz => stWrap ? wrapShapeText(rawLines, areaW, sz, stFamily, stBold, stItalic) : rawLines.slice(0, 6);
+          // Cỡ chữ: tự khớp theo kích thước hình, hoặc cỡ người dùng đặt (co giãn theo tỉ lệ khi đổi kích thước hình)
+          let stFont;
+          if (Number(entity.shapeFontSize) > 0) {
+            const ref = Number(entity.shapeFontRef) > 0 ? Number(entity.shapeFontRef) : minDim;
+            stFont = Number(entity.shapeFontSize) * (minDim / ref);
+          } else if (stWrap) {
+            stFont = Math.max(8, minDim * 0.2);
+            while (stFont > 8 && layout(stFont).length * stFont * 1.25 > h * 0.7) stFont -= 0.5;
+          } else {
+            const maxChars = Math.max(1, ...rawLines.slice(0, 6).map(l => l.length));
+            const fitW = (w * 0.78) / (maxChars * 0.58);
+            const fitH = (h * 0.7) / (Math.min(6, rawLines.length) * 1.25);
+            stFont = Math.max(8, Math.min(fitW, fitH, minDim * 0.2));
+          }
+          stFont = Math.max(4, Math.round(stFont * 10) / 10);
+          const lines = layout(stFont);
+          const lineHeight = stFont * 1.25;
+          const anchorX = stAlign === 'left' ? -areaW / 2 : (stAlign === 'right' ? areaW / 2 : 0);
+          shapeLabel.setAttribute('x', String(anchorX));
           shapeLabel.setAttribute('y', -((lines.length - 1) * lineHeight) / 2 + lineHeight * 0.34);
-          shapeLabel.setAttribute('text-anchor', 'middle'); shapeLabel.setAttribute('font-size', Math.max(9, Math.min(14, w / 8)));
-          shapeLabel.setAttribute('font-weight', '700'); shapeLabel.setAttribute('fill', entity.textColor || '#0f172a');
-          lines.forEach((line, i) => { const tspan=document.createElementNS('http://www.w3.org/2000/svg','tspan'); tspan.setAttribute('x','0'); if(i) tspan.setAttribute('dy',String(lineHeight)); tspan.textContent=line; shapeLabel.appendChild(tspan); });
+          shapeLabel.setAttribute('text-anchor', stAlign === 'left' ? 'start' : (stAlign === 'right' ? 'end' : 'middle'));
+          shapeLabel.setAttribute('font-size', stFont);
+          shapeLabel.setAttribute('font-family', stFamily);
+          shapeLabel.setAttribute('font-weight', stBold ? '700' : '400');
+          if (stItalic) shapeLabel.setAttribute('font-style', 'italic');
+          if (stUnder) shapeLabel.setAttribute('text-decoration', 'underline');
+          shapeLabel.setAttribute('fill', entity.shapeTextColor || entity.textColor || '#0f172a');
+          lines.forEach((line, i) => { const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); tspan.setAttribute('x', String(anchorX)); if (i) tspan.setAttribute('dy', String(lineHeight)); tspan.textContent = line === '' ? '\u00a0' : line; shapeLabel.appendChild(tspan); });
           shapeG.appendChild(shapeLabel);
         }
         g.appendChild(shapeG);
@@ -904,10 +1017,14 @@
         const groupHex = normalizeHexColor(firstEnt?.fillColor);
         bar.innerHTML = `
           <span class="font-semibold text-blue-600">Đã chọn nhóm ${sel.ids.length} thực thể:</span>
-          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi màu nền toàn bộ nhóm đang chọn">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Đổi màu nền toàn bộ nhóm đang chọn">
             <span>🎨 Nền</span>
-            <input type="color" value="${groupHex}" oninput="previewBatchFillColor(this.value)" onchange="commitBatchFillColor(this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" />
-          </label>
+            ${colorSwatchButton(firstEnt?.fillColor, "openBatchColorPalette(this,'fill')", 'Chọn màu nền')}
+          </span>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Đổi màu viền toàn bộ nhóm (Trong suốt = bỏ viền)">
+            <span>🖍 Màu viền</span>
+            ${colorSwatchButton(firstEnt?.strokeColor, "openBatchColorPalette(this,'stroke')", 'Chọn màu viền')}
+          </span>
           <button onclick="commitBatchFillColor('transparent')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Đặt nền trong suốt cho nhóm">◻ Trong suốt</button>
           <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền nhóm (0–50 px)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${firstEnt?.borderWidth ?? 3.5}" onchange="batchSetBorderWidth(this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
           <span class="inline-flex items-center gap-0.5">
@@ -939,17 +1056,40 @@
         bar.innerHTML = `
           <span class="font-semibold text-blue-600 truncate max-w-[150px]">${displayBadge} ${displayLabel}</span>
           <button onclick="openEditModal('entity', '${ent.id}')" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">✏️ Sửa chi tiết</button>
-          <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi màu nền hình trực tiếp">
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Đổi màu nền hình (bảng màu chọn nhanh)">
             <span>🎨 Nền</span>
-            <input type="color" value="${fillHex}" oninput="previewEntityFillColor('${ent.id}', this.value)" onchange="commitEntityFillColor('${ent.id}', this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" />
-          </label>
+            ${colorSwatchButton(ent.fillColor, "openEntityColorPalette(this,'" + ent.id + "','fill')", 'Chọn màu nền')}
+          </span>
           <button onclick="commitEntityFillColor('${ent.id}', '${isTransparent ? '#ffffff' : 'transparent'}')" class="px-2 py-1 rounded border ${isTransparent ? 'bg-blue-100 border-blue-400 font-semibold text-blue-700' : 'hover:bg-slate-100 dark:hover:bg-slate-800'}" title="Bật/tắt nền trong suốt">${isTransparent ? '◼ Nền trắng' : '◻ Trong suốt'}</button>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Màu viền (chọn Trong suốt để bỏ viền)">
+            <span>🖍 Màu viền</span>
+            ${colorSwatchButton(ent.strokeColor, "openEntityColorPalette(this,'" + ent.id + "','stroke')", 'Chọn màu viền')}
+          </span>
           <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền đối tượng (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${ent.borderWidth ?? 3.5}" onchange="setEntityBorderWidth('${ent.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
           <span class="inline-flex items-center gap-0.5">
             <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>
             <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('entity',['${ent.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(ent.rotation || 0)}°</button>
           </span>
+          ${INNER_FILL_SHAPES.includes(ent.shape) ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Màu phần bên trong / phần giao nhau">
+            <span>🎯 Trong</span>
+            ${colorSwatchButton(ent.innerFillColor, "openEntityColorPalette(this,'" + ent.id + "','inner')", 'Chọn màu phần trong')}
+            <button onclick="commitEntityInnerFill('${ent.id}', '${(!ent.innerFillColor || ent.innerFillColor === 'transparent') ? '#fde68a' : 'transparent'}')" class="px-1.5 rounded border ${(!ent.innerFillColor || ent.innerFillColor === 'transparent') ? 'bg-blue-100 border-blue-400 text-blue-700 font-semibold' : ''}" title="Bật/tắt phần bên trong trong suốt">${(!ent.innerFillColor || ent.innerFillColor === 'transparent') ? '◼ Tô màu' : '◻ Trong suốt'}</button>
+          </span>` : ''}
+          ${(ent.shapeText && ent.shapeText.trim()) ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Chữ bên trong hình: font · cỡ (trống = tự khớp) · màu">
+            <span>Aa</span>
+            <select onchange="setEntityShapeText('${ent.id}','family',this.value)" class="bg-transparent text-xs outline-none max-w-[70px]"><option value="Inter, Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option></select>
+            <input type="number" min="4" max="200" step="1" placeholder="Tự khớp" value="${ent.shapeFontSize > 0 ? Math.round(ent.shapeFontSize * (Math.min(ent.width||74, ent.height||74) / (ent.shapeFontRef > 0 ? ent.shapeFontRef : Math.min(ent.width||74, ent.height||74)))) : ''}" onchange="setEntityShapeText('${ent.id}','size',this.value)" class="w-11 bg-transparent text-xs outline-none text-right" />
+            ${colorSwatchButton(ent.shapeTextColor || ent.textColor || "#0f172a", "openEntityColorPalette(this,'" + ent.id + "','text')", 'Chọn màu chữ')}
+          </span>
+          <span class="inline-flex items-center gap-0.5" title="Định dạng chữ trong hình">
+            <button onclick="setEntityShapeText('${ent.id}','bold')" class="px-1.5 py-0.5 rounded border font-bold ${ent.shapeBold !== false ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="In đậm (Bold)">B</button>
+            <button onclick="setEntityShapeText('${ent.id}','italic')" class="px-1.5 py-0.5 rounded border italic ${ent.shapeItalic ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="In nghiêng (Italic)">I</button>
+            <button onclick="setEntityShapeText('${ent.id}','underline')" class="px-1.5 py-0.5 rounded border underline ${ent.shapeUnderline ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Gạch chân (Underline)">U</button>
+            <button onclick="setEntityShapeText('${ent.id}','normal')" class="px-1.5 py-0.5 rounded border text-[11px]" title="Chữ thường (bỏ đậm / nghiêng / gạch chân)">Chữ thường</button>
+            <button onclick="setEntityShapeText('${ent.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${ent.shapeWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng theo bề rộng hình (Wrap text)">↵ Xuống dòng</button>
+            ${['left','center','right'].map(a => `<button onclick="setEntityShapeText('${ent.id}','align','${a}')" class="px-1 py-0.5 rounded border ${((ent.shapeAlign || 'center') === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
+          </span>` : ''}
           <span class="inline-flex items-center gap-0.5">
             <button onclick="flipSelection('entity',['${ent.id}'],'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipX ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật ngang (trái ↔ phải)">⇋</button>
             <button onclick="flipSelection('entity',['${ent.id}'],'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipY ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật dọc (trên ↔ dưới)">⥮</button>

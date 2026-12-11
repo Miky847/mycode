@@ -219,3 +219,68 @@
       scheduleAutosave();
     }
 
+
+
+    // ===== Màu phần bên trong (đồng tâm / giao nhau) =====
+    function previewEntityInnerFill(entityId, color) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      e.innerFillColor = color;
+      renderEntities();
+    }
+    function commitEntityInnerFill(entityId, color) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      pushHistory();
+      e.innerFillColor = color;
+      renderAll();
+      scheduleAutosave();
+    }
+
+    // ===== Chữ bên trong hình: font / cỡ / màu =====
+    function setEntityShapeText(entityId, prop, value) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      pushHistory();
+      if (prop === 'family') e.shapeFontFamily = value;
+      else if (prop === 'color') e.shapeTextColor = value;
+      else if (prop === 'bold') e.shapeBold = (e.shapeBold === false);
+      else if (prop === 'italic') e.shapeItalic = !e.shapeItalic;
+      else if (prop === 'underline') e.shapeUnderline = !e.shapeUnderline;
+      else if (prop === 'normal') { e.shapeBold = false; e.shapeItalic = false; e.shapeUnderline = false; }
+      else if (prop === 'wrap') e.shapeWrap = !e.shapeWrap;
+      else if (prop === 'align') e.shapeAlign = (value === 'left' || value === 'right') ? value : 'center';
+      else if (prop === 'size') {
+        const n = parseFloat(value);
+        if (Number.isFinite(n) && n > 0) {
+          e.shapeFontSize = Math.max(4, Math.min(200, n));
+          e.shapeFontRef = Math.min(e.width || 74, e.height || 74); // cỡ chữ này ứng với kích thước hình hiện tại
+        } else { e.shapeFontSize = 0; e.shapeFontRef = 0; } // trống = tự khớp
+      }
+      renderAll();
+      scheduleAutosave();
+    }
+
+    // ===== Màu viền (cho phép trong suốt = bỏ viền) =====
+    function setEntityStrokeColor(entityId, color) {
+      const e = state.entities.find(x => x.id === entityId);
+      if (!e) return;
+      pushHistory();
+      e.strokeColor = color;
+      if (color !== 'transparent' && color !== 'none' && !(Number(e.borderWidth) > 0)) e.borderWidth = 3.5;
+      renderAll();
+      scheduleAutosave();
+    }
+    function batchSetStrokeColor(color) {
+      if (state.selection.type !== 'multi') return;
+      pushHistory();
+      state.selection.ids.forEach(id => {
+        const e = state.entities.find(x => x.id === id);
+        if (e && !e.locked && !isLayerLocked(e.layerId)) {
+          e.strokeColor = color;
+          if (color !== 'transparent' && color !== 'none' && !(Number(e.borderWidth) > 0)) e.borderWidth = 3.5;
+        }
+      });
+      renderAll();
+      scheduleAutosave();
+    }

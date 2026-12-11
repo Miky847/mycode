@@ -159,6 +159,31 @@
           <label class="block text-xs font-semibold mt-2">Chữ bên trong hình (hỗ trợ nhiều dòng)
             <textarea id="ed-ent-shape-text" rows="2" placeholder="Nhập nội dung hiển thị bên trong hình..." class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)">${escapeHTML(e.shapeText || '')}</textarea>
           </label>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mt-1">
+            <div><label class="font-semibold block mb-1">Font chữ trong hình</label>
+              <select id="ed-ent-shape-font" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);"><option value="Inter, Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option></select></div>
+            <div><label class="font-semibold block mb-1">Cỡ chữ (trống = tự khớp)</label>
+              <input id="ed-ent-shape-fsize" type="number" min="4" max="200" step="1" placeholder="Tự khớp" value="${e.shapeFontSize > 0 ? Math.round(e.shapeFontSize * (Math.min(e.width||74, e.height||74) / (e.shapeFontRef > 0 ? e.shapeFontRef : Math.min(e.width||74, e.height||74)))) : ''}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" /></div>
+            <div><label class="font-semibold block mb-1">Màu chữ trong hình</label>
+              <input id="ed-ent-shape-tcolor" type="color" value="${normalizeHexColor(e.shapeTextColor || e.textColor, '#0f172a')}" class="w-full h-9 rounded cursor-pointer" /></div>
+            <div><label class="font-semibold block mb-1">Màu phần trong (đồng tâm/giao nhau)</label>
+              <div class="flex items-center gap-1">
+                <input id="ed-ent-inner-fill" type="color" value="${normalizeHexColor(e.innerFillColor && e.innerFillColor !== 'transparent' ? e.innerFillColor : '#fde68a')}" class="w-1/2 h-9 rounded cursor-pointer" />
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-inner-transparent" type="checkbox" ${(!e.innerFillColor || e.innerFillColor === 'transparent') ? 'checked' : ''} /> Trong suốt</label>
+              </div></div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs mt-1">
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-shape-bold" type="checkbox" ${e.shapeBold !== false ? 'checked' : ''} /> <b>B</b> In đậm</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-shape-italic" type="checkbox" ${e.shapeItalic ? 'checked' : ''} /> <i>I</i> In nghiêng</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-shape-underline" type="checkbox" ${e.shapeUnderline ? 'checked' : ''} /> <u>U</u> Gạch chân</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-shape-wrap" type="checkbox" ${e.shapeWrap ? 'checked' : ''} /> Tự xuống dòng</label>
+            <label class="inline-flex items-center gap-1">Căn lề
+              <select id="ed-ent-shape-align" class="p-1 rounded border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
+                <option value="left" ${e.shapeAlign === 'left' ? 'selected' : ''}>Căn trái</option>
+                <option value="center" ${(!e.shapeAlign || e.shapeAlign === 'center') ? 'selected' : ''}>Căn giữa</option>
+                <option value="right" ${e.shapeAlign === 'right' ? 'selected' : ''}>Căn phải</option>
+              </select></label>
+          </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
             <div>
               <label class="font-semibold block mb-1">Hình dạng viền</label>
@@ -440,6 +465,19 @@
           e.labelHidden = Boolean(document.getElementById('ed-ent-label-hidden')?.checked);
           e.shape = document.getElementById('ed-ent-shape').value;
           e.shapeText = document.getElementById('ed-ent-shape-text').value.trim();
+          e.shapeFontFamily = document.getElementById('ed-ent-shape-font')?.value || '';
+          e.shapeBold = Boolean(document.getElementById('ed-ent-shape-bold')?.checked);
+          e.shapeItalic = Boolean(document.getElementById('ed-ent-shape-italic')?.checked);
+          e.shapeUnderline = Boolean(document.getElementById('ed-ent-shape-underline')?.checked);
+          e.shapeWrap = Boolean(document.getElementById('ed-ent-shape-wrap')?.checked);
+          e.shapeAlign = document.getElementById('ed-ent-shape-align')?.value || 'center';
+          const _fs = parseFloat(document.getElementById('ed-ent-shape-fsize')?.value);
+          if (Number.isFinite(_fs) && _fs > 0) {
+            e.shapeFontSize = Math.max(4, Math.min(200, _fs));
+            e.shapeFontRef = Math.min(parseInt(document.getElementById('ed-ent-w').value, 10) || e.width || 74, parseInt(document.getElementById('ed-ent-h').value, 10) || e.height || 74);
+          } else { e.shapeFontSize = 0; e.shapeFontRef = 0; }
+          e.shapeTextColor = document.getElementById('ed-ent-shape-tcolor')?.value || '';
+          e.innerFillColor = document.getElementById('ed-ent-inner-transparent')?.checked ? 'transparent' : (document.getElementById('ed-ent-inner-fill')?.value || 'transparent');
           e.verificationStatus = document.getElementById('ed-ent-confirmed').value;
           e.confirmed = e.verificationStatus === 'confirmed';
           e.aliases = document.getElementById('ed-ent-aliases').value.split(/\r?\n/).map(v=>v.trim()).filter(Boolean);
