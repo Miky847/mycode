@@ -369,14 +369,20 @@
       } else if (shape === 'concentricCircles' || shape === 'nestedCircles') {
         el = document.createElementNS('http://www.w3.org/2000/svg','path');
         const circ = (cx, r) => `M ${cx - r} 0 A ${r} ${r} 0 1 0 ${cx + r} 0 A ${r} ${r} 0 1 0 ${cx - r} 0 Z`;
+        const ell = (cx, rx, ry) => `M ${cx - rx} 0 A ${rx} ${ry} 0 1 0 ${cx + rx} 0 A ${rx} ${ry} 0 1 0 ${cx - rx} 0 Z`;
         if (shape === 'concentricCircles') {
           const R = Math.min(hw, hh);
           el.setAttribute('d', circ(0, R) + ' ' + circ(0, R * 0.55));
         } else {
-          const R = Math.min(hh, hw * 0.6);
-          const off = hw - R;
-          el.setAttribute('d', circ(-off, R) + ' ' + circ(off, R));
+          // Giữ tỉ lệ giao nhau cố định: khoảng cách hai tâm = 1 bán kính ngang.
+          // Tổng bề rộng = 2*(rx + rx/2) = 3*rx = w  =>  rx = w/3, tâm lệch = ±rx/2.
+          // Luôn lấp đầy khung chọn, phần giao nhau không biến mất hay bị kéo xa khi co giãn.
+          const rx = w / 3;
+          const ry = hh;
+          const off = rx / 2;
+          el.setAttribute('d', ell(-off, rx, ry) + ' ' + ell(off, rx, ry));
         }
+        el.setAttribute('fill-rule', 'evenodd'); // phần giao nhau / bên trong trong suốt
       } else if (shape === 'concentricSquares' || shape === 'concentricRects') {
         el = document.createElementNS('http://www.w3.org/2000/svg','path');
         const ox = shape === 'concentricSquares' ? Math.min(hw, hh) : hw;
@@ -384,6 +390,7 @@
         const k = 0.55;
         const rc = (x, y) => `M ${-x} ${-y} H ${x} V ${y} H ${-x} Z`;
         el.setAttribute('d', rc(ox, oy) + ' ' + rc(ox * k, oy * k));
+        el.setAttribute('fill-rule', 'evenodd'); // phần bên trong trong suốt
       } else if (shape === 'concentricTriangles') {
         el = document.createElementNS('http://www.w3.org/2000/svg','path');
         const gy = hh / 3; // centroid of the triangle (0,-hh)(hw,hh)(-hw,hh)
@@ -392,6 +399,7 @@
         const tri = (arr) => `M ${arr.map(p => p[0] + ' ' + p[1]).join(' L ')} Z`;
         const inner = P.map(p => [p[0] * k, gy + (p[1] - gy) * k]);
         el.setAttribute('d', tri(P) + ' ' + tri(inner));
+        el.setAttribute('fill-rule', 'evenodd'); // phần bên trong trong suốt
       } else if (shape === 'arcArrow' || shape === 'semiArcArrow') {
         el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
         el.setAttribute('points', computeArcArrowPoints(hw, hh, shape === 'semiArcArrow'));
@@ -467,7 +475,27 @@
         if (rot !== 0) {
           shapeG.setAttribute('transform', `rotate(${rot})`);
         }
-        shapeG.appendChild(createEntityShapeSVG(entity));
+        // Nhóm lật (flip): chỉ lật hình khối + ảnh/SVG; chữ & emoji không bị soi gương
+        const flipG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        const fsx = entity.flipX ? -1 : 1, fsy = entity.flipY ? -1 : 1;
+        if (fsx !== 1 || fsy !== 1) flipG.setAttribute('transform', `scale(${fsx}, ${fsy})`);
+        shapeG.appendChild(flipG);
+        // Vùng bắt chuột trong suốt để vẫn chọn/kéo được khi phần giữa hình rỗng (evenodd)
+        if (['concentricCircles','nestedCircles','concentricTriangles','concentricSquares','concentricRects'].includes(entity.shape)) {
+          const hitEl = document.createElementNS('http://www.w3.org/2000/svg', entity.shape === 'concentricCircles' ? 'ellipse' : 'rect');
+          if (entity.shape === 'concentricCircles') {
+            hitEl.setAttribute('cx','0'); hitEl.setAttribute('cy','0');
+            hitEl.setAttribute('rx', Math.min(w,h)/2); hitEl.setAttribute('ry', Math.min(w,h)/2);
+          } else {
+            const hx = entity.shape === 'concentricSquares' ? Math.min(w,h) : w;
+            const hy = entity.shape === 'concentricSquares' ? Math.min(w,h) : h;
+            hitEl.setAttribute('x', -hx/2); hitEl.setAttribute('y', -hy/2);
+            hitEl.setAttribute('width', hx); hitEl.setAttribute('height', hy);
+          }
+          hitEl.setAttribute('fill', 'transparent'); hitEl.setAttribute('stroke', 'none');
+          flipG.appendChild(hitEl);
+        }
+        flipG.appendChild(createEntityShapeSVG(entity));
 
         // Image, Offline Vector SVG (Flags/Logos), or Emoji inside entity
         const isDiagramBlock = Boolean(entity.diagramShape || entity.type === 'diagram_shape');
@@ -497,7 +525,7 @@
           img.setAttribute('height', Math.max(20, h - 8));
           img.setAttribute('preserveAspectRatio', 'xMidYMid slice');
           img.setAttribute('clip-path', `url(#${clipId})`);
-          shapeG.appendChild(img);
+          flipG.appendChild(img);
         } else if (!isDiagramBlock && entity.customSvg && typeof SVG_REGISTRY !== 'undefined' && SVG_REGISTRY[entity.customSvg]) {
           const regItem = SVG_REGISTRY[entity.customSvg];
           const innerSvg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
@@ -519,7 +547,7 @@
           } else {
             innerSvg.innerHTML = regItem.body;
           }
-          shapeG.appendChild(innerSvg);
+          flipG.appendChild(innerSvg);
         } else if (!isDiagramBlock && entity.icon && String(entity.icon).trim() !== '') {
           const iconTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           iconTxt.setAttribute('x', '0');
@@ -887,6 +915,10 @@
             <button onpointerdown="startContinuousRotate(event,'multi',state.selection.ids,1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('multi',state.selection.ids)" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">0°</button>
           </span>
+          <span class="inline-flex items-center gap-0.5">
+            <button onclick="flipSelection('multi',state.selection.ids,'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none " title="Lật ngang (trái ↔ phải)">⇋</button>
+            <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none " title="Lật dọc (trên ↔ dưới)">⥮</button>
+          </span>
           <button onclick="batchSetConfirm(true)" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">✓ Xác nhận (Solid)</button>
           <button onclick="batchSetConfirm(false)" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">⋯ Chưa xác nhận (Dashed)</button>
           <button onclick="batchToggleLock()" class="px-2 py-1 rounded border hover:bg-slate-100">🔒 Khóa/Mở nhóm</button>
@@ -917,6 +949,10 @@
             <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>
             <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('entity',['${ent.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(ent.rotation || 0)}°</button>
+          </span>
+          <span class="inline-flex items-center gap-0.5">
+            <button onclick="flipSelection('entity',['${ent.id}'],'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipX ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật ngang (trái ↔ phải)">⇋</button>
+            <button onclick="flipSelection('entity',['${ent.id}'],'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipY ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật dọc (trên ↔ dưới)">⥮</button>
           </span>
           <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
           <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>

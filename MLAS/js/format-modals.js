@@ -213,6 +213,10 @@
                 <input id="ed-ent-rot" type="number" value="${e.rotation || 0}" title="Góc xoay (°)" class="w-1/2 p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
                 <input id="ed-ent-border-width" type="number" min="0" max="50" step="0.5" value="${e.borderWidth ?? 3.5}" title="Độ dày viền (0–50 px; 0 = ẩn viền)" class="w-1/2 p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
               </div>
+              <div class="flex gap-3 mt-1 text-xs">
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-flipx" type="checkbox" ${e.flipX ? 'checked' : ''} /> Lật ngang</label>
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-flipy" type="checkbox" ${e.flipY ? 'checked' : ''} /> Lật dọc</label>
+              </div>
             </div>
           </div>
 
@@ -443,6 +447,8 @@
           e.width = Math.max(40, parseInt(document.getElementById('ed-ent-w').value, 10) || 74);
           e.height = Math.max(40, parseInt(document.getElementById('ed-ent-h').value, 10) || 74);
           e.rotation = normalizeAngle(parseInt(document.getElementById('ed-ent-rot').value, 10) || 0);
+          e.flipX = Boolean(document.getElementById('ed-ent-flipx')?.checked);
+          e.flipY = Boolean(document.getElementById('ed-ent-flipy')?.checked);
           const rawEntBw = parseFloat(document.getElementById('ed-ent-border-width')?.value);
           e.borderWidth = Number.isFinite(rawEntBw) ? Math.max(0, Math.min(50, rawEntBw)) : (e.borderWidth ?? 3.5);
           const strokeTransparent = Boolean(document.getElementById('ed-ent-stroke-transparent')?.checked);

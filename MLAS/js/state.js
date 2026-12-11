@@ -111,6 +111,8 @@
           ? Math.max(0, Math.min(50, Number(rawEntBw)))
           : 3.5;
         entity.rotation = Number.isFinite(Number(entity.rotation)) ? ((Math.round(Number(entity.rotation)) % 360) + 360) % 360 : 0;
+        entity.flipX = Boolean(entity.flipX);
+        entity.flipY = Boolean(entity.flipY);
         if (entity.diagramShape) {
           entity.icon = '';
           entity.customSvg = '';
