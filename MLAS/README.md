@@ -8,6 +8,7 @@ Bộ mã nguồn này được tách chuẩn từ bản gốc `My_LinkBoard_Anal
 My_LinkBoard_Analyst_Studio_MLAS/
 ├── My_LinkBoard_Analyst_Studio.html   # Khung giao diện chính + thứ tự nạp script
 ├── README.md                          # Tài liệu hướng dẫn cấu trúc & bảo trì
+├── lib/                               # Thư viện cục bộ (Tailwind build sẵn, SheetJS, jsPDF, font woff2)
 ├── css/
 │   └── styles.css                     # Biến theme sáng/tối, kiểu dáng canvas, waypoint, print
 ├── data/                              # Dữ liệu tĩnh thuần túy (ít chỉnh sửa)
@@ -38,7 +39,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 ## Lưu ý khi sử dụng & phát triển
 
 1. **Chạy trực tiếp trên trình duyệt**: Giải nén toàn bộ thư mục và mở `My_LinkBoard_Analyst_Studio.html`. Giữ nguyên cấu trúc thư mục `css/`, `data/`, `js/` nằm cùng cấp với file HTML.
-2. **Thư viện ngoài**: Tailwind CSS, SheetJS (`xlsx`) và jsPDF hiện vẫn nạp từ CDN như bản gốc; nếu muốn chạy hoàn toàn không cần internet, có thể tải 3 file `.js` này về thư mục `lib/` cục bộ và đổi đường dẫn `<script src="...">` trong phần `<head>`.
+2. **Chạy offline hoàn toàn**: Tailwind CSS (đã build sẵn thành `lib/tailwind.css`), SheetJS 0.18.5 (`lib/xlsx.full.min.js`), jsPDF 2.5.1 (`lib/jspdf.umd.min.js`) và font Inter / JetBrains Mono / Noto Sans Lao Looped (chỉ bộ ký tự Lào, đã gắn vào Inter nên chữ Lào trên canvas tự dùng font này) (`lib/fonts.css` + `lib/fonts/*.woff2`) đều nằm trong thư mục `lib/`. Không cần internet. Nếu thêm class Tailwind mới vào HTML/JS, cần build lại `lib/tailwind.css` (tailwindcss 3.4.x, content quét `*.html`, `js/`, `data/`).
 3. **Quy tắc bảo trì**:
    - Không đổi tên các khóa lưu trữ (`linkboard_anb_autosave_v2`, `linkboard_anb_library_v2`, IndexedDB `LinkBoardANBStudio`, `anb_lang`, `anb_lang_dict`, `anb_favorite_tools`) và `PROJECT_SCHEMA_VERSION = 4`.
    - Mọi thao tác làm thay đổi dữ liệu sơ đồ phải giữ đúng trình tự: `pushHistory()` → sửa `state` → `renderAll()` → `scheduleAutosave()`.

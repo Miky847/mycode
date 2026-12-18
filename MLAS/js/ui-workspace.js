@@ -261,6 +261,42 @@
       scheduleAutosave();
     }
 
+    // ===== Định dạng chữ hộp văn bản (textbox) =====
+    function setTextboxFormat(tbId, prop, val) {
+      const tb = state.textboxes.find(t => t.id === tbId);
+      if (!tb) return;
+      pushHistory();
+      if (prop === 'family') tb.fontFamily = val || 'Inter, Arial, sans-serif';
+      else if (prop === 'size') {
+        const fs = parseFloat(val);
+        if (Number.isFinite(fs)) tb.fontSize = Math.max(7, Math.min(96, fs));
+      } else if (prop === 'color') {
+        tb.textColor = val || '#0f172a';
+      } else if (prop === 'bold') {
+        tb.bold = !(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
+        tb.fontWeight = tb.bold ? '700' : '400';
+      } else if (prop === 'italic') {
+        tb.italic = !(tb.italic || tb.fontStyle === 'italic');
+        tb.fontStyle = tb.italic ? 'italic' : 'normal';
+      } else if (prop === 'underline') {
+        tb.underline = !(tb.underline || tb.textDecoration === 'underline');
+        tb.textDecoration = tb.underline ? 'underline' : 'none';
+      } else if (prop === 'normal') {
+        tb.bold = false; tb.italic = false; tb.underline = false;
+        tb.fontWeight = '400'; tb.fontStyle = 'normal'; tb.textDecoration = 'none';
+      } else if (prop === 'wrap') {
+        const nextWrap = !(tb.wrapText !== false && tb.wrap !== false);
+        tb.wrap = nextWrap;
+        tb.wrapText = nextWrap;
+      } else if (prop === 'align') {
+        tb.textAlign = val || 'left';
+        tb.align = tb.textAlign;
+      }
+      renderAll();
+      syncToolbarFontControls();
+      scheduleAutosave();
+    }
+
     // ===== Màu viền (cho phép trong suốt = bỏ viền) =====
     function setEntityStrokeColor(entityId, color) {
       const e = state.entities.find(x => x.id === entityId);

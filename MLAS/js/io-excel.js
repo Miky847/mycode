@@ -501,7 +501,28 @@
         add('Chung_Cu', (snapshot.evidence || []).map(x => ({ ID: x.id, ID_nguon: x.sourceId, Loai_doi_tuong: x.targetType, ID_doi_tuong: x.targetId, Vai_tro: x.stance, Tin_cay: x.confidence, Noi_dung: x.note || '', Ngay_thu_thap: x.collectedAt || '' })));
         add('Gia_Thuyet', (snapshot.hypotheses || []).map(h => ({ ID: h.id, Tieu_de: h.title, Mo_ta: h.description || '', Trang_thai: h.status || 'open', Chung_cu: (h.evidenceLinks || []).map(x => `${x.evidenceId}:${x.stance}`).join(' | ') })));
         add('Lop', (snapshot.layers || []).map(x => ({ ID: x.id, Ten: x.name || '', Hien: x.visible !== false, Khoa: !!x.locked })));
-        add('Van_Ban', (snapshot.textboxes || []).map(x => ({ ID: x.id, Noi_dung: x.text || x.content || '', X: x.x, Y: x.y, Lop: x.layerId || '' })));
+        add('Van_Ban', (snapshot.textboxes || []).map(x => ({
+          ID: x.id,
+          Noi_dung: x.text || x.content || '',
+          X: x.x,
+          Y: x.y,
+          Rong: x.width ?? '',
+          Cao: x.height ?? '',
+          Font: x.fontFamily || 'Inter, Arial, sans-serif',
+          Co_chu: Number(x.fontSize) || 14,
+          Mau_chu: x.textColor || '#0f172a',
+          Dam: Boolean(x.bold || x.fontWeight === 'bold' || Number(x.fontWeight) >= 600),
+          Nghieng: Boolean(x.italic || x.fontStyle === 'italic'),
+          Gach_chan: Boolean(x.underline || x.textDecoration === 'underline'),
+          Xuong_dong: x.wrapText !== false && x.wrap !== false,
+          Can_le: x.textAlign || x.align || 'left',
+          Gian_dong: Number.isFinite(Number(x.lineHeight)) ? Number(x.lineHeight) : 1.35,
+          Mau_nen: x.bgColor || '#ffffff',
+          Mau_vien: x.borderColor || '#3b82f6',
+          Do_day_vien: x.borderWidth ?? 1.4,
+          Goc_xoay: x.rotation || 0,
+          Lop: x.layerId || ''
+        })));
 
         // Lưu toàn bộ JSON theo từng đoạn 30.000 ký tự để không bao giờ vượt giới hạn 32.767 ký tự/ô
         const canonical = buildCanonicalProjectSheet(snapshot);

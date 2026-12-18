@@ -847,9 +847,36 @@
         }
 
         const isSelected = state.selection.type === 'textbox' && state.selection.ids.includes(tb.id);
-        const lines = (tb.text || 'Nhãn ghi chú').split('\n');
-        const w = tb.width || Math.max(150, Math.max(...lines.map(l => l.length)) * 7.5 + 28);
-        const h = tb.height || Math.max(36, lines.length * 18 + 16);
+        const fontSize = Math.max(7, Math.min(96, Number(tb.fontSize) || 14));
+        const fontFamily = tb.fontFamily || 'Inter, Arial, sans-serif';
+        const isBold = Boolean(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
+        const isItalic = Boolean(tb.italic || tb.fontStyle === 'italic');
+        const isUnderline = Boolean(tb.underline || tb.textDecoration === 'underline');
+        const align = tb.textAlign || tb.align || 'left';
+        const isWrap = tb.wrapText !== false && tb.wrap !== false;
+        const lineHeightRatio = Number.isFinite(Number(tb.lineHeight))
+          ? Math.max(1, Math.min(3, Number(tb.lineHeight)))
+          : 1.35;
+        const lineStep = fontSize * lineHeightRatio;
+        const padX = 12;
+        const padY = 10;
+
+        const rawLines = String(tb.text || 'Nhãn ghi chú').split(/\r?\n/);
+        const maxRawW = Math.max(
+          24,
+          ...rawLines.map(l => measureShapeText(l || ' ', fontSize, fontFamily, isBold, isItalic))
+        );
+
+        let lines;
+        let w;
+        if (isWrap) {
+          w = (Number(tb.width) >= 40) ? Number(tb.width) : Math.max(150, Math.ceil(maxRawW + padX * 2));
+          lines = wrapShapeText(rawLines, Math.max(20, w - padX * 2), fontSize, fontFamily, isBold, isItalic);
+        } else {
+          lines = rawLines;
+          w = Math.max(Number(tb.width) || 150, Math.ceil(maxRawW + padX * 2));
+        }
+        const h = Math.max(Number(tb.height) || 36, Math.ceil(lines.length * lineStep + padY * 2));
         const rot = tb.rotation || 0;
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
@@ -860,20 +887,24 @@
         const tbBw = (tb.borderWidth !== undefined && Number.isFinite(Number(tb.borderWidth)))
           ? Math.max(0, Math.min(50, Number(tb.borderWidth)))
           : 1.4;
+        const isBgTransparent = tb.bgColor === 'transparent' || tb.bgColor === 'none';
         const tbStrokeHidden = tbBw <= 0 || tb.borderColor === 'transparent' || tb.borderColor === 'none';
+
         const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         rect.setAttribute('x', -w / 2);
         rect.setAttribute('y', -h / 2);
         rect.setAttribute('width', w);
         rect.setAttribute('height', h);
         rect.setAttribute('rx', '10');
-        rect.setAttribute('fill', tb.bgColor || (state.theme === 'dark' ? '#1e293b' : '#ffffff'));
+        rect.setAttribute('fill', isBgTransparent ? 'none' : (tb.bgColor || (state.theme === 'dark' ? '#1e293b' : '#ffffff')));
         rect.setAttribute('stroke', tbStrokeHidden ? 'none' : (isSelected ? '#2563eb' : (tb.borderColor || '#94a3b8')));
         rect.setAttribute('stroke-width', tbStrokeHidden ? '0' : String(tbBw));
         if (!tb.confirmed && !tbStrokeHidden) {
           rect.setAttribute('stroke-dasharray', `${Math.max(6, Math.round(tbBw * 2.2))},${Math.max(4, Math.round(tbBw * 1.5))}`);
         }
-        rect.setAttribute('filter', 'url(#card-shadow)');
+        if (!isBgTransparent) {
+          rect.setAttribute('filter', 'url(#card-shadow)');
+        }
         g.appendChild(rect);
 
         if (isSelected) {
@@ -891,16 +922,23 @@
           g.appendChild(selRect);
         }
 
+        const anchor = align === 'center' ? 'middle' : (align === 'right' ? 'end' : 'start');
+        const anchorX = align === 'center' ? 0 : (align === 'right' ? (w / 2 - padX) : (-w / 2 + padX));
+        const textFill = tb.textColor || (state.theme === 'dark' ? '#f1f5f9' : '#0f172a');
+        const startY = -h / 2 + padY + fontSize * 0.85;
+
         lines.forEach((line, i) => {
           const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          txt.setAttribute('x', '0');
-          txt.setAttribute('y', -h / 2 + 20 + i * 18);
-          txt.setAttribute('text-anchor', 'middle');
-          txt.setAttribute('font-size', String(tb.fontSize || 12));
-          txt.setAttribute('font-family', tb.fontFamily || 'Inter, Arial, sans-serif');
-          txt.setAttribute('font-weight', '600');
-          txt.setAttribute('fill', tb.textColor || (state.theme === 'dark' ? '#f1f5f9' : '#0f172a'));
-          txt.textContent = line;
+          txt.setAttribute('x', String(anchorX));
+          txt.setAttribute('y', String(startY + i * lineStep));
+          txt.setAttribute('text-anchor', anchor);
+          txt.setAttribute('font-size', String(fontSize));
+          txt.setAttribute('font-family', fontFamily);
+          txt.setAttribute('font-weight', isBold ? '700' : '400');
+          txt.setAttribute('font-style', isItalic ? 'italic' : 'normal');
+          txt.setAttribute('text-decoration', isUnderline ? 'underline' : 'none');
+          txt.setAttribute('fill', textFill);
+          txt.textContent = line === '' ? '\u00a0' : line;
           g.appendChild(txt);
         });
 
@@ -1033,8 +1071,8 @@
             <button onclick="resetRotation('multi',state.selection.ids)" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">0°</button>
           </span>
           <span class="inline-flex items-center gap-0.5">
-            <button onclick="flipSelection('multi',state.selection.ids,'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none " title="Lật ngang (trái ↔ phải)">⇋</button>
-            <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none " title="Lật dọc (trên ↔ dưới)">⥮</button>
+            <button onclick="flipSelection('multi',state.selection.ids,'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật ngang (trái ↔ phải)">⇋</button>
+            <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật dọc (trên ↔ dưới)">⥮</button>
           </span>
           <button onclick="batchSetConfirm(true)" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">✓ Xác nhận (Solid)</button>
           <button onclick="batchSetConfirm(false)" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">⋯ Chưa xác nhận (Dashed)</button>
@@ -1071,6 +1109,10 @@
             <button onpointerdown="startContinuousRotate(event,'entity',['${ent.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('entity',['${ent.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(ent.rotation || 0)}°</button>
           </span>
+          <span class="inline-flex items-center gap-0.5">
+            <button onclick="flipSelection('entity',['${ent.id}'],'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipX ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật ngang (trái ↔ phải)">⇋</button>
+            <button onclick="flipSelection('entity',['${ent.id}'],'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipY ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật dọc (trên ↔ dưới)">⥮</button>
+          </span>
           ${INNER_FILL_SHAPES.includes(ent.shape) ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Màu phần bên trong / phần giao nhau">
             <span>🎯 Trong</span>
             ${colorSwatchButton(ent.innerFillColor, "openEntityColorPalette(this,'" + ent.id + "','inner')", 'Chọn màu phần trong')}
@@ -1078,7 +1120,7 @@
           </span>` : ''}
           ${(ent.shapeText && ent.shapeText.trim()) ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Chữ bên trong hình: font · cỡ (trống = tự khớp) · màu">
             <span>Aa</span>
-            <select onchange="setEntityShapeText('${ent.id}','family',this.value)" class="bg-transparent text-xs outline-none max-w-[70px]"><option value="Inter, Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option></select>
+            <select onchange="setEntityShapeText('${ent.id}','family',this.value)" class="bg-transparent text-xs outline-none max-w-[70px]"><option value="Inter, Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif" ${(ent.shapeFontFamily||ent.fontFamily||'Inter, Arial, sans-serif')==='Noto Sans Lao Looped, Arial, sans-serif'?'selected':''}>Noto Lao</option></select>
             <input type="number" min="4" max="200" step="1" placeholder="Tự khớp" value="${ent.shapeFontSize > 0 ? Math.round(ent.shapeFontSize * (Math.min(ent.width||74, ent.height||74) / (ent.shapeFontRef > 0 ? ent.shapeFontRef : Math.min(ent.width||74, ent.height||74)))) : ''}" onchange="setEntityShapeText('${ent.id}','size',this.value)" class="w-11 bg-transparent text-xs outline-none text-right" />
             ${colorSwatchButton(ent.shapeTextColor || ent.textColor || "#0f172a", "openEntityColorPalette(this,'" + ent.id + "','text')", 'Chọn màu chữ')}
           </span>
@@ -1090,10 +1132,6 @@
             <button onclick="setEntityShapeText('${ent.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${ent.shapeWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng theo bề rộng hình (Wrap text)">↵ Xuống dòng</button>
             ${['left','center','right'].map(a => `<button onclick="setEntityShapeText('${ent.id}','align','${a}')" class="px-1 py-0.5 rounded border ${((ent.shapeAlign || 'center') === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
           </span>` : ''}
-          <span class="inline-flex items-center gap-0.5">
-            <button onclick="flipSelection('entity',['${ent.id}'],'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipX ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật ngang (trái ↔ phải)">⇋</button>
-            <button onclick="flipSelection('entity',['${ent.id}'],'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none ${ent.flipY ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Lật dọc (trên ↔ dưới)">⥮</button>
-          </span>
           <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
           <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>
           <button onclick="toggleConfirm('entity', '${ent.id}')" class="px-2 py-1 rounded border font-medium ${ent.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
@@ -1138,9 +1176,36 @@
       if (sel.type === 'textbox') {
         const tb = state.textboxes.find(t => t.id === sel.ids[0]);
         if (!tb) return;
+        const tbFamily = tb.fontFamily || 'Inter, Arial, sans-serif';
+        const tbBold = Boolean(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
+        const tbItalic = Boolean(tb.italic || tb.fontStyle === 'italic');
+        const tbUnder = Boolean(tb.underline || tb.textDecoration === 'underline');
+        const tbWrap = tb.wrapText !== false && tb.wrap !== false;
+        const tbAlign = tb.textAlign || tb.align || 'left';
         bar.innerHTML = `
           <span class="font-semibold text-blue-600">🏷️ Hộp văn bản:</span>
           <button onclick="openEditModal('textbox', '${tb.id}')" class="px-2 py-1 rounded bg-blue-600 text-white font-medium">✏️ Sửa nội dung</button>
+          <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Font chữ · Cỡ chữ · Màu chữ">
+            <span>Aa</span>
+            <select onchange="setTextboxFormat('${tb.id}','family',this.value)" class="bg-transparent text-xs outline-none max-w-[70px]">
+              <option value="Inter, Arial, sans-serif" ${tbFamily==='Inter, Arial, sans-serif'?'selected':''}>Inter</option>
+              <option value="Arial, sans-serif" ${tbFamily==='Arial, sans-serif'?'selected':''}>Arial</option>
+              <option value="Georgia, serif" ${tbFamily==='Georgia, serif'?'selected':''}>Georgia</option>
+              <option value="Tahoma, sans-serif" ${tbFamily==='Tahoma, sans-serif'?'selected':''}>Tahoma</option>
+              <option value="Times New Roman, serif" ${tbFamily==='Times New Roman, serif'?'selected':''}>Times</option>
+              <option value="Verdana, sans-serif" ${tbFamily==='Verdana, sans-serif'?'selected':''}>Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif" ${tbFamily==='Noto Sans Lao Looped, Arial, sans-serif'?'selected':''}>Noto Lao</option>
+            </select>
+            <input type="number" min="7" max="96" step="1" value="${Number(tb.fontSize) || 14}" onchange="setTextboxFormat('${tb.id}','size',this.value)" class="w-11 bg-transparent text-xs outline-none text-right" />
+            <input type="color" value="${normalizeHexColor(tb.textColor, '#0f172a')}" onchange="setTextboxFormat('${tb.id}','color',this.value)" class="w-5 h-5 border-0 bg-transparent cursor-pointer p-0" title="Màu chữ" />
+          </span>
+          <span class="inline-flex items-center gap-0.5" title="Định dạng văn bản">
+            <button onclick="setTextboxFormat('${tb.id}','bold')" class="px-1.5 py-0.5 rounded border font-bold ${tbBold ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="In đậm (Bold)">B</button>
+            <button onclick="setTextboxFormat('${tb.id}','italic')" class="px-1.5 py-0.5 rounded border italic ${tbItalic ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="In nghiêng (Italic)">I</button>
+            <button onclick="setTextboxFormat('${tb.id}','underline')" class="px-1.5 py-0.5 rounded border underline ${tbUnder ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Gạch chân (Underline)">U</button>
+            <button onclick="setTextboxFormat('${tb.id}','normal')" class="px-1.5 py-0.5 rounded border text-[11px]" title="Chữ thường">Chữ thường</button>
+            <button onclick="setTextboxFormat('${tb.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${tbWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng (Wrap text)">↵ Xuống dòng</button>
+            ${['left','center','right'].map(a => `<button onclick="setTextboxFormat('${tb.id}','align','${a}')" class="px-1 py-0.5 rounded border ${(tbAlign === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
+          </span>
           <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền hộp văn bản (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${tb.borderWidth ?? 1.4}" onchange="setTextboxBorderWidth('${tb.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
           <span class="inline-flex items-center gap-0.5">
             <button onpointerdown="startContinuousRotate(event,'textbox',['${tb.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay -90° · Nhấn giữ xoay liên tục">↺</button>

@@ -746,6 +746,19 @@
         bgColor: '#ffffff',
         borderColor: '#3b82f6',
         textColor: '#0f172a',
+        fontFamily: 'Inter, Arial, sans-serif',
+        fontSize: 14,
+        bold: false,
+        italic: false,
+        underline: false,
+        fontWeight: '400',
+        fontStyle: 'normal',
+        textDecoration: 'none',
+        wrap: true,
+        wrapText: true,
+        textAlign: 'left',
+        align: 'left',
+        lineHeight: 1.35,
         confirmed: true,
         attachedLinkId,
         attachOffset: { x: 0, y: -36 },
@@ -957,8 +970,8 @@
       window.addEventListener('blur', endHandler);
     }
 
-    // Lật ngang/dọc đối tượng (theo trục màn hình, giống PowerPoint).
-    // 1 đối tượng: lật tại chỗ quanh tâm. Nhiều đối tượng: lật đối xứng quanh tâm của cả nhóm.
+    // Lật ngang/dọc đối tượng (theo trục màn hình).
+    // Chọn 1 hay nhiều đối tượng đều lật tại chỗ từng hình quanh tâm riêng (giữ nguyên x, y).
     function flipSelection(type, ids, axis) {
       const idList = Array.isArray(ids) ? ids : [ids];
       const ents = idList.map(id => state.entities.find(x => x.id === id))
@@ -966,19 +979,6 @@
       if (!ents.length) return;
       pushHistory();
       const flipKey = axis === 'y' ? 'flipY' : 'flipX';
-      if (ents.length > 1) {
-        const xs = ents.map(e => e.x), ys = ents.map(e => e.y);
-        const cx = (Math.min(...xs) + Math.max(...xs)) / 2;
-        const cy = (Math.min(...ys) + Math.max(...ys)) / 2;
-        const inSel = new Set(ents.map(e => e.id));
-        ents.forEach(e => { if (axis === 'y') e.y = 2 * cy - e.y; else e.x = 2 * cx - e.x; });
-        // Lật luôn điểm uốn của các liên kết nằm trọn trong nhóm
-        state.links.forEach(l => {
-          if (inSel.has(l.source) && inSel.has(l.target) && Array.isArray(l.waypoints)) {
-            l.waypoints.forEach(w => { if (axis === 'y') w.y = 2 * cy - w.y; else w.x = 2 * cx - w.x; });
-          }
-        });
-      }
       ents.forEach(e => {
         e[flipKey] = !e[flipKey];
         // Lật theo trục màn hình => góc xoay đổi dấu để hình trông đúng như ảnh phản chiếu

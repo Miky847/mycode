@@ -359,21 +359,37 @@
     }
 
     function createSaraTemplate() {
+      // Bố cục vòng tròn SARA: Scanning (trên-trái) → Analysis (trên-phải) → Response (dưới-phải) → Assessment (dưới-trái)
+      const DARK = '#14532d';   // xanh đậm: dòng chảy chính (mũi tên dày ở ngoài)
+      const LIGHT = '#7ab648';  // xanh nhạt: phản hồi / lặp lại (mũi tên mảnh ở trong)
+      const stage = (id, name, subtitle, icon, x, y) => ({
+        id, name, subtitle, type: 'stage', shape: 'circle', icon, imageUrl: '', x, y, width: 96, height: 96, rotation: 0,
+        strokeColor: DARK, fillColor: '#f0fdf4', labelBorderColor: LIGHT, textColor: '#166534',
+        confirmed: true, locked: false, layerId: 'layer_1'
+      });
+      const link = (id, source, target, color, width, curved, waypoints) => ({
+        id, source, target, label: '', confirmed: true, arrowMode: 'right', curved, color, width,
+        waypoints, labelOffset: { x: 0, y: 0 }, labelAngle: 0, layerId: 'layer_1'
+      });
       return {
         title: 'Mô hình Phân tích Vấn đề SARA',
         layers: [{ id: 'layer_1', name: 'Chu trình SARA', visible: true, locked: false }],
         activeLayerId: 'layer_1',
         entities: [
-          { id: 's_1', name: '1. SCANNING\n(Rà soát & Nhận diện)', subtitle: 'Xác định nhóm vấn đề tái diễn', type: 'stage', shape: 'circle', icon: '📡', imageUrl: '', x: 350, y: 170, width: 86, height: 86, rotation: 0, strokeColor: '#2563eb', fillColor: '#eff6ff', labelBorderColor: '#93c5fd', textColor: '#1e3a8a', confirmed: true, locked: false, layerId: 'layer_1' },
-          { id: 's_2', name: '2. ANALYSIS\n(Phân tích Nguyên nhân)', subtitle: 'Phân tích đối tượng, nạn nhân, địa bàn', type: 'stage', shape: 'circle', icon: '🧠', imageUrl: '', x: 710, y: 170, width: 86, height: 86, rotation: 0, strokeColor: '#7c3aed', fillColor: '#f5f3ff', labelBorderColor: '#c4b5fd', textColor: '#2e1065', confirmed: true, locked: false, layerId: 'layer_1' },
-          { id: 's_3', name: '3. RESPONSE\n(Triển khai Giải pháp)', subtitle: 'Can thiệp trọng điểm vào nguyên nhân gốc', type: 'stage', shape: 'circle', icon: '⚡', imageUrl: '', x: 710, y: 470, width: 86, height: 86, rotation: 0, strokeColor: '#d97706', fillColor: '#fffbeb', labelBorderColor: '#fcd34d', textColor: '#78350f', confirmed: true, locked: false, layerId: 'layer_1' },
-          { id: 's_4', name: '4. ASSESSMENT\n(Đánh giá Hiệu quả)', subtitle: 'Đo lường tác động & điều chỉnh', type: 'stage', shape: 'circle', icon: '📊', imageUrl: '', x: 350, y: 470, width: 86, height: 86, rotation: 0, strokeColor: '#059669', fillColor: '#ecfdf5', labelBorderColor: '#6ee7b7', textColor: '#064e3b', confirmed: true, locked: false, layerId: 'layer_1' }
+          stage('s_1', '1. SCANNING\n(Rà soát & Nhận diện)', 'Xác định nhóm vấn đề tái diễn', '📡', 460, 240),
+          stage('s_2', '2. ANALYSIS\n(Phân tích Nguyên nhân)', 'Phân tích đối tượng, nạn nhân, địa bàn', '🧠', 980, 240),
+          stage('s_3', '3. RESPONSE\n(Triển khai Giải pháp)', 'Can thiệp trọng điểm vào nguyên nhân gốc', '⚡', 980, 600),
+          stage('s_4', '4. ASSESSMENT\n(Đánh giá Hiệu quả)', 'Đo lường tác động & điều chỉnh', '📊', 460, 600)
         ],
         links: [
-          { id: 'sl_1', source: 's_1', target: 's_2', label: 'Dữ liệu đầu vào', confirmed: true, arrowMode: 'right', curved: true, color: '#2563eb', width: 2.5, waypoints: [{ x: 530, y: 120 }], labelOffset: { x: 0, y: -10 }, labelAngle: 0, layerId: 'layer_1' },
-          { id: 'sl_2', source: 's_2', target: 's_3', label: 'Đề xuất phương án', confirmed: true, arrowMode: 'right', curved: true, color: '#7c3aed', width: 2.5, waypoints: [{ x: 770, y: 320 }], labelOffset: { x: 25, y: 0 }, labelAngle: 0, layerId: 'layer_1' },
-          { id: 'sl_3', source: 's_3', target: 's_4', label: 'Kết quả thực thi', confirmed: true, arrowMode: 'right', curved: true, color: '#d97706', width: 2.5, waypoints: [{ x: 530, y: 530 }], labelOffset: { x: 0, y: 12 }, labelAngle: 0, layerId: 'layer_1' },
-          { id: 'sl_4', source: 's_4', target: 's_1', label: 'Phản hồi cải tiến', confirmed: false, arrowMode: 'right', curved: true, color: '#059669', width: 2.5, waypoints: [{ x: 290, y: 320 }], labelOffset: { x: -25, y: 0 }, labelAngle: 0, layerId: 'layer_1' }
+          link('sl_1', 's_1', 's_2', DARK, 9, true, [{ x: 550, y: 108 }, { x: 720, y: 76 }, { x: 890, y: 108 }]),
+          link('sl_2', 's_2', 's_3', DARK, 9, true, [{ x: 1165, y: 235 }, { x: 1215, y: 420 }, { x: 1165, y: 605 }]),
+          link('sl_3', 's_3', 's_4', DARK, 9, true, [{ x: 820, y: 650 }, { x: 720, y: 688 }, { x: 620, y: 650 }]),
+          link('sl_4', 's_4', 's_1', DARK, 9, true, [{ x: 275, y: 605 }, { x: 225, y: 420 }, { x: 275, y: 235 }]),
+          link('sl_5', 's_2', 's_1', LIGHT, 3.5, true, [{ x: 860, y: 175 }, { x: 720, y: 145 }, { x: 580, y: 175 }]),
+          link('sl_6', 's_3', 's_2', LIGHT, 3.5, true, [{ x: 1112, y: 505 }, { x: 1128, y: 300 }]),
+          link('sl_7', 's_4', 's_3', LIGHT, 3.5, true, [{ x: 600, y: 595 }, { x: 720, y: 616 }, { x: 850, y: 595 }]),
+          link('sl_8', 's_4', 's_2', LIGHT, 3.5, false, [])
         ],
         textboxes: []
       };
@@ -429,6 +445,9 @@
         }
         if (Array.isArray(l.bendPoints)) {
           l.bendPoints.forEach(bp => { bp.x = (Number(bp.x) || 0) + dx; bp.y = (Number(bp.y) || 0) + dy; });
+        }
+        if (Array.isArray(l.waypoints)) {
+          l.waypoints.forEach(wp => { wp.x = (Number(wp.x) || 0) + dx; wp.y = (Number(wp.y) || 0) + dy; });
         }
       });
     }

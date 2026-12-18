@@ -127,6 +127,27 @@
           ? Math.max(0, Math.min(50, Number(rawTbBw)))
           : 1.4;
         tb.rotation = Number.isFinite(Number(tb.rotation)) ? ((Math.round(Number(tb.rotation)) % 360) + 360) % 360 : 0;
+        tb.fontFamily = tb.fontFamily || 'Inter, Arial, sans-serif';
+        tb.fontSize = Math.max(7, Math.min(96, Number(tb.fontSize) || 14));
+        tb.textColor = tb.textColor || '#0f172a';
+        const isBold = Boolean(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
+        const isItalic = Boolean(tb.italic || tb.fontStyle === 'italic');
+        const isUnderline = Boolean(tb.underline || tb.textDecoration === 'underline');
+        tb.bold = isBold;
+        tb.fontWeight = isBold ? '700' : '400';
+        tb.italic = isItalic;
+        tb.fontStyle = isItalic ? 'italic' : 'normal';
+        tb.underline = isUnderline;
+        tb.textDecoration = isUnderline ? 'underline' : 'none';
+        const isWrap = tb.wrapText !== false && tb.wrap !== false;
+        tb.wrap = isWrap;
+        tb.wrapText = isWrap;
+        const align = ['left', 'center', 'right'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
+        tb.textAlign = align;
+        tb.align = align;
+        tb.lineHeight = Number.isFinite(Number(tb.lineHeight)) ? Math.max(1, Math.min(3, Number(tb.lineHeight))) : 1.35;
+        if (tb.width !== undefined && Number.isFinite(Number(tb.width))) tb.width = Math.max(40, Number(tb.width));
+        if (tb.height !== undefined && Number.isFinite(Number(tb.height))) tb.height = Math.max(28, Number(tb.height));
       });
       migrated.links.forEach(link => {
         if (!Array.isArray(link.evidenceIds)) link.evidenceIds = [];

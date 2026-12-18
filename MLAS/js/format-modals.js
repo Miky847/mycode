@@ -44,7 +44,7 @@
 
     function applySelectedFont(){
       const family=document.getElementById('object-font-family')?.value||'Inter, Arial, sans-serif';
-      const size=Math.max(7,Math.min(48,Number(document.getElementById('object-font-size')?.value)||12));
+      const size=Math.max(7,Math.min(96,Number(document.getElementById('object-font-size')?.value)||12));
       const ids=state.selection?.ids||[]; if(!ids.length)return;
       pushHistory(); let changed=false;
       if(['entity','multi'].includes(state.selection.type)){ids.forEach(id=>{const e=state.entities.find(x=>x.id===id);if(e){e.fontFamily=family;e.fontSize=size;changed=true;}});}
@@ -66,7 +66,7 @@
         defaultSize=12.5;
       }else if(sel.type==='textbox'){
         item=state.textboxes.find(x=>x.id===ids[0]);
-        defaultSize=12;
+        defaultSize=14;
       }
       if(!item)return;
       const family=item.fontFamily||'Inter, Arial, sans-serif';
@@ -161,7 +161,7 @@
           </label>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs mt-1">
             <div><label class="font-semibold block mb-1">Font chữ trong hình</label>
-              <select id="ed-ent-shape-font" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);"><option value="Inter, Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option></select></div>
+              <select id="ed-ent-shape-font" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);"><option value="Inter, Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Inter, Arial, sans-serif'?'selected':''}>Inter</option><option value="Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Arial, sans-serif'?'selected':''}>Arial</option><option value="Georgia, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Georgia, serif'?'selected':''}>Georgia</option><option value="Tahoma, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Tahoma, sans-serif'?'selected':''}>Tahoma</option><option value="Times New Roman, serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Times New Roman, serif'?'selected':''}>Times</option><option value="Verdana, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Verdana, sans-serif'?'selected':''}>Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif" ${(e.shapeFontFamily||e.fontFamily||'Inter, Arial, sans-serif')==='Noto Sans Lao Looped, Arial, sans-serif'?'selected':''}>Noto Lao</option></select></div>
             <div><label class="font-semibold block mb-1">Cỡ chữ (trống = tự khớp)</label>
               <input id="ed-ent-shape-fsize" type="number" min="4" max="200" step="1" placeholder="Tự khớp" value="${e.shapeFontSize > 0 ? Math.round(e.shapeFontSize * (Math.min(e.width||74, e.height||74) / (e.shapeFontRef > 0 ? e.shapeFontRef : Math.min(e.width||74, e.height||74)))) : ''}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" /></div>
             <div><label class="font-semibold block mb-1">Màu chữ trong hình</label>
@@ -238,11 +238,20 @@
                 <input id="ed-ent-rot" type="number" value="${e.rotation || 0}" title="Góc xoay (°)" class="w-1/2 p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
                 <input id="ed-ent-border-width" type="number" min="0" max="50" step="0.5" value="${e.borderWidth ?? 3.5}" title="Độ dày viền (0–50 px; 0 = ẩn viền)" class="w-1/2 p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
               </div>
-              <div class="flex gap-3 mt-1 text-xs">
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-flipx" type="checkbox" ${e.flipX ? 'checked' : ''} /> Lật ngang</label>
-                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-ent-flipy" type="checkbox" ${e.flipY ? 'checked' : ''} /> Lật dọc</label>
-              </div>
             </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2 px-2.5 py-2 rounded-lg border text-xs" style="background:var(--bg-canvas); border-color:var(--panel-border);">
+            <span class="font-semibold">Lật hình dạng:</span>
+            <input id="ed-ent-flipx" type="checkbox" class="hidden" ${e.flipX ? 'checked' : ''} />
+            <input id="ed-ent-flipy" type="checkbox" class="hidden" ${e.flipY ? 'checked' : ''} />
+            <button type="button" id="ed-ent-flipx-btn" onclick="toggleModalEntityFlip('x')"
+              class="px-2.5 py-1 rounded-lg border hover:bg-slate-100 dark:hover:bg-slate-800 ${e.flipX ? 'bg-blue-100 border-blue-400 text-blue-700 font-semibold' : ''}"
+              title="Lật ngang (trái ↔ phải)">⇋ Lật ngang</button>
+            <button type="button" id="ed-ent-flipy-btn" onclick="toggleModalEntityFlip('y')"
+              class="px-2.5 py-1 rounded-lg border hover:bg-slate-100 dark:hover:bg-slate-800 ${e.flipY ? 'bg-blue-100 border-blue-400 text-blue-700 font-semibold' : ''}"
+              title="Lật dọc (trên ↔ dưới)">⥮ Lật dọc</button>
+            <span class="text-[11px] opacity-65">(Chỉ lật phần hình dạng, giữ nguyên chiều chữ)</span>
           </div>
 
           <div class="grid grid-cols-4 gap-2">
@@ -361,11 +370,21 @@
         const linkOptions = [`<option value="">-- Độc lập trên màn hình --</option>`]
           .concat(state.links.map(l => `<option value="${escapeHTML(l.id)}" ${tb.attachedLinkId === l.id ? 'selected' : ''}>Gắn theo dây: ${escapeHTML(l.label || l.id)}</option>`))
           .join('');
+        const tbFamily = tb.fontFamily || 'Inter, Arial, sans-serif';
+        const tbSize = Math.max(7, Math.min(96, Number(tb.fontSize) || 14));
+        const tbBold = Boolean(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
+        const tbItalic = Boolean(tb.italic || tb.fontStyle === 'italic');
+        const tbUnder = Boolean(tb.underline || tb.textDecoration === 'underline');
+        const tbWrap = tb.wrapText !== false && tb.wrap !== false;
+        const tbAlign = ['left', 'center', 'right'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
+        const tbLineHeight = Number.isFinite(Number(tb.lineHeight)) ? Math.max(1, Math.min(3, Number(tb.lineHeight))) : 1.35;
+        const tbBgTransparent = tb.bgColor === 'transparent' || tb.bgColor === 'none';
+        const tbBorderTransparent = tb.borderColor === 'transparent' || tb.borderColor === 'none';
 
         bodyEl.innerHTML = `
           <div>
             <label class="font-semibold block mb-1">Nội dung văn bản</label>
-            <textarea id="ed-tb-text" rows="3" class="w-full p-2.5 rounded-lg border outline-none focus:border-blue-500" style="background:var(--bg-canvas); border-color:var(--panel-border);">${escapeHTML(tb.text)}</textarea>
+            <textarea id="ed-tb-text" rows="4" class="w-full p-2.5 rounded-lg border outline-none focus:border-blue-500" style="background:var(--bg-canvas); border-color:var(--panel-border);">${escapeHTML(tb.text)}</textarea>
           </div>
           <div>
             <label class="font-semibold block mb-1">Gắn theo Đường liên kết (Tự di chuyển theo dây)</label>
@@ -373,14 +392,58 @@
               ${linkOptions}
             </select>
           </div>
-          <div class="grid grid-cols-4 gap-2">
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+            <div>
+              <label class="font-semibold block mb-1">Font chữ</label>
+              <select id="ed-tb-font" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
+                <option value="Inter, Arial, sans-serif" ${tbFamily==='Inter, Arial, sans-serif'?'selected':''}>Inter</option>
+                <option value="Arial, sans-serif" ${tbFamily==='Arial, sans-serif'?'selected':''}>Arial</option>
+                <option value="Georgia, serif" ${tbFamily==='Georgia, serif'?'selected':''}>Georgia</option>
+                <option value="Tahoma, sans-serif" ${tbFamily==='Tahoma, sans-serif'?'selected':''}>Tahoma</option>
+                <option value="Times New Roman, serif" ${tbFamily==='Times New Roman, serif'?'selected':''}>Times New Roman</option>
+                <option value="Verdana, sans-serif" ${tbFamily==='Verdana, sans-serif'?'selected':''}>Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif" ${tbFamily==='Noto Sans Lao Looped, Arial, sans-serif'?'selected':''}>Noto Lao</option>
+              </select>
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Cỡ chữ (7–96 px)</label>
+              <input id="ed-tb-fsize" type="number" min="7" max="96" step="1" value="${tbSize}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Màu chữ</label>
+              <input id="ed-tb-tcolor" type="color" value="${normalizeHexColor(tb.textColor, '#0f172a')}" class="w-full h-9 rounded cursor-pointer" />
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Giãn dòng (1–3)</label>
+              <input id="ed-tb-lineheight" type="number" min="1" max="3" step="0.05" value="${tbLineHeight}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-3 text-xs">
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-bold" type="checkbox" ${tbBold ? 'checked' : ''} /> <b>B</b> In đậm</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-italic" type="checkbox" ${tbItalic ? 'checked' : ''} /> <i>I</i> In nghiêng</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-underline" type="checkbox" ${tbUnder ? 'checked' : ''} /> <u>U</u> Gạch chân</label>
+            <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-wrap" type="checkbox" ${tbWrap ? 'checked' : ''} /> Tự xuống dòng</label>
+            <label class="inline-flex items-center gap-1">Căn lề
+              <select id="ed-tb-align" class="p-1 rounded border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
+                <option value="left" ${tbAlign === 'left' ? 'selected' : ''}>Căn trái</option>
+                <option value="center" ${tbAlign === 'center' ? 'selected' : ''}>Căn giữa</option>
+                <option value="right" ${tbAlign === 'right' ? 'selected' : ''}>Căn phải</option>
+              </select>
+            </label>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div>
               <label class="font-semibold block mb-1">Màu nền</label>
-              <input id="ed-tb-bg" type="color" value="${tb.bgColor || '#ffffff'}" class="w-full h-9 rounded cursor-pointer" />
+              <div class="flex items-center gap-1">
+                <input id="ed-tb-bg" type="color" value="${normalizeHexColor(tbBgTransparent ? '#ffffff' : tb.bgColor, '#ffffff')}" oninput="document.getElementById('ed-tb-bg-transparent').checked=false" class="w-1/2 h-9 rounded cursor-pointer" />
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-bg-transparent" type="checkbox" ${tbBgTransparent ? 'checked' : ''} /> Trong suốt</label>
+              </div>
             </div>
             <div>
               <label class="font-semibold block mb-1">Màu viền</label>
-              <input id="ed-tb-border" type="color" value="${tb.borderColor || '#3b82f6'}" class="w-full h-9 rounded cursor-pointer" />
+              <div class="flex items-center gap-1">
+                <input id="ed-tb-border" type="color" value="${normalizeHexColor(tbBorderTransparent ? '#3b82f6' : tb.borderColor, '#3b82f6')}" oninput="document.getElementById('ed-tb-border-transparent').checked=false" class="w-1/2 h-9 rounded cursor-pointer" />
+                <label class="inline-flex items-center gap-1 cursor-pointer"><input id="ed-tb-border-transparent" type="checkbox" ${tbBorderTransparent ? 'checked' : ''} /> Ẩn</label>
+              </div>
             </div>
             <div>
               <label class="font-semibold block mb-1">Viền (0–50px)</label>
@@ -389,6 +452,16 @@
             <div>
               <label class="font-semibold block mb-1">Góc xoay (°)</label>
               <input id="ed-tb-rot" type="number" value="${tb.rotation || 0}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div>
+              <label class="font-semibold block mb-1">Chiều rộng (px)</label>
+              <input id="ed-tb-width" type="number" min="40" max="4000" step="1" value="${Math.round(Number(tb.width) || 165)}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
+            </div>
+            <div>
+              <label class="font-semibold block mb-1">Chiều cao (px)</label>
+              <input id="ed-tb-height" type="number" min="28" max="4000" step="1" value="${Math.round(Number(tb.height) || 44)}" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
             </div>
           </div>
         `;
@@ -410,6 +483,25 @@
     function toggleModalDiagramShapeMode(isBlock) {
       const sec = document.getElementById('ed-ent-visual-section');
       if (sec) sec.classList.toggle('hidden', Boolean(isBlock));
+    }
+
+    function toggleModalEntityFlip(axis) {
+      const isY = axis === 'y';
+      const cb = document.getElementById(isY ? 'ed-ent-flipy' : 'ed-ent-flipx');
+      const btn = document.getElementById(isY ? 'ed-ent-flipy-btn' : 'ed-ent-flipx-btn');
+      if (!cb) return;
+      cb.checked = !cb.checked;
+      if (btn) {
+        btn.classList.toggle('bg-blue-100', cb.checked);
+        btn.classList.toggle('border-blue-400', cb.checked);
+        btn.classList.toggle('text-blue-700', cb.checked);
+        btn.classList.toggle('font-semibold', cb.checked);
+      }
+      const rotEl = document.getElementById('ed-ent-rot');
+      if (rotEl) {
+        const curRot = parseInt(rotEl.value, 10) || 0;
+        if (curRot !== 0) rotEl.value = String(normalizeAngle(-curRot));
+      }
     }
 
     function selectModalVisual(opts) {
@@ -534,11 +626,38 @@
           tb.text = document.getElementById('ed-tb-text').value;
           const linkVal = document.getElementById('ed-tb-link').value;
           tb.attachedLinkId = linkVal || null;
-          tb.bgColor = document.getElementById('ed-tb-bg').value;
-          tb.borderColor = document.getElementById('ed-tb-border').value;
+          tb.fontFamily = document.getElementById('ed-tb-font')?.value || 'Inter, Arial, sans-serif';
+          const rawFs = parseFloat(document.getElementById('ed-tb-fsize')?.value);
+          tb.fontSize = Number.isFinite(rawFs) ? Math.max(7, Math.min(96, rawFs)) : (Number(tb.fontSize) || 14);
+          tb.textColor = document.getElementById('ed-tb-tcolor')?.value || '#0f172a';
+          const isBold = Boolean(document.getElementById('ed-tb-bold')?.checked);
+          const isItalic = Boolean(document.getElementById('ed-tb-italic')?.checked);
+          const isUnderline = Boolean(document.getElementById('ed-tb-underline')?.checked);
+          tb.bold = isBold;
+          tb.fontWeight = isBold ? '700' : '400';
+          tb.italic = isItalic;
+          tb.fontStyle = isItalic ? 'italic' : 'normal';
+          tb.underline = isUnderline;
+          tb.textDecoration = isUnderline ? 'underline' : 'none';
+          const isWrap = Boolean(document.getElementById('ed-tb-wrap')?.checked);
+          tb.wrap = isWrap;
+          tb.wrapText = isWrap;
+          const alignVal = document.getElementById('ed-tb-align')?.value || 'left';
+          tb.textAlign = ['left', 'center', 'right'].includes(alignVal) ? alignVal : 'left';
+          tb.align = tb.textAlign;
+          const rawLh = parseFloat(document.getElementById('ed-tb-lineheight')?.value);
+          tb.lineHeight = Number.isFinite(rawLh) ? Math.max(1, Math.min(3, rawLh)) : 1.35;
+          const bgTr = Boolean(document.getElementById('ed-tb-bg-transparent')?.checked);
+          tb.bgColor = bgTr ? 'transparent' : (document.getElementById('ed-tb-bg')?.value || '#ffffff');
+          const borderTr = Boolean(document.getElementById('ed-tb-border-transparent')?.checked);
+          tb.borderColor = borderTr ? 'transparent' : (document.getElementById('ed-tb-border')?.value || '#3b82f6');
           const rawTbBw = parseFloat(document.getElementById('ed-tb-border-width')?.value);
           tb.borderWidth = Number.isFinite(rawTbBw) ? Math.max(0, Math.min(50, rawTbBw)) : (tb.borderWidth ?? 1.4);
           tb.rotation = normalizeAngle(parseInt(document.getElementById('ed-tb-rot').value, 10) || 0);
+          const rawW = parseFloat(document.getElementById('ed-tb-width')?.value);
+          if (Number.isFinite(rawW) && rawW >= 40) tb.width = Math.min(4000, Math.round(rawW));
+          const rawH = parseFloat(document.getElementById('ed-tb-height')?.value);
+          if (Number.isFinite(rawH) && rawH >= 28) tb.height = Math.min(4000, Math.round(rawH));
         }
       }
 

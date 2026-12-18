@@ -6,15 +6,11 @@
   <title>My LinkBoard Analyst Studio (MLAS) 1.1.24</title>
   <meta name="application-name" content="My LinkBoard Analyst Studio (MLAS)" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230f172a'/%3E%3Cstop offset='55%25' stop-color='%231d4ed8'/%3E%3Cstop offset='100%25' stop-color='%230284c7'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='15' fill='url(%23g)'/%3E%3Crect x='2' y='2' width='60' height='60' rx='13' fill='none' stroke='%2393c5fd' stroke-opacity='0.35' stroke-width='1.5'/%3E%3Cpath d='M16 46 L16 20 L32 35 L48 20 L48 46' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpath d='M16 20 L48 20' fill='none' stroke='%2338bdf8' stroke-width='1.8' stroke-dasharray='3,3' stroke-opacity='0.75'/%3E%3Ccircle cx='16' cy='46' r='4.5' fill='%23ffffff' stroke='%231d4ed8' stroke-width='1.5'/%3E%3Ccircle cx='16' cy='20' r='5' fill='%2338bdf8' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='48' cy='20' r='5' fill='%2338bdf8' stroke='%23ffffff' stroke-width='2'/%3E%3Ccircle cx='48' cy='46' r='4.5' fill='%23ffffff' stroke='%231d4ed8' stroke-width='1.5'/%3E%3Ccircle cx='32' cy='35' r='6' fill='%23fbbf24' stroke='%23ffffff' stroke-width='2.2'/%3E%3C/svg%3E" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- SheetJS for Excel (.xlsx / .xls / .csv) Import & Relational Export -->
-  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
-  <script>if(typeof XLSX==='undefined'){var _x=document.createElement('script');_x.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';document.head.appendChild(_x);}</script>
-  <!-- jsPDF for direct multi-resolution PDF export -->
-  <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <!-- Thư viện cục bộ (chạy offline, không cần internet) -->
+  <link rel="stylesheet" href="lib/fonts.css" />
+  <link rel="stylesheet" href="lib/tailwind.css" />
+  <script src="lib/xlsx.full.min.js"></script>
+  <script src="lib/jspdf.umd.min.js"></script>
   <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body class="flex flex-col h-[100dvh] w-screen overflow-hidden" style="padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);">
@@ -187,7 +183,7 @@
       <span class="opacity-70">💡 Mẹo: <b>1-Click</b> chọn • <b>Kéo</b> di chuyển • <b>Double-Click / Chuột phải</b> mở Menu tắt & Sửa • <b>Double-Click</b> mở menu thao tác; dùng công cụ <b>Điểm uốn</b> để đặt tại vị trí click trên dây.</span>
     </div>
     <div class="flex items-center gap-1.5 shrink-0">
-      <div id="object-font-controls" class="flex items-center gap-1" title="Định dạng chữ cho thực thể / hộp văn bản đang chọn"><span class="opacity-60">Font</span><select id="object-font-family" class="max-w-28 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()"><option value="Inter, Arial, sans-serif">Inter</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times</option><option value="Verdana, sans-serif">Verdana</option></select><input id="object-font-size" type="number" min="7" max="48" value="12" class="w-12 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()" title="Cỡ chữ" /></div>
+      <div id="object-font-controls" class="flex items-center gap-1" title="Định dạng chữ cho thực thể / hộp văn bản đang chọn"><span class="opacity-60">Font</span><select id="object-font-family" class="max-w-28 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()"><option value="Inter, Arial, sans-serif">Inter</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times</option><option value="Verdana, sans-serif">Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif">Noto Lao</option></select><input id="object-font-size" type="number" min="7" max="96" value="12" class="w-12 px-1 py-1 rounded border text-[11px]" onchange="applySelectedFont()" title="Cỡ chữ" /></div>
       <button onclick="togglePanel('layers-panel')" class="px-2 py-1 rounded-md border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
         <span>📑</span><span>Lớp</span><span>(<span id="layer-count">1</span>)</span>
       </button>
@@ -239,9 +235,9 @@
         <div class="flex items-center justify-between mb-3"><b class="text-sm">▣ Thiết lập trang sơ đồ</b><button onclick="closeDiagramSettings()" class="px-2 py-1 border rounded">✕</button></div>
         <div class="grid grid-cols-2 gap-3 text-xs">
           <label class="col-span-2">Tiêu đề sơ đồ<input id="ds-title" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
-          <label>Font tiêu đề<select id="ds-title-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option></select></label>
+          <label>Font tiêu đề<select id="ds-title-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif">Noto Lao</option></select></label>
           <label>Cỡ chữ tiêu đề<input id="ds-title-size" type="number" min="10" max="72" value="20" class="w-full mt-1 p-2 rounded border" /></label>
-          <label>Font chú giải<select id="ds-legend-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option></select></label>
+          <label>Font chú giải<select id="ds-legend-font" class="w-full mt-1 p-2 rounded border"><option value="Inter, Arial, sans-serif">Inter / Arial</option><option value="Arial, sans-serif">Arial</option><option value="Georgia, serif">Georgia</option><option value="Tahoma, sans-serif">Tahoma</option><option value="Times New Roman, serif">Times New Roman</option><option value="Verdana, sans-serif">Verdana</option><option value="Noto Sans Lao Looped, Arial, sans-serif">Noto Lao</option></select></label>
           <label>Cỡ chữ chú giải<input id="ds-legend-size" type="number" min="7" max="36" value="11" class="w-full mt-1 p-2 rounded border" /></label>
           <label>Khổ trang<select id="ds-ratio" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" onchange="syncDiagramRatioFields()"><option value="16:9">16:9 — Màn hình</option><option value="4:3">4:3 — Tiêu chuẩn</option><option value="A4L">A4 ngang</option><option value="A4P">A4 dọc</option><option value="custom">Tùy chỉnh</option></select></label>
           <label class="flex items-center gap-2 pt-5"><input id="ds-frame" type="checkbox" /> Hiện khung trang</label>
