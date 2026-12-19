@@ -37,7 +37,7 @@
       const _sceneEl = document.getElementById('layer-scene');
       const linksHtml = _sceneEl ? _sceneEl.innerHTML : document.getElementById('layer-links').innerHTML;
       const entitiesHtml = _sceneEl ? '' : document.getElementById('layer-entities').innerHTML;
-      const textboxesHtml = document.getElementById('layer-textboxes').innerHTML;
+      const textboxesHtml = _sceneEl ? '' : document.getElementById('layer-textboxes').innerHTML;
 
       state.selection = prevSel;
       renderAll();

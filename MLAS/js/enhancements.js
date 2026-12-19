@@ -16,6 +16,9 @@
   const NS = 'http://www.w3.org/2000/svg';
   const tr = (s) => (window.translateAppText ? window.translateAppText(s) : s);
   const toast = (m) => { try { showToast(tr(m)); } catch (_) { /* bỏ qua */ } };
+  // Dịch mẫu câu có {tham_số} rồi mới thay giá trị (khóa từ điển là cả câu, không bị cắt bởi số)
+  const fmt = (tpl, vars) => tr(tpl).replace(/\{(\w+)\}/g, (m, k) => (vars && vars[k] !== undefined ? vars[k] : m));
+  const curLang = () => { try { return localStorage.getItem('anb_lang') || 'vi'; } catch (_) { return 'vi'; } };
   const isMobile = () => window.matchMedia('(max-width: 768px)').matches;
   const isTyping = (t) => {
     const el = t || document.activeElement;
@@ -40,11 +43,11 @@
       wrap.className = 'anb-confirm no-print';
       wrap.innerHTML = `
         <div class="anb-confirm-card" role="dialog" aria-modal="true">
-          <div class="anb-confirm-title">${opts.title}</div>
-          <div class="anb-confirm-body">${opts.body}</div>
+          <div class="anb-confirm-title">${tr(opts.title)}</div>
+          <div class="anb-confirm-body">${[].concat(opts.body).map((t, i) => `<p${opts.boldLast && i === [].concat(opts.body).length - 1 ? ' class="b"' : ''}>${tr(t)}</p>`).join('')}</div>
           <div class="anb-confirm-actions">
-            <button type="button" data-v="0" class="anb-btn">${opts.cancel || 'Hủy'}</button>
-            <button type="button" data-v="1" class="anb-btn ${opts.danger ? 'danger' : 'primary'}">${opts.ok || 'Đồng ý'}</button>
+            <button type="button" data-v="0" class="anb-btn">${tr(opts.cancel || 'Hủy')}</button>
+            <button type="button" data-v="1" class="anb-btn ${opts.danger ? 'danger' : 'primary'}">${tr(opts.ok || 'Đồng ý')}</button>
           </div>
         </div>`;
       document.body.appendChild(wrap);
@@ -103,7 +106,9 @@
   window.anbClearAppData = async function () {
     const ok = await confirmBox({
       title: '🗑️ Xóa dữ liệu cục bộ của ứng dụng?',
-      body: 'Thao tác này sẽ xóa <b>toàn bộ</b> dữ liệu lưu trên trình duyệt: sơ đồ tự lưu (autosave), cài đặt, từ điển ngôn ngữ, màu gần đây, công cụ ghim và bộ nhớ đệm.<br><br><b>Sơ đồ chưa xuất file sẽ bị mất và không thể khôi phục.</b> Ứng dụng sẽ tải lại ở trạng thái ban đầu.',
+      body: ['Thao tác này sẽ xóa toàn bộ dữ liệu lưu trên trình duyệt: sơ đồ tự lưu (autosave), cài đặt, từ điển ngôn ngữ, màu gần đây, công cụ ghim và bộ nhớ đệm.',
+        'Sơ đồ chưa xuất file sẽ bị mất và không thể khôi phục. Ứng dụng sẽ tải lại ở trạng thái ban đầu.'],
+      boldLast: true,
       ok: 'Xóa sạch & tải lại', cancel: 'Hủy', danger: true
     });
     if (!ok) return;
@@ -216,7 +221,7 @@
     inp.parentNode.insertBefore(wrap, inp);
     wrap.appendChild(inp);
     const btn = document.createElement('button');
-    btn.type = 'button'; btn.className = 'anb-combo-btn'; btn.title = 'Chọn quốc gia'; btn.textContent = '▾';
+    btn.type = 'button'; btn.className = 'anb-combo-btn'; btn.title = tr('Chọn quốc gia'); btn.textContent = '▾';
     wrap.appendChild(btn);
     const panel = document.createElement('div');
     panel.className = 'anb-combo-panel'; panel.style.display = 'none';
@@ -227,10 +232,11 @@
       const q = typed ? stripDia(inp.value) : '';
       const cur = String(inp.value || '').trim().toUpperCase();
       const rows = COUNTRIES.filter(([c, l]) => !q || c.toLowerCase().includes(q) || stripDia(l).includes(q));
+      const lbl = (l) => (curLang() === 'vi' ? l : l.split(' / ').pop());
       panel.innerHTML = rows.length
-        ? `<button type="button" class="anb-combo-item" data-code=""><span>—</span><span class="opacity-60">Không chọn quốc gia</span></button>` +
-          rows.map(([c, l]) => `<button type="button" class="anb-combo-item${c === cur ? ' on' : ''}" data-code="${c}"><span>${flagEmoji(c)}</span><span><b>${c}</b> · ${l}</span></button>`).join('')
-        : '<div class="p-2 text-xs opacity-60">Không có kết quả — nhập mã 2 chữ cái (ví dụ: VN)</div>';
+        ? `<button type="button" class="anb-combo-item" data-code=""><span>—</span><span class="opacity-60">${tr('Không chọn quốc gia')}</span></button>` +
+          rows.map(([c, l]) => `<button type="button" class="anb-combo-item${c === cur ? ' on' : ''}" data-code="${c}"><span>${flagEmoji(c)}</span><span><b>${c}</b> · ${lbl(l)}</span></button>`).join('')
+        : `<div class="p-2 text-xs opacity-60">${tr('Không có kết quả — nhập mã 2 chữ cái (ví dụ: VN)')}</div>`;
     };
     const place = () => {
       const r = inp.getBoundingClientRect();
@@ -316,7 +322,7 @@
       if (anyModalOpen() || isTyping()) return;
       e.preventDefault();
       const ids = state.entities.filter((x) => isLayerVisible(x.layerId)).map((x) => x.id);
-      if (ids.length) { state.selection = { type: ids.length > 1 ? 'multi' : 'entity', ids }; renderAll(); toast(`Đã chọn ${ids.length} đối tượng — nhấn ESC để bỏ chọn`); }
+      if (ids.length) { state.selection = { type: ids.length > 1 ? 'multi' : 'entity', ids }; renderAll(); toast(fmt('Đã chọn {n} đối tượng — nhấn ESC để bỏ chọn', { n: ids.length })); }
     }
   }, true);
 
@@ -325,10 +331,12 @@
    * ==================================================================== */
   const zEnt = (e, i) => (typeof e.z === 'number' ? e.z : 1e6 + i);
   const zLink = (l, i) => (typeof l.z === 'number' ? l.z : i);
+  const zTb = (t, i) => (typeof t.z === 'number' ? t.z : 2e6 + i); // mặc định: trên cùng như trước đây
   function sceneList() {
     const L = [
       ...state.links.map((o, i) => ({ k: 'link', o, z: zLink(o, i) })),
-      ...state.entities.map((o, i) => ({ k: 'entity', o, z: zEnt(o, i) }))
+      ...state.entities.map((o, i) => ({ k: 'entity', o, z: zEnt(o, i) })),
+      ...state.textboxes.map((o, i) => ({ k: 'textbox', o, z: zTb(o, i) }))
     ];
     L.sort((a, b) => a.z - b.z);
     return L;
@@ -337,6 +345,16 @@
     if (it.k === 'entity') {
       const e = it.o; const w = (e.width || 74) / 2 + 6, h = (e.height || 74) / 2 + 6;
       return { x0: e.x - w, x1: e.x + w, y0: e.y - h, y1: e.y + h + 70 };
+    }
+    if (it.k === 'textbox') {
+      const t = it.o; const w = Number(t.width) || 180, h = Number(t.height) || 60;
+      let x = t.x, y = t.y;
+      if (t.attachedLinkId) {
+        const l = state.links.find((q) => q.id === t.attachedLinkId);
+        if (l) { try { const m = getPolylineMidpointAndAngle(getLinkFullPoints(l)); x = m.x + ((t.attachOffset && t.attachOffset.x) || 0); y = m.y + ((t.attachOffset && t.attachOffset.y) || -34); } catch (_) { /* bỏ qua */ } }
+      }
+      // x,y có thể là tâm hoặc góc trên-trái: lấy vùng phủ cả hai cách hiểu
+      return { x0: x - w / 2 - 6, x1: x + w + 6, y0: y - h / 2 - 6, y1: y + h + 6 };
     }
     let pts = [];
     try { pts = getLinkFullPoints(it.o) || []; } catch (_) { pts = []; }
@@ -351,7 +369,7 @@
     const s = state.selection || { ids: [] }; const ids = new Set(s.ids || []);
     if (s.type === 'link') return { kind: 'scene', objs: new Set(state.links.filter((l) => ids.has(l.id))) };
     if (s.type === 'entity' || s.type === 'multi') return { kind: 'scene', objs: new Set(state.entities.filter((e) => ids.has(e.id))) };
-    if (s.type === 'textbox') return { kind: 'textbox', objs: new Set(state.textboxes.filter((t) => ids.has(t.id))) };
+    if (s.type === 'textbox') return { kind: 'scene', objs: new Set(state.textboxes.filter((t) => ids.has(t.id))) };
     return null;
   }
   const OP_LABEL = { front: 'Đã đưa lên trên cùng', back: 'Đã đưa xuống dưới cùng', forward: 'Đã đưa lên một lớp', backward: 'Đã đưa xuống một lớp' };
@@ -384,14 +402,9 @@
     const sel = selectedObjects();
     if (!sel || !sel.objs.size) return toast('Hãy chọn đối tượng, hình dạng hoặc đường liên kết trước');
     pushHistory();
-    if (sel.kind === 'textbox') {
-      const S = (t) => sel.objs.has(t);
-      state.textboxes = moveInList(state.textboxes, S, op, () => null);
-    } else {
-      const S = (it) => sel.objs.has(it.o);
-      const out = moveInList(sceneList(), S, op, bboxOf);
-      out.forEach((it, i) => { it.o.z = (i + 1) * 10; });
-    }
+    const S = (it) => sel.objs.has(it.o);
+    const out = moveInList(sceneList(), S, op, bboxOf);
+    out.forEach((it, i) => { it.o.z = (i + 1) * 10; });
     renderAll(); scheduleAutosave();
     toast(OP_LABEL[op] || 'Đã đổi thứ tự lớp');
   };
@@ -417,11 +430,12 @@
   function removeFromScene(attr) { const sc = sceneEl(); if (sc) sc.querySelectorAll(`:scope > [${attr}]`).forEach((n) => n.remove()); }
   function mergeScene() {
     const sc = sceneEl(); if (!sc) return;
-    ['layer-links', 'layer-entities'].forEach((id) => { const c = $(id); while (c && c.firstChild) sc.appendChild(c.firstChild); });
+    ['layer-links', 'layer-entities', 'layer-textboxes'].forEach((id) => { const c = $(id); while (c && c.firstChild) sc.appendChild(c.firstChild); });
     const zMap = new Map();
     state.links.forEach((l, i) => zMap.set('l:' + l.id, zLink(l, i)));
     state.entities.forEach((e, i) => zMap.set('e:' + e.id, zEnt(e, i)));
-    const kids = [...sc.children].map((n, o) => ({ n, o, z: n.dataset.linkId ? zMap.get('l:' + n.dataset.linkId) : zMap.get('e:' + n.dataset.entityId) }));
+    state.textboxes.forEach((t, i) => zMap.set('t:' + t.id, zTb(t, i)));
+    const kids = [...sc.children].map((n, o) => ({ n, o, z: n.dataset.linkId ? zMap.get('l:' + n.dataset.linkId) : (n.dataset.textboxId ? zMap.get('t:' + n.dataset.textboxId) : zMap.get('e:' + n.dataset.entityId)) }));
     kids.sort((a, b) => ((a.z ?? 0) - (b.z ?? 0)) || (a.o - b.o));
     kids.forEach((k) => sc.appendChild(k.n));
   }
@@ -429,7 +443,7 @@
     const rL = renderLinks, rE = renderEntities, rT = renderTextboxes;
     renderLinks = function () { removeFromScene('data-link-id'); rL.apply(this, arguments); tagHl('layer-links', 'linkId'); mergeScene(); };
     renderEntities = function () { removeFromScene('data-entity-id'); rE.apply(this, arguments); tagHl('layer-entities', 'entityId'); mergeScene(); };
-    renderTextboxes = function () { rT.apply(this, arguments); tagHl('layer-textboxes', 'textboxId'); };
+    renderTextboxes = function () { removeFromScene('data-textbox-id'); rT.apply(this, arguments); tagHl('layer-textboxes', 'textboxId'); mergeScene(); };
   })();
 
   // Thanh ngữ cảnh khi chọn: nhóm nút Z-order + sao chép + chế độ highlight
@@ -453,12 +467,12 @@
     sp.innerHTML = `
       <span class="anb-qx-sep"></span>
       <button type="button" onclick="anbZ('front')" title="Lên trên cùng (Bring to Front)">⤒<i> Trên cùng</i></button>
-      <button type="button" onclick="anbZ('forward')" title="Đưa lên trên (Bring Forward)">▲<i> Lên</i></button>
-      <button type="button" onclick="anbZ('backward')" title="Đưa xuống dưới (Send Backward)">▼<i> Xuống</i></button>
+      <button type="button" onclick="anbZ('forward')" title="Đưa lên trên (Bring Forward)">▲<i> Lên lớp</i></button>
+      <button type="button" onclick="anbZ('backward')" title="Đưa xuống dưới (Send Backward)">▼<i> Xuống lớp</i></button>
       <button type="button" onclick="anbZ('back')" title="Xuống dưới cùng (Send to Back)">⤓<i> Dưới cùng</i></button>
       <span class="anb-qx-sep"></span>
-      <button type="button" onclick="anbCopySelection()" title="Sao chép (Ctrl+C)">⧉<i> Chép</i></button>
-      <button type="button" onclick="anbToggleHlMode()" title="Chế độ highlight vùng chọn: ${hl ? 'giữ đến khi nhấn ESC' : 'chỉ khi đang kéo'}">🎨<i> ${hl ? 'Giữ' : 'Tạm'}</i></button>
+      <button type="button" onclick="anbCopySelection()" title="Sao chép (Ctrl+C)">⧉<i> Sao chép</i></button>
+      <button type="button" onclick="anbToggleHlMode()" title="${hl ? 'Chế độ highlight vùng chọn: giữ đến khi nhấn ESC' : 'Chế độ highlight vùng chọn: chỉ khi đang kéo'}">🎨<i> ${hl ? 'Giữ highlight' : 'Highlight tạm'}</i></button>
       <button type="button" onclick="state.selection={type:null,ids:[]};renderAll()" title="Bỏ chọn (ESC)">✕<i> Bỏ chọn</i></button>`;
     bar.appendChild(sp);
   }
@@ -576,7 +590,7 @@
       d.width = w; d.height = h; d.ratio = 'custom';
       renderDiagramFrame(); renderOverlays();
     }, true);
-    const end = () => { if (!fdrag) return; fdrag = null; renderAll(); scheduleAutosave(); toast(`Khung nền: ${diag().width} × ${diag().height} px`); };
+    const end = () => { if (!fdrag) return; fdrag = null; renderAll(); scheduleAutosave(); toast(fmt('Khung nền: {w} × {h} px', { w: diag().width, h: diag().height })); };
     window.addEventListener('pointerup', end, true);
     window.addEventListener('pointercancel', end, true);
   }
@@ -661,7 +675,7 @@
     if (!p) return toast('Hãy chọn đối tượng cần sao chép trước');
     saveClip(p);
     try { if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(JSON.stringify(p)).catch(() => {}); } catch (_) { /* bỏ qua */ }
-    toast(`Đã sao chép ${p.entities.length} đối tượng${p.links.length ? `, ${p.links.length} liên kết` : ''}${p.textboxes.length ? `, ${p.textboxes.length} ghi chú` : ''}`);
+    toast(fmt('Đã sao chép {n} đối tượng', { n: p.entities.length }) + (p.links.length ? fmt(', {n} liên kết', { n: p.links.length }) : '') + (p.textboxes.length ? fmt(', {n} ghi chú', { n: p.textboxes.length }) : ''));
     return p;
   };
 
@@ -692,7 +706,7 @@
     state.selection = { type: ents.length ? (picked.length > 1 ? 'multi' : 'entity') : 'textbox', ids: picked };
     renderAll(); scheduleAutosave();
     try { syncCanvasToMermaid(); } catch (_) { /* bỏ qua */ }
-    toast(`Đã dán ${ents.length} đối tượng${links.length ? `, ${links.length} liên kết` : ''}${tbs.length ? `, ${tbs.length} ghi chú` : ''}${p.from && p.from !== state.title ? ` (từ "${p.from}")` : ''}`);
+    toast(fmt('Đã dán {n} đối tượng', { n: ents.length }) + (links.length ? fmt(', {n} liên kết', { n: links.length }) : '') + (tbs.length ? fmt(', {n} ghi chú', { n: tbs.length }) : '') + (p.from && p.from !== state.title ? fmt(' (từ dự án: {t})', { t: p.from }) : ''));
   }
   window.anbPasteClipboard = async function () {
     let p = null;
@@ -709,7 +723,7 @@
     const p = buildClip(); if (!p) return;
     saveClip(p);
     if (e.clipboardData) { e.clipboardData.setData('text/plain', JSON.stringify(p)); e.preventDefault(); }
-    toast(`Đã sao chép ${p.entities.length + p.textboxes.length} đối tượng`);
+    toast(fmt('Đã sao chép {n} đối tượng', { n: p.entities.length + p.textboxes.length }));
   });
   document.addEventListener('paste', (e) => {
     if (isTyping(e.target) || anyModalOpen()) return;
@@ -730,7 +744,7 @@
     m.style.left = ''; m.style.top = '';
     if (!m.querySelector('.anb-sheet-head')) {
       const h = document.createElement('div'); h.className = 'anb-sheet-head';
-      h.innerHTML = `<span>${tr('Tùy chọn')}</span><button type="button" onclick="closeAllMenus()">✕ ${tr('Đóng')}</button>`;
+      h.innerHTML = '<span>Tùy chọn</span><button type="button" onclick="closeAllMenus()">✕ Đóng</button>';
       m.insertBefore(h, m.firstChild);
     }
   }
@@ -753,9 +767,9 @@
   async function askExit() {
     if (exitAsked) return; exitAsked = true;
     const leave = await confirmBox({
-      title: '⚠️ ' + tr('Thoát ứng dụng?'),
-      body: tr('Bạn có muốn thoát ứng dụng không? (Dữ liệu chưa lưu có thể bị mất)'),
-      ok: tr('Thoát'), cancel: tr('Ở lại'), danger: true, dismissOnBackdrop: true
+      title: '⚠️ Thoát ứng dụng?',
+      body: ['Bạn có muốn thoát ứng dụng không? (Dữ liệu chưa lưu có thể bị mất)'],
+      ok: 'Thoát', cancel: 'Ở lại', danger: true, dismissOnBackdrop: true
     });
     exitAsked = false;
     if (!leave) return;
@@ -787,10 +801,89 @@
     }
   }
 
+
+  /* ======================================================================
+   * 10. Ô MÀU THỐNG NHẤT — mọi <input type="color"> mở bảng màu kiểu Office
+   * ==================================================================== */
+  const TRANSPARENT_CB = {
+    'ed-ent-stroke': 'ed-ent-stroke-transparent', 'ed-ent-fill': 'ed-ent-fill-transparent',
+    'ed-ent-inner-fill': 'ed-ent-inner-transparent', 'ed-tb-bg': 'ed-tb-bg-transparent', 'ed-tb-border': 'ed-tb-border-transparent'
+  };
+  const NONE_LABEL = {
+    'ed-ent-stroke': 'Không viền (trong suốt)', 'ed-ent-fill': 'Không tô màu (trong suốt)',
+    'ed-ent-inner-fill': 'Trong suốt (không tô phần trong)', 'ed-tb-bg': 'Không tô màu (trong suốt)', 'ed-tb-border': 'Không viền (trong suốt)'
+  };
+  const valDesc = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value');
+
+  function enhanceColorInput(inp) {
+    if (inp.dataset.anbNative || inp.dataset.anbColor || typeof window.openColorPalette !== 'function') return;
+    inp.dataset.anbColor = '1';
+    const cbId = TRANSPARENT_CB[inp.id];
+    const getCb = () => (cbId ? $(cbId) : null);
+    const wide = /\bw-(full|1\/2)\b/.test(inp.className);
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = inp.className.replace(/\bp-1\b/, '') + ' anb-colorbtn';
+    btn.title = 'Chọn màu';
+    btn.setAttribute('data-for', inp.id || '');
+    if (wide) btn.innerHTML = '<span class="anb-caret">▾</span>';
+    const paint = () => {
+      const cb = getCb();
+      const none = cb && cb.checked;
+      const css = none ? window.colorSwatchCss('transparent') : `background:${valDesc.get.call(inp) || '#ffffff'};`;
+      btn.style.cssText = css;
+    };
+    // .value được gán bằng mã (bảng màu nhanh, nạp dữ liệu…) thì ô màu tự cập nhật theo
+    Object.defineProperty(inp, 'value', { configurable: true, get() { return valDesc.get.call(inp); }, set(v) { valDesc.set.call(inp, v); paint(); } });
+    inp.addEventListener('input', paint); inp.addEventListener('change', paint);
+    const cb0 = getCb(); if (cb0) cb0.addEventListener('change', paint);
+    inp.style.display = 'none'; inp.tabIndex = -1;
+    inp.insertAdjacentElement('afterend', btn);
+    paint();
+    btn.addEventListener('click', (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const cb = getCb();
+      window.openColorPalette(btn, {
+        current: cb && cb.checked ? 'transparent' : inp.value,
+        allowNone: !!cb, noneLabel: NONE_LABEL[inp.id],
+        onPick: (col) => {
+          if (col === 'transparent') {
+            if (cb) { cb.checked = true; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+          } else {
+            inp.value = col;
+            if (cb && cb.checked) { cb.checked = false; cb.dispatchEvent(new Event('change', { bubbles: true })); }
+            inp.dispatchEvent(new Event('input', { bubbles: true }));
+            inp.dispatchEvent(new Event('change', { bubbles: true }));
+          }
+          paint();
+        }
+      });
+    });
+  }
+  function enhanceColorInputs(root) {
+    (root || document).querySelectorAll('input[type="color"]').forEach(enhanceColorInput);
+  }
+  window.anbEnhanceColorInputs = enhanceColorInputs;
+  (function watchColorInputs() {
+    let t = 0;
+    new MutationObserver(() => { cancelAnimationFrame(t); t = requestAnimationFrame(() => enhanceColorInputs()); })
+      .observe(document.documentElement, { childList: true, subtree: true });
+    // áp ngay (không chờ khung hình kế) cho các hộp thoại/thanh được dựng bằng mã
+    ['openEditModal', 'openDiagramSettings'].forEach((fn) => {
+      if (typeof window[fn] !== 'function') return;
+      const o = window[fn];
+      window[fn] = function () { const r = o.apply(this, arguments); try { enhanceColorInputs(); } catch (_) { /* bỏ qua */ } return r; };
+    });
+    if (typeof renderQuickActionBar === 'function') {
+      const q = renderQuickActionBar;
+      renderQuickActionBar = function () { const r = q.apply(this, arguments); try { enhanceColorInputs($('quick-bar-content')); } catch (_) { /* bỏ qua */ } return r; };
+    }
+  })();
+
   /* ======================================================================
    * KHỞI TẠO
    * ==================================================================== */
   window.addEventListener('DOMContentLoaded', () => {
-    try { buildDock(); bindFrameDrag(); setupBackGuard(); } catch (e) { console.warn('Enhancements init:', e); }
+    try { buildDock(); bindFrameDrag(); setupBackGuard(); enhanceColorInputs(); } catch (e) { console.warn('Enhancements init:', e); }
   });
 })();

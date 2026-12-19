@@ -264,3 +264,12 @@
   #toast-box { bottom: 64px; font-size: 11px; padding: 6px 12px; max-width: 86vw; text-align: center; }
   #help-dialog > div { max-height: 60vh !important; }
 }
+
+.anb-confirm-body p { margin: 0 0 8px; }
+.anb-confirm-body p.b { font-weight: 700; }
+
+/* Ô màu thống nhất (mở bảng màu kiểu Office) */
+.anb-colorbtn { position: relative; display: inline-block; vertical-align: middle; border: 1px solid #64748b !important; border-radius: 6px; cursor: pointer; padding: 0 !important; box-shadow: inset 0 0 0 1px rgba(255,255,255,.35); }
+.anb-colorbtn:hover { outline: 2px solid rgba(37, 99, 235, .45); outline-offset: 1px; }
+.anb-colorbtn.w-5, .anb-colorbtn.w-6 { border-radius: 4px; }
+.anb-colorbtn .anb-caret { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #fff; mix-blend-mode: difference; pointer-events: none; }

@@ -49,8 +49,19 @@ My_LinkBoard_Analyst_Studio_MLAS/
 - **Xóa dữ liệu cục bộ**: Thiết lập trang sơ đồ → nút "🗑️ Xóa dữ liệu cục bộ" (có hộp xác nhận). Xóa IndexedDB `LinkBoardANBStudio`, các khóa `anb_*` / `mlas_*` trong localStorage, Cache API, Service Worker rồi tải lại.
 - **Ô Quốc gia**: danh sách thả xuống nhúng sẵn (không dùng datalist/fetch), có tìm kiếm và cờ; chạy được khi mở trực tiếp `file://`.
 - **Chọn nhóm**: Shift/Ctrl/⌘ + click, kéo khung chọn (giữ Shift/Ctrl để cộng dồn), Ctrl+A, nút ☑ cho cảm ứng. Vùng chọn phát sáng màu hổ phách đến khi nhấn **ESC** (nút 🎨 trên thanh ngữ cảnh đổi sang chế độ "chỉ khi đang kéo").
-- **Thứ tự lớp (Z-order)**: 4 nút trên thanh ngữ cảnh + menu chuột phải, cho đối tượng, hình dạng, đường liên kết và hộp văn bản. Node và Link được xếp chung một lớp (`layer-scene`), thuộc tính `z` được lưu trong file dự án và giữ nguyên khi xuất SVG/PNG.
+- **Thứ tự lớp (Z-order)**: 4 nút trên thanh ngữ cảnh + menu chuột phải, cho đối tượng, hình dạng, đường liên kết và hộp văn bản. Node, Link và Hộp văn bản được xếp chung một lớp (`layer-scene`), thuộc tính `z` được lưu trong file dự án và giữ nguyên khi xuất SVG/PNG.
 - **Khung nền**: khổ giấy A0–A5, B0–B5 (ngang/dọc), khóa tỷ lệ, kéo góc dưới-phải của khung để đổi kích thước, bật/tắt Khung, tiêu đề, chú giải góc dưới trái và thông tin góc dưới phải (dock ở góc trên-phải canvas).
 - **Sao chép / Dán**: Ctrl+C / Ctrl+V và nút ⧉ / 📥; dữ liệu lưu ở localStorage (`anb_clipboard_v1`) và clipboard hệ thống nên dán được sang dự án/tab khác.
 - **Di động**: thanh ngữ cảnh một dòng cuộn ngang, menu chuột phải thành tấm đáy có nút Đóng, hộp sửa nội dung thành tấm đáy (vẫn thấy canvas).
 - **Nút Back trên di động**: chặn thoát ngay, hỏi "Ở lại / Thoát" (History API + beforeunload).
+
+## Bản dịch cho các tính năng mới
+- `data/i18n-dict-enh.js` (nạp sau `i18n-dict-ext.js`): 67 khóa × 9 ngôn ngữ (en, lo, th, km, zh, fr, de, pt, es) cho nút, tooltip, menu, thông báo và hộp thoại của `js/enhancements.js`.
+- Khóa là câu tiếng Việt trọn vẹn; thông báo có số dùng tham số `{n}`, `{w}`, `{h}`, `{t}` (engine dịch cả câu rồi mới thay giá trị).
+- Ô Quốc gia: khi không dùng tiếng Việt, danh sách hiển thị tên tiếng Anh.
+- Muốn sửa/bổ sung bản dịch: Trợ giúp (?) → tải Excel ngôn ngữ, sửa rồi nạp lại.
+
+## Ô màu thống nhất
+- Mọi `<input type="color">` (Thiết lập trang, hộp sửa thực thể / liên kết / hộp văn bản, thanh ngữ cảnh) được thay bằng ô màu mở **bảng màu kiểu Office** (Theme / Standard / Recent / More Colors) của `js/color-palette.js`.
+- Ô gốc vẫn nằm trong DOM (ẩn) với cùng `id` và `.value`, nên code lưu cũ không đổi; gán `.value` bằng mã sẽ tự cập nhật màu hiển thị.
+- Các ô có hộp "Trong suốt" (nền, viền, tô phần trong, nền/viền ghi chú) có thêm lựa chọn "Không tô màu (trong suốt)" trong bảng màu, đồng bộ với checkbox.

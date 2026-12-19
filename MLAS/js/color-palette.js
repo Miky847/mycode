@@ -88,6 +88,7 @@
     more.style.cssText = 'display:flex;align-items:center;gap:8px;margin-top:8px;padding:6px;border-top:1px solid var(--panel-border);cursor:pointer;';
     const inp = document.createElement('input');
     inp.type = 'color'; inp.value = normHex(cur) ? normHex(cur).toLowerCase() : '#2563eb';
+    inp.dataset.anbNative = '1'; // ô chọn màu hệ thống bên trong bảng màu — giữ nguyên
     inp.style.cssText = 'width:22px;height:22px;border:0;padding:0;background:transparent;cursor:pointer;';
     inp.addEventListener('change', () => pick(inp.value));
     const mt = document.createElement('span'); mt.textContent = 'Thêm màu...';
