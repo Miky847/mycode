@@ -5,8 +5,15 @@
 (function(){
   const ENH = {
  "Chọn màu": {
-  "en": "Choose color", "lo": "ເລືອກສີ", "th": "เลือกสี", "km": "ជ្រើសរើសពណ៌", "zh": "选择颜色",
-  "fr": "Choisir une couleur", "de": "Farbe wählen", "pt": "Escolher cor", "es": "Elegir color"
+  "en": "Choose color",
+  "lo": "ເລືອກສີ",
+  "th": "เลือกสี",
+  "km": "ជ្រើសរើសពណ៌",
+  "zh": "选择颜色",
+  "fr": "Choisir une couleur",
+  "de": "Farbe wählen",
+  "pt": "Escolher cor",
+  "es": "Elegir color"
  },
  "Hiện chú giải / thông tin sơ đồ (bật/tắt tất cả)": {
   "en": "Show legend / diagram info (toggle all)",
@@ -744,6 +751,270 @@
   "de": "Bleiben",
   "pt": "Ficar",
   "es": "Quedarse"
+ },
+ "Bo góc": {
+  "en": "Corner radius",
+  "lo": "ໂຄ້ງມຸມ",
+  "th": "ความโค้งของมุม",
+  "km": "កាំមូលជ្រុង",
+  "zh": "圆角",
+  "fr": "Rayon des coins",
+  "de": "Eckenradius",
+  "pt": "Raio dos cantos",
+  "es": "Radio de las esquinas"
+ },
+ "Độ xiên": {
+  "en": "Skew",
+  "lo": "ຄວາມຄ້ຽງ",
+  "th": "ความเอียง",
+  "km": "ភាពទ្រេត",
+  "zh": "倾斜度",
+  "fr": "Inclinaison",
+  "de": "Neigung",
+  "pt": "Inclinação",
+  "es": "Inclinación"
+ },
+ "Độ thu hẹp": {
+  "en": "Taper",
+  "lo": "ການຫຍໍ້",
+  "th": "ความเรียว",
+  "km": "ការរួមតូច",
+  "zh": "收窄程度",
+  "fr": "Rétrécissement",
+  "de": "Verjüngung",
+  "pt": "Afunilamento",
+  "es": "Estrechamiento"
+ },
+ "Độ dài đầu mũi tên": {
+  "en": "Arrowhead length",
+  "lo": "ຄວາມຍາວຫົວລູກສອນ",
+  "th": "ความยาวหัวลูกศร",
+  "km": "ប្រវែងក្បាលព្រួញ",
+  "zh": "箭头长度",
+  "fr": "Longueur de la pointe",
+  "de": "Pfeilspitzenlänge",
+  "pt": "Comprimento da ponta",
+  "es": "Longitud de la punta"
+ },
+ "Độ dày thân mũi tên": {
+  "en": "Arrow shaft thickness",
+  "lo": "ຄວາມໜາຂອງລຳລູກສອນ",
+  "th": "ความหนาของลำลูกศร",
+  "km": "កម្រាស់ដងព្រួញ",
+  "zh": "箭杆粗细",
+  "fr": "Épaisseur de la tige",
+  "de": "Schaftdicke",
+  "pt": "Espessura da haste",
+  "es": "Grosor del cuerpo"
+ },
+ "Vị trí đỉnh": {
+  "en": "Apex position",
+  "lo": "ຕຳແໜ່ງຈຸດຍອດ",
+  "th": "ตำแหน่งยอด",
+  "km": "ទីតាំងកំពូល",
+  "zh": "顶点位置",
+  "fr": "Position du sommet",
+  "de": "Spitzenposition",
+  "pt": "Posição do vértice",
+  "es": "Posición del vértice"
+ },
+ "Độ nhọn hai bên": {
+  "en": "Side sharpness",
+  "lo": "ຄວາມແຫຼມສອງຂ້າງ",
+  "th": "ความแหลมสองข้าง",
+  "km": "ភាពមុតទាំងសងខាង",
+  "zh": "两侧尖度",
+  "fr": "Pointe latérale",
+  "de": "Seitenspitze",
+  "pt": "Pontas laterais",
+  "es": "Agudeza lateral"
+ },
+ "Vị trí và độ dài đuôi": {
+  "en": "Tail position and length",
+  "lo": "ຕຳແໜ່ງ ແລະ ຄວາມຍາວຂອງຫາງ",
+  "th": "ตำแหน่งและความยาวของหาง",
+  "km": "ទីតាំង និងប្រវែងកន្ទុយ",
+  "zh": "尾部位置和长度",
+  "fr": "Position et longueur de la queue",
+  "de": "Position und Länge des Zeigers",
+  "pt": "Posição e comprimento da cauda",
+  "es": "Posición y longitud de la cola"
+ },
+ "Độ cong (chiều cao cung)": {
+  "en": "Curvature (arc height)",
+  "lo": "ຄວາມໂຄ້ງ (ຄວາມສູງຂອງວົງໂຄ້ງ)",
+  "th": "ความโค้ง (ความสูงของส่วนโค้ง)",
+  "km": "កម្រិតកោង (កម្ពស់ធ្នូ)",
+  "zh": "弯曲度（弧高）",
+  "fr": "Courbure (hauteur de l'arc)",
+  "de": "Krümmung (Bogenhöhe)",
+  "pt": "Curvatura (altura do arco)",
+  "es": "Curvatura (altura del arco)"
+ },
+ "Độ rộng cung": {
+  "en": "Arc width",
+  "lo": "ຄວາມກວ້າງວົງໂຄ້ງ",
+  "th": "ความกว้างของส่วนโค้ง",
+  "km": "ទទឹងធ្នូ",
+  "zh": "弧宽",
+  "fr": "Largeur de l'arc",
+  "de": "Bogenbreite",
+  "pt": "Largura do arco",
+  "es": "Anchura del arco"
+ },
+ "Kích thước đầu mũi tên": {
+  "en": "Arrowhead size",
+  "lo": "ຂະໜາດຫົວລູກສອນ",
+  "th": "ขนาดหัวลูกศร",
+  "km": "ទំហំក្បាលព្រួញ",
+  "zh": "箭头大小",
+  "fr": "Taille de la pointe",
+  "de": "Pfeilspitzengröße",
+  "pt": "Tamanho da ponta",
+  "es": "Tamaño de la punta"
+ },
+ "Đặt lại hình": {
+  "en": "Reset shape",
+  "lo": "ຕັ້ງຮູບຮ່າງຄືນໃໝ່",
+  "th": "รีเซ็ตรูปทรง",
+  "km": "កំណត់រូបរាងឡើងវិញ",
+  "zh": "重置形状",
+  "fr": "Réinitialiser la forme",
+  "de": "Form zurücksetzen",
+  "pt": "Redefinir forma",
+  "es": "Restablecer forma"
+ },
+ "Đặt lại các điều chỉnh của hình": {
+  "en": "Reset the shape's adjustments",
+  "lo": "ຕັ້ງຄ່າການປັບແຕ່ງຂອງຮູບຮ່າງຄືນໃໝ່",
+  "th": "รีเซ็ตการปรับแต่งของรูปทรง",
+  "km": "កំណត់ការកែសម្រួលរបស់រូបរាងឡើងវិញ",
+  "zh": "重置形状的调整",
+  "fr": "Réinitialiser les réglages de la forme",
+  "de": "Anpassungen der Form zurücksetzen",
+  "pt": "Redefinir os ajustes da forma",
+  "es": "Restablecer los ajustes de la forma"
+ },
+ "Mũi tên cong": {
+  "en": "Curved arrow",
+  "lo": "ລູກສອນໂຄ້ງ",
+  "th": "ลูกศรโค้ง",
+  "km": "ព្រួញកោង",
+  "zh": "弧形箭头",
+  "fr": "Flèche courbe",
+  "de": "Gebogener Pfeil",
+  "pt": "Seta curva",
+  "es": "Flecha curva"
+ },
+ "Tạo mũi tên cong 1 đầu nối từ thực thể thứ nhất đến thực thể thứ hai (chỉnh được độ cong, xoay)": {
+  "en": "Create a single-headed curved arrow from the first entity to the second (adjustable curvature, rotatable)",
+  "lo": "ສ້າງລູກສອນໂຄ້ງຫົວດຽວຈາກວັດຖຸທຳອິດໄປວັດຖຸທີສອງ (ປັບຄວາມໂຄ້ງ ແລະ ໝຸນໄດ້)",
+  "th": "สร้างลูกศรโค้งหัวเดียวจากวัตถุแรกไปวัตถุที่สอง (ปรับความโค้งและหมุนได้)",
+  "km": "បង្កើតព្រួញកោងមួយក្បាលពីវត្ថុទីមួយទៅវត្ថុទីពីរ (កែកម្រិតកោង និងបង្វិលបាន)",
+  "zh": "创建从第一个对象指向第二个对象的单头弧形箭头（可调弯曲度、可旋转）",
+  "fr": "Créer une flèche courbe à une pointe du premier au second objet (courbure réglable, rotation possible)",
+  "de": "Einen einköpfigen gebogenen Pfeil vom ersten zum zweiten Objekt erstellen (Krümmung einstellbar, drehbar)",
+  "pt": "Criar uma seta curva de uma ponta do primeiro ao segundo objeto (curvatura ajustável, rotacionável)",
+  "es": "Crear una flecha curva de una punta del primer al segundo objeto (curvatura ajustable, rotable)"
+ },
+ "Hãy chọn đúng 2 thực thể (chọn lần lượt: thực thể đầu → thực thể cuối)": {
+  "en": "Select exactly 2 entities (one after another: first → last)",
+  "lo": "ກະລຸນາເລືອກ 2 ວັດຖຸພໍດີ (ເລືອກຕາມລຳດັບ: ອັນທຳອິດ → ອັນສຸດທ້າຍ)",
+  "th": "กรุณาเลือกวัตถุ 2 รายการพอดี (เลือกตามลำดับ: รายการแรก → รายการสุดท้าย)",
+  "km": "សូមជ្រើសរើសវត្ថុ ២ ឲ្យបានត្រឹមត្រូវ (តាមលំដាប់៖ ទីមួយ → ចុងក្រោយ)",
+  "zh": "请恰好选择 2 个对象（依次选择：起点 → 终点）",
+  "fr": "Sélectionnez exactement 2 objets (l'un après l'autre : premier → dernier)",
+  "de": "Wählen Sie genau 2 Objekte (nacheinander: erstes → letztes)",
+  "pt": "Selecione exatamente 2 objetos (um após o outro: primeiro → último)",
+  "es": "Seleccione exactamente 2 objetos (uno tras otro: primero → último)"
+ },
+ "Đã tạo mũi tên cong giữa 2 thực thể — kéo hình thoi vàng để chỉnh độ cong, kéo núm xanh/xanh lá để đổi kích thước hoặc xoay": {
+  "en": "Curved arrow created between the 2 entities — drag the yellow diamonds to adjust the curvature, drag the blue/green handles to resize or rotate",
+  "lo": "ສ້າງລູກສອນໂຄ້ງລະຫວ່າງ 2 ວັດຖຸແລ້ວ — ລາກຮູບສີ່ຫຼ່ຽມສີເຫຼືອງເພື່ອປັບຄວາມໂຄ້ງ, ລາກປຸ່ມສີຟ້າ/ສີຂຽວເພື່ອປ່ຽນຂະໜາດ ຫຼື ໝຸນ",
+  "th": "สร้างลูกศรโค้งระหว่างวัตถุ 2 รายการแล้ว — ลากข้าวหลามตัดสีเหลืองเพื่อปรับความโค้ง ลากจุดสีน้ำเงิน/เขียวเพื่อปรับขนาดหรือหมุน",
+  "km": "បានបង្កើតព្រួញកោងរវាងវត្ថុ ២ — អូសពេជ្រលឿងដើម្បីកែកម្រិតកោង អូសចំណុចខៀវ/បៃតងដើម្បីប្តូរទំហំ ឬបង្វិល",
+  "zh": "已在 2 个对象之间创建弧形箭头 — 拖动黄色菱形调整弯曲度，拖动蓝色/绿色手柄调整大小或旋转",
+  "fr": "Flèche courbe créée entre les 2 objets — faites glisser les losanges jaunes pour régler la courbure, les poignées bleue/verte pour redimensionner ou pivoter",
+  "de": "Gebogener Pfeil zwischen den 2 Objekten erstellt — gelbe Rauten ziehen für die Krümmung, blaue/grüne Griffe für Größe oder Drehung",
+  "pt": "Seta curva criada entre os 2 objetos — arraste os losangos amarelos para ajustar a curvatura e as alças azul/verde para redimensionar ou girar",
+  "es": "Flecha curva creada entre los 2 objetos — arrastre los rombos amarillos para ajustar la curvatura y los tiradores azul/verde para cambiar el tamaño o girar"
+ },
+ "Đã đặt lại hình": {
+  "en": "Shape reset",
+  "lo": "ຕັ້ງຮູບຮ່າງຄືນໃໝ່ແລ້ວ",
+  "th": "รีเซ็ตรูปทรงแล้ว",
+  "km": "បានកំណត់រូបរាងឡើងវិញ",
+  "zh": "已重置形状",
+  "fr": "Forme réinitialisée",
+  "de": "Form zurückgesetzt",
+  "pt": "Forma redefinida",
+  "es": "Forma restablecida"
+ },
+ "Ẩn gợi ý": {
+  "en": "Hide hint",
+  "lo": "ເຊື່ອງຄຳແນະນຳ",
+  "th": "ซ่อนคำแนะนำ",
+  "km": "លាក់ការណែនាំ",
+  "zh": "隐藏提示",
+  "fr": "Masquer l'aide",
+  "de": "Hinweis ausblenden",
+  "pt": "Ocultar dica",
+  "es": "Ocultar ayuda"
+ },
+ "Toàn màn hình (tự xoay ngang; thoát sẽ xoay dọc)": {
+  "en": "Fullscreen (auto-rotates to landscape; exiting returns to portrait)",
+  "lo": "ເຕັມໜ້າຈໍ (ໝຸນແນວນອນອັດຕະໂນມັດ; ອອກແລ້ວກັບແນວຕັ້ງ)",
+  "th": "เต็มหน้าจอ (หมุนเป็นแนวนอนอัตโนมัติ ออกแล้วกลับเป็นแนวตั้ง)",
+  "km": "ពេញអេក្រង់ (បង្វិលផ្ដេកស្វ័យប្រវត្តិ ចេញវិញបង្វិលឈរ)",
+  "zh": "全屏（自动横屏；退出后恢复竖屏）",
+  "fr": "Plein écran (passe en paysage ; la sortie revient en portrait)",
+  "de": "Vollbild (wechselt automatisch ins Querformat; beim Beenden zurück ins Hochformat)",
+  "pt": "Tela cheia (gira para paisagem; ao sair volta ao retrato)",
+  "es": "Pantalla completa (gira a horizontal; al salir vuelve a vertical)"
+ },
+ "Ẩn/hiện thanh công cụ": {
+  "en": "Show/hide toolbars",
+  "lo": "ເປີດ/ປິດແຖບເຄື່ອງມື",
+  "th": "แสดง/ซ่อนแถบเครื่องมือ",
+  "km": "បង្ហាញ/លាក់របារឧបករណ៍",
+  "zh": "显示/隐藏工具栏",
+  "fr": "Afficher/masquer les barres d'outils",
+  "de": "Werkzeugleisten ein-/ausblenden",
+  "pt": "Mostrar/ocultar barras de ferramentas",
+  "es": "Mostrar/ocultar barras de herramientas"
+ },
+ "Trình duyệt này không hỗ trợ toàn màn hình (iPhone/iPad: Chia sẻ → Thêm vào Màn hình chính)": {
+  "en": "This browser does not support fullscreen (iPhone/iPad: Share → Add to Home Screen)",
+  "lo": "ບຣາວເຊີນີ້ບໍ່ຮອງຮັບເຕັມໜ້າຈໍ (iPhone/iPad: ແບ່ງປັນ → ເພີ່ມໃສ່ໜ້າຈໍຫຼັກ)",
+  "th": "เบราว์เซอร์นี้ไม่รองรับเต็มหน้าจอ (iPhone/iPad: แชร์ → เพิ่มไปยังหน้าจอโฮม)",
+  "km": "កម្មវិធីរុករកនេះមិនគាំទ្រពេញអេក្រង់ (iPhone/iPad៖ ចែករំលែក → បន្ថែមទៅអេក្រង់ដើម)",
+  "zh": "此浏览器不支持全屏（iPhone/iPad：分享 → 添加到主屏幕）",
+  "fr": "Ce navigateur ne prend pas en charge le plein écran (iPhone/iPad : Partager → Sur l'écran d'accueil)",
+  "de": "Dieser Browser unterstützt keinen Vollbildmodus (iPhone/iPad: Teilen → Zum Home-Bildschirm)",
+  "pt": "Este navegador não oferece suporte a tela cheia (iPhone/iPad: Compartilhar → Adicionar à Tela de Início)",
+  "es": "Este navegador no admite pantalla completa (iPhone/iPad: Compartir → Añadir a pantalla de inicio)"
+ },
+ "Thiết bị không cho khóa hướng xoay — hãy xoay ngang điện thoại bằng tay": {
+  "en": "The device does not allow locking orientation — rotate your phone to landscape manually",
+  "lo": "ອຸປະກອນບໍ່ອະນຸຍາດໃຫ້ລັອກທິດທາງ — ກະລຸນາໝຸນໂທລະສັບເປັນແນວນອນດ້ວຍມື",
+  "th": "อุปกรณ์ไม่อนุญาตให้ล็อกการหมุน — กรุณาหมุนโทรศัพท์เป็นแนวนอนด้วยตนเอง",
+  "km": "ឧបករណ៍មិនអនុញ្ញាតឱ្យចាក់សោទិសដៅបង្វិល — សូមបង្វិលទូរសព្ទជាផ្ដេកដោយដៃ",
+  "zh": "设备不允许锁定屏幕方向 — 请手动将手机转为横屏",
+  "fr": "L'appareil ne permet pas de verrouiller l'orientation — faites pivoter le téléphone en paysage manuellement",
+  "de": "Das Gerät erlaubt keine Ausrichtungssperre — drehen Sie das Telefon bitte manuell ins Querformat",
+  "pt": "O dispositivo não permite bloquear a orientação — gire o telefone para paisagem manualmente",
+  "es": "El dispositivo no permite bloquear la orientación — gire el teléfono a horizontal manualmente"
+ },
+ "Không thể đổi chế độ toàn màn hình": {
+  "en": "Cannot change fullscreen mode",
+  "lo": "ບໍ່ສາມາດປ່ຽນໂໝດເຕັມໜ້າຈໍໄດ້",
+  "th": "ไม่สามารถเปลี่ยนโหมดเต็มหน้าจอได้",
+  "km": "មិនអាចប្តូរមុខងារពេញអេក្រង់បានទេ",
+  "zh": "无法切换全屏模式",
+  "fr": "Impossible de changer le mode plein écran",
+  "de": "Vollbildmodus kann nicht geändert werden",
+  "pt": "Não foi possível alterar o modo de tela cheia",
+  "es": "No se puede cambiar el modo de pantalla completa"
  }
 };
   const dict = window.MLAS_I18N_DICT = window.MLAS_I18N_DICT || {};

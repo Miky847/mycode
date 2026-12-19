@@ -464,8 +464,12 @@
     const sp = document.createElement('span');
     sp.className = 'anb-qx';
     const hl = hlMode() === 'sticky';
+    const two = s.type === 'multi' && s.ids.length === 2;
+    const adjE = selectedAdjEntity();
+    const resetBtn = adjE && adjE.adj && adjE.adjShape === adjE.shape ? '<button type="button" onclick="anbResetAdj()" title="Đặt lại các điều chỉnh của hình">↺<i> Đặt lại hình</i></button>' : '';
+    const arcBtn = two ? '<button type="button" onclick="anbCurvedArrowBetween()" title="Tạo mũi tên cong 1 đầu nối từ thực thể thứ nhất đến thực thể thứ hai (chỉnh được độ cong, xoay)">➰<i> Mũi tên cong</i></button>' : '';
     sp.innerHTML = `
-      <span class="anb-qx-sep"></span>
+      <span class="anb-qx-sep"></span>${arcBtn}${resetBtn}
       <button type="button" onclick="anbZ('front')" title="Lên trên cùng (Bring to Front)">⤒<i> Trên cùng</i></button>
       <button type="button" onclick="anbZ('forward')" title="Đưa lên trên (Bring Forward)">▲<i> Lên lớp</i></button>
       <button type="button" onclick="anbZ('backward')" title="Đưa xuống dưới (Send Backward)">▼<i> Xuống lớp</i></button>
@@ -608,7 +612,9 @@
       <button type="button" data-act="legL" title="Bật/tắt Chú giải (góc dưới trái)">◧</button>
       <button type="button" data-act="legR" title="Bật/tắt Thông tin sơ đồ (góc dưới phải)">◨</button>
       <button type="button" data-act="copy" title="Sao chép (Ctrl+C)">⧉</button>
-      <button type="button" data-act="paste" title="Dán (Ctrl+V) — cả từ dự án khác">📥</button>`;
+      <button type="button" data-act="paste" title="Dán (Ctrl+V) — cả từ dự án khác">📥</button>
+      <button type="button" data-act="full" title="Toàn màn hình (tự xoay ngang; thoát sẽ xoay dọc)">⛶</button>
+      <button type="button" data-act="bars" title="Ẩn/hiện thanh công cụ">☰</button>`;
     host.appendChild(d);
     d.addEventListener('click', (e) => {
       const b = e.target.closest('button[data-act]'); if (!b) return;
@@ -616,6 +622,8 @@
       if (act === 'multi') return window.anbToggleMulti();
       if (act === 'copy') return window.anbCopySelection();
       if (act === 'paste') return window.anbPasteClipboard();
+      if (act === 'full') return window.anbToggleFullscreen();
+      if (act === 'bars') return window.anbToggleBars();
       pushHistory(); const dg = diag();
       const flag = (k) => (dg[k] !== undefined ? !!dg[k] : dg.showLegend !== false);
       if (act === 'frame') dg.frame = !dg.frame;
@@ -629,7 +637,7 @@
   function refreshDock() {
     const d = $('anb-dock'); if (!d) return;
     const dg = state.diagram || {}; const flag = (k) => (dg[k] !== undefined ? !!dg[k] : dg.showLegend !== false);
-    const on = { multi: window.anbMultiMode, frame: !!dg.frame, legL: !!dg.frame && flag('legendLeft'), legR: !!dg.frame && flag('legendRight') };
+    const on = { full: inFs(), bars: document.body.classList.contains('anb-hidebars'), multi: window.anbMultiMode, frame: !!dg.frame, legL: !!dg.frame && flag('legendLeft'), legR: !!dg.frame && flag('legendRight') };
     d.querySelectorAll('button[data-act]').forEach((b) => b.classList.toggle('on', !!on[b.dataset.act]));
   }
   (function wrapRenderAllForDock() {
@@ -880,10 +888,256 @@
     }
   })();
 
+
+  /* ======================================================================
+   * 11. TAY NẮM ĐIỀU CHỈNH HÌNH (hình thoi vàng — như draw.io)
+   * ==================================================================== */
+  const clampN = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
+  function entToWorld(e, lx, ly) {
+    const x = lx * (e.flipX ? -1 : 1), y = ly * (e.flipY ? -1 : 1);
+    const r = (e.rotation || 0) * Math.PI / 180, c = Math.cos(r), s2 = Math.sin(r);
+    return { x: e.x + x * c - y * s2, y: e.y + x * s2 + y * c };
+  }
+  function entToLocal(e, wx, wy) {
+    const dx = wx - e.x, dy = wy - e.y, r = -(e.rotation || 0) * Math.PI / 180, c = Math.cos(r), s2 = Math.sin(r);
+    return { x: (dx * c - dy * s2) * (e.flipX ? -1 : 1), y: (dx * s2 + dy * c) * (e.flipY ? -1 : 1) };
+  }
+  // Mỗi tay nắm: { k, x, y (toạ độ cục bộ), tip, set(lx, ly) → {tham số} }
+  function adjSpecs(e) {
+    const shape = e.shape || 'circle', w = e.width || 74, h = e.height || 74, hw = w / 2, hh = h / 2;
+    const on = !!(e.adj && e.adjShape === shape);
+    const A = (k, d) => (on && Number.isFinite(Number(e.adj[k])) ? Number(e.adj[k]) : d);
+    const S = [];
+    const add = (k, x, y, tip, set) => S.push({ k, x, y, tip, set });
+    if (shape === 'square') {
+      const m = Math.min(hw, hh);
+      add('r', m - A('r', 2), -m, 'Bo góc', (x) => ({ r: clampN(m - x, 0, m) }));
+    } else if (shape === 'rect' || shape === 'roundRect' || shape === 'process') {
+      const d = shape === 'rect' ? 14 : (shape === 'process' ? 2 : 18);
+      add('r', hw - A('r', d), -hh, 'Bo góc', (x) => ({ r: clampN(hw - x, 0, Math.min(hw, hh)) }));
+    } else if (shape === 'parallelogram') {
+      add('skew', -hw + A('skew', 14), -hh, 'Độ xiên', (x) => ({ skew: clampN(x + hw, 0, w * 0.85) }));
+    } else if (shape === 'trapezoid') {
+      add('inset', -hw + A('inset', 12), -hh, 'Độ thu hẹp', (x) => ({ inset: clampN(x + hw, 0, hw * 0.95) }));
+    } else if (shape === 'rightArrow' || shape === 'leftArrow' || shape === 'doubleArrow') {
+      const hl = A('head', shape === 'doubleArrow' ? 0.62 : 0.75), sf = A('shaft', 0.42);
+      const bx = shape === 'leftArrow' ? -hw + hl * hw : hw - hl * hw;
+      add('head', bx, -hh, 'Độ dài đầu mũi tên', (x) => ({ head: shape === 'leftArrow' ? clampN((x + hw) / hw, 0.1, 0.95) : clampN((hw - x) / hw, 0.1, 0.95) }));
+      const sx = shape === 'doubleArrow' ? 0 : (shape === 'leftArrow' ? (bx + hw) / 2 : (bx - hw) / 2);
+      add('shaft', sx, -hh * sf, 'Độ dày thân mũi tên', (x, y) => ({ shaft: clampN(-y / hh, 0.08, 0.95) }));
+    } else if (shape === 'triangle') {
+      add('apex', A('apex', 0) * hw, -hh, 'Vị trí đỉnh', (x) => ({ apex: clampN(x / hw, -0.9, 0.9) }));
+    } else if (shape === 'hexagon') {
+      add('inset', A('inset', 0.88) * hw, -hh * 0.5, 'Độ nhọn hai bên', (x) => ({ inset: clampN(x / hw, 0.3, 1) }));
+    } else if (shape === 'callout' || shape === 'speech') {
+      add('tail', A('tailX', -0.45) * hw, A('tailY', 1) * hh, 'Vị trí và độ dài đuôi', (x, y) => ({ tailX: clampN(x / hw, -0.95, 0.65), tailY: clampN(y / hh, 0.7, 2.2) }));
+    } else if ((shape === 'arcArrow' || shape === 'semiArcArrow') && typeof arcArrowGeom === 'function') {
+      const g = arcArrowGeom(hw, hh, on ? e.adj : null);
+      add('b', 0, g.cy - g.b - g.wS, 'Độ cong (chiều cao cung)', (x, y) => ({ b: clampN((g.cy - y - g.wS) / hh, 0.2, 2.8) }));
+      add('a', -g.a, g.cy, 'Độ rộng cung', (x) => ({ a: clampN(Math.abs(x) / hw, 0.2, 1.2) }));
+      const iS = Math.round(g.N * 0.18), pS = g.off(iS, g.wS, 1);
+      add('wS', pS[0], pS[1], 'Độ dày thân mũi tên', (x, y) => ({ wS: clampN(((x - g.pts[iS][0]) * g.nrm[iS][0] + (y - g.pts[iS][1]) * g.nrm[iS][1]) / hh, 0.03, 0.5) }));
+      const pH = g.off(g.m, g.wH, 1);
+      add('wH', pH[0], pH[1], 'Kích thước đầu mũi tên', (x, y) => ({ wH: clampN(((x - g.pts[g.m][0]) * g.nrm[g.m][0] + (y - g.pts[g.m][1]) * g.nrm[g.m][1]) / hh, 0.1, 0.9) }));
+    }
+    return S;
+  }
+  function selectedAdjEntity() {
+    const s0 = state.selection;
+    if (!s0 || s0.type !== 'entity' || !s0.ids || s0.ids.length !== 1 || state.tool !== 'select') return null;
+    const e = state.entities.find((x) => x.id === s0.ids[0]);
+    if (!e || e.locked || (typeof isLayerLocked === 'function' && isLayerLocked(e.layerId))) return null;
+    return e;
+  }
+  function addAdjHandles() {
+    const e = selectedAdjEntity(); const host = $('layer-overlays');
+    if (!e || !host) return;
+    const specs = adjSpecs(e); if (!specs.length) return;
+    const u = clampN(1 / (state.viewport && state.viewport.scale || 1), 0.8, 3.5);
+    specs.forEach((sp) => {
+      const p = entToWorld(e, sp.x, sp.y);
+      const g = document.createElementNS(NS, 'g');
+      g.setAttribute('data-adj-key', sp.k); g.setAttribute('data-adj-eid', e.id); g.setAttribute('class', 'anb-adj');
+      g.style.pointerEvents = 'all'; g.style.cursor = 'move';
+      const hit = document.createElementNS(NS, 'circle');
+      hit.setAttribute('cx', p.x); hit.setAttribute('cy', p.y); hit.setAttribute('r', 16 * u); hit.setAttribute('fill', 'transparent');
+      const d = 8 * u;
+      const dia = document.createElementNS(NS, 'polygon');
+      dia.setAttribute('points', `${p.x},${p.y - d} ${p.x + d},${p.y} ${p.x},${p.y + d} ${p.x - d},${p.y}`);
+      dia.setAttribute('fill', '#f59e0b'); dia.setAttribute('stroke', '#ffffff'); dia.setAttribute('stroke-width', 2 * u);
+      const t = document.createElementNS(NS, 'title'); t.textContent = tr(sp.tip);
+      g.append(t, hit, dia); host.appendChild(g);
+    });
+  }
+  (function wrapOverlaysForAdj() {
+    const rO2 = renderOverlays;
+    renderOverlays = function () { rO2.apply(this, arguments); try { addAdjHandles(); } catch (e) { console.warn(e); } };
+  })();
+  let adjDrag = null;
+  function bindAdjDrag() {
+    const svg = $('diagram-svg'); if (!svg) return;
+    svg.addEventListener('pointerdown', (ev) => {
+      const h = ev.target.closest && ev.target.closest('[data-adj-key]'); if (!h) return;
+      const e = state.entities.find((x) => x.id === h.getAttribute('data-adj-eid')); if (!e) return;
+      ev.preventDefault(); ev.stopPropagation();
+      pushHistory();
+      adjDrag = { id: e.id, k: h.getAttribute('data-adj-key') };
+      try { svg.setPointerCapture(ev.pointerId); } catch (_) { /* bỏ qua */ }
+    }, true);
+    window.addEventListener('pointermove', (ev) => {
+      if (!adjDrag) return;
+      const e = state.entities.find((x) => x.id === adjDrag.id); if (!e) return;
+      const sp = adjSpecs(e).find((q) => q.k === adjDrag.k); if (!sp) return;
+      const wpt = clientToCanvas(ev.clientX, ev.clientY), lp = entToLocal(e, wpt.x, wpt.y);
+      if (e.adjShape !== e.shape || !e.adj) { e.adj = {}; e.adjShape = e.shape; }
+      Object.assign(e.adj, sp.set(lp.x, lp.y));
+      renderEntities(); renderLinks(); renderOverlays();
+    }, true);
+    const end = () => { if (!adjDrag) return; adjDrag = null; renderAll(); scheduleAutosave(); };
+    window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
+  }
+  window.anbResetAdj = function () {
+    const e = selectedAdjEntity(); if (!e || !e.adj) return;
+    pushHistory(); delete e.adj; delete e.adjShape; renderAll(); scheduleAutosave(); toast('Đã đặt lại hình');
+  };
+
+  /* ======================================================================
+   * 12. MŨI TÊN CONG GIỮA 2 THỰC THỂ (thay đường quan hệ, xoay/chỉnh được)
+   * ==================================================================== */
+  window.anbCurvedArrowBetween = function () {
+    const s0 = state.selection;
+    if (!s0 || s0.type !== 'multi' || s0.ids.length !== 2) return toast('Hãy chọn đúng 2 thực thể (chọn lần lượt: thực thể đầu → thực thể cuối)');
+    const A0 = state.entities.find((e) => e.id === s0.ids[0]), B0 = state.entities.find((e) => e.id === s0.ids[1]);
+    if (!A0 || !B0) return;
+    const dx = B0.x - A0.x, dy = B0.y - A0.y, dist = Math.hypot(dx, dy) || 1, ux = dx / dist, uy = dy / dist;
+    const rA = Math.min(A0.width || 74, A0.height || 74) / 2 + 10, rB = Math.min(B0.width || 74, B0.height || 74) / 2 + 10;
+    const L = Math.max(90, dist - rA - rB);
+    const w = L / 0.75, h = Math.max(60, L * 0.5), hh = h / 2;
+    const ang = Math.atan2(dy, dx);
+    const mx = A0.x + ux * (rA + (dist - rA - rB) / 2), my = A0.y + uy * (rA + (dist - rA - rB) / 2);
+    const off = 0.6 * hh; // đầu/đuôi mũi tên nằm ở y = 0.6·hh cục bộ → dịch tâm để chúng nằm trên trục A→B
+    const cx = mx + Math.sin(ang) * off, cy = my - Math.cos(ang) * off;
+    spawnEntityAt(cx, cy, 'person_anon');
+    const e = state.entities.find((v) => v.id === state.selection.ids[0]); if (!e) return;
+    Object.assign(e, {
+      shape: 'semiArcArrow', icon: '', customSvg: '', imageUrl: '', diagramShape: true, type: 'diagram_shape', name: '', subtitle: '', shapeText: '',
+      width: Math.round(w), height: Math.round(h), rotation: Math.round(((ang * 180 / Math.PI) % 360 + 360) % 360),
+      fillColor: '#2563eb', strokeColor: '#1e3a8a', borderWidth: 2
+    });
+    renderAll(); scheduleAutosave();
+    toast('Đã tạo mũi tên cong giữa 2 thực thể — kéo hình thoi vàng để chỉnh độ cong, kéo núm xanh/xanh lá để đổi kích thước hoặc xoay');
+  };
+
+  /* ======================================================================
+   * 13. THANH GỢI Ý NỐI LIÊN KẾT: gọn, có nút ✕, tự thu nhỏ
+   * ==================================================================== */
+  function setupBanners() {
+    ['link-drawing-banner', 'favorite-placement-banner'].forEach((id) => {
+      const b = $(id); if (!b || b.dataset.anbB) return;
+      b.dataset.anbB = '1';
+      const x = document.createElement('button');
+      x.type = 'button'; x.className = 'anb-banner-x'; x.textContent = '✕'; x.title = 'Ẩn gợi ý';
+      b.insertBefore(x, b.firstChild);
+      let timer = 0;
+      const compact = () => { if (!b.classList.contains('anb-compact')) b.classList.add('anb-compact'); };
+      x.addEventListener('click', (e) => { e.stopPropagation(); compact(); });
+      // Lưu ý: chỉ đổi class khi thật sự cần — classList.remove() luôn ghi lại thuộc tính nên sẽ tự kích hoạt lại observer (vòng lặp vô hạn)
+      new MutationObserver(() => {
+        const visible = !b.classList.contains('hidden');
+        if (visible && !b.dataset.shown) {
+          b.dataset.shown = '1';
+          if (b.classList.contains('anb-compact')) b.classList.remove('anb-compact');
+          clearTimeout(timer); timer = setTimeout(compact, isMobile() ? 4000 : 10000);
+        } else if (!visible && b.dataset.shown) {
+          delete b.dataset.shown; clearTimeout(timer);
+          if (b.classList.contains('anb-compact')) b.classList.remove('anb-compact');
+        }
+      }).observe(b, { attributes: true, attributeFilter: ['class'] });
+    });
+  }
+
+  /* ======================================================================
+   * 14. CHỤM 2 NGÓN ĐỂ THU/PHÓNG + KÉO 2 NGÓN ĐỂ DI CHUYỂN
+   * ==================================================================== */
+  function setupPinch() {
+    const svg = $('diagram-svg'); if (!svg) return;
+    const pts = new Map(); let pinch = null, blocked = false;
+    const mid = (a, b) => ({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 });
+    window.addEventListener('pointerdown', (e) => {
+      if (e.pointerType !== 'touch' || !svg.contains(e.target)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (pts.size === 2) {
+        try { if (interaction) interaction.mode = null; } catch (_) { /* bỏ qua */ }
+        fdrag = null; adjDrag = null;
+        const [p1, p2] = [...pts.values()], rect = svg.getBoundingClientRect(), m = mid(p1, p2);
+        pinch = { d0: Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1, m0: { x: m.x - rect.left, y: m.y - rect.top }, vp0: { x: state.viewport.x, y: state.viewport.y, scale: state.viewport.scale } };
+        blocked = true; e.stopImmediatePropagation(); e.preventDefault();
+      } else if (blocked) { e.stopImmediatePropagation(); }
+    }, true);
+    window.addEventListener('pointermove', (e) => {
+      if (e.pointerType !== 'touch' || !pts.has(e.pointerId)) return;
+      pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
+      if (blocked) e.stopImmediatePropagation();
+      if (pinch && pts.size >= 2) {
+        const [p1, p2] = [...pts.values()], rect = svg.getBoundingClientRect(), m = mid(p1, p2);
+        const d = Math.hypot(p1.x - p2.x, p1.y - p2.y) || 1;
+        const ns = clampN(pinch.vp0.scale * d / pinch.d0, 0.2, 3.5), k = ns / pinch.vp0.scale;
+        state.viewport.scale = ns;
+        state.viewport.x = (m.x - rect.left) - (pinch.m0.x - pinch.vp0.x) * k;
+        state.viewport.y = (m.y - rect.top) - (pinch.m0.y - pinch.vp0.y) * k;
+        updateViewportTransform();
+      }
+    }, true);
+    const up = (e) => {
+      if (e.pointerType !== 'touch' || !pts.has(e.pointerId)) return;
+      pts.delete(e.pointerId);
+      if (!blocked) return;
+      e.stopImmediatePropagation();
+      if (pts.size < 2) pinch = null;
+      if (pts.size === 0) { blocked = false; scheduleAutosave(); renderAll(); }
+    };
+    window.addEventListener('pointerup', up, true); window.addEventListener('pointercancel', up, true);
+  }
+
+  /* ======================================================================
+   * 15. TOÀN MÀN HÌNH + TỰ XOAY NGANG / DỌC, ẨN-HIỆN THANH CÔNG CỤ
+   * ==================================================================== */
+  let fsLocked = false;
+  const inFs = () => !!(document.fullscreenElement || document.webkitFullscreenElement);
+  window.anbToggleFullscreen = async function () {
+    const el = document.documentElement;
+    try {
+      if (!inFs()) {
+        const req = el.requestFullscreen || el.webkitRequestFullscreen;
+        if (!req) return toast('Trình duyệt này không hỗ trợ toàn màn hình (iPhone/iPad: Chia sẻ → Thêm vào Màn hình chính)');
+        await req.call(el, { navigationUI: 'hide' });
+        try { await screen.orientation.lock('landscape'); fsLocked = true; }
+        catch (_) { toast('Thiết bị không cho khóa hướng xoay — hãy xoay ngang điện thoại bằng tay'); }
+      } else {
+        await (document.exitFullscreen || document.webkitExitFullscreen).call(document);
+      }
+    } catch (e) { toast('Không thể đổi chế độ toàn màn hình'); }
+  };
+  window.anbToggleBars = function () { document.body.classList.toggle('anb-hidebars'); refreshDock(); setTimeout(() => window.dispatchEvent(new Event('resize')), 50); };
+  function onFsChange() {
+    const on = inFs();
+    if (on && (isMobile() || window.matchMedia('(pointer: coarse)').matches)) document.body.classList.add('anb-hidebars');
+    if (!on) {
+      document.body.classList.remove('anb-hidebars');
+      if (fsLocked) {
+        fsLocked = false;
+        try { screen.orientation.lock('portrait').catch(() => {}).then(() => setTimeout(() => { try { screen.orientation.unlock(); } catch (_) { /* bỏ qua */ } }, 700)); } catch (_) { /* bỏ qua */ }
+      }
+    }
+    refreshDock(); setTimeout(() => window.dispatchEvent(new Event('resize')), 80);
+  }
+  document.addEventListener('fullscreenchange', onFsChange);
+  document.addEventListener('webkitfullscreenchange', onFsChange);
+
   /* ======================================================================
    * KHỞI TẠO
    * ==================================================================== */
   window.addEventListener('DOMContentLoaded', () => {
-    try { buildDock(); bindFrameDrag(); setupBackGuard(); enhanceColorInputs(); } catch (e) { console.warn('Enhancements init:', e); }
+    try { buildDock(); bindFrameDrag(); bindAdjDrag(); setupBackGuard(); enhanceColorInputs(); setupBanners(); setupPinch(); } catch (e) { console.warn('Enhancements init:', e); }
   });
 })();

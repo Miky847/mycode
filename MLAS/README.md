@@ -68,3 +68,11 @@ My_LinkBoard_Analyst_Studio_MLAS/
 
 ## Chữ trong hình có dòng tiêu đề riêng
 Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng cho các dòng đầu: `shapeHeadLines` (số dòng tiêu đề), `shapeHeadColor`, `shapeHeadScale` (hệ số cỡ chữ), `shapeHeadGap` (khoảng cách px dưới tiêu đề), `shapeHeadAlign` (`center`/`left`/`right`), `shapeHeadBold`. Mẫu SARA dùng tính năng này: mỗi giai đoạn là một khối chữ trong suốt (viền/nền `transparent`, `labelHidden`), các mũi tên bám vào cạnh khối.
+
+## Điều chỉnh hình kiểu draw.io, mũi tên cong, di động, giao diện tối (v20)
+- **Tay nắm hình thoi vàng** (chọn 1 thực thể): bo góc (chữ nhật/vuông), độ xiên (bình hành), độ thu hẹp (hình thang), độ dài đầu + độ dày thân (mũi tên khối), vị trí đỉnh (tam giác), độ nhọn (lục giác), đuôi (chú thích), và 4 tay nắm cho mũi tên cong (độ cong, độ rộng cung, độ dày thân, kích thước đầu). Tham số lưu ở `entity.adj` + `entity.adjShape` (chỉ áp dụng khi đúng hình đó); nút "↺ Đặt lại hình" trên thanh ngữ cảnh. Hoàn tác (Ctrl+Z) hoạt động.
+- **Mũi tên cong giữa 2 thực thể**: chọn 2 thực thể (thực thể đầu → cuối) → nút "➰ Mũi tên cong" tạo hình mũi tên cong 1 đầu đã xoay và co giãn đúng giữa hai thực thể, rồi chỉnh tiếp bằng tay nắm/xoay.
+- **Thanh gợi ý nối liên kết** (mobile): gọn, có nút ✕, tự thu nhỏ sau 4 giây (chỉ còn nút Hủy).
+- **Chụm 2 ngón** để thu/phóng và kéo 2 ngón để di chuyển canvas (cảm ứng).
+- **Toàn màn hình**: nút ⛶ (tự khóa xoay ngang khi bật, xoay dọc khi thoát; cần Android Chrome — iOS Safari không hỗ trợ) và ☰ ẩn/hiện thanh công cụ (tự ẩn khi toàn màn hình trên điện thoại).
+- **Giao diện tối**: bổ sung nền/chữ/viền cho các lớp Tailwind sáng (indigo, sky, slate, blue-100, …) để thanh công cụ, menu, nút không còn chữ sáng trên nền sáng.

@@ -301,8 +301,9 @@
     }
 
     // Curved double-headed arrow (arc over the top, arrowheads pointing down at both ends)
-    function computeArcArrowPoints(hw, hh, single) {
-      const a = hw * 0.75, cy = hh * 0.6, b = hh * 1.4;
+    function arcArrowGeom(hw, hh, adj) {
+      const A = (k, d) => (adj && Number.isFinite(Number(adj[k])) ? Number(adj[k]) : d);
+      const a = hw * A('a', 0.75), cy = hh * 0.6, b = hh * A('b', 1.4);
       const N = 64, pts = [], len = [0];
       for (let i = 0; i <= N; i++) {
         const t = Math.PI * (1 - i / N);
@@ -316,10 +317,14 @@
         return [-ty / l, tx / l];
       });
       const L = Math.min(hh * 0.55, S * 0.22);
-      const wS = Math.max(2, hh * 0.13), wH = Math.max(5, hh * 0.36);
+      const wS = Math.max(2, hh * A('wS', 0.13)), wH = Math.max(5, hh * A('wH', 0.36));
       let k = 0; while (k < N && len[k] < L) k++;
       let m = N; while (m > 0 && len[m] > S - L) m--;
       const off = (i, w, sign) => [pts[i][0] + nrm[i][0] * w * sign, pts[i][1] + nrm[i][1] * w * sign];
+      return { a, cy, b, N, pts, nrm, S, L, wS, wH, k, m, off };
+    }
+    function computeArcArrowPoints(hw, hh, single, adj) {
+      const { N, pts, wS, wH, k, m, off } = arcArrowGeom(hw, hh, adj);
       if (single) {
         // Semi arc arrow: plain tail on the left, one arrowhead on the right.
         const one = [off(0, wS, 1)];
@@ -413,31 +418,36 @@
       const hh = h / 2;
       const shape = entity.shape || 'circle';
       let el;
+      // Tham số điều chỉnh kiểu draw.io (tay nắm hình thoi vàng): entity.adj, chỉ dùng khi đúng hình đã điều chỉnh
+      const adjOn = !!(entity.adj && entity.adjShape === shape);
+      const A = (k, d) => (adjOn && Number.isFinite(Number(entity.adj[k])) ? Number(entity.adj[k]) : d);
 
       if (shape === 'square') {
-        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x', -Math.min(hw,hh)); el.setAttribute('y', -Math.min(hw,hh)); el.setAttribute('width', Math.min(w,h)); el.setAttribute('height', Math.min(w,h)); el.setAttribute('rx', '2');
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x', -Math.min(hw,hh)); el.setAttribute('y', -Math.min(hw,hh)); el.setAttribute('width', Math.min(w,h)); el.setAttribute('height', Math.min(w,h)); el.setAttribute('rx', String(A('r', 2)));
       } else if (shape === 'rect') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
         el.setAttribute('x', -hw);
         el.setAttribute('y', -hh);
         el.setAttribute('width', w);
         el.setAttribute('height', h);
-        el.setAttribute('rx', '14');
+        el.setAttribute('rx', String(A('r', 14)));
       } else if (shape === 'roundRect' || shape === 'process') {
-        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x',-hw); el.setAttribute('y',-hh); el.setAttribute('width',w); el.setAttribute('height',h); el.setAttribute('rx',shape==='process'?2:18);
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'rect'); el.setAttribute('x',-hw); el.setAttribute('y',-hh); el.setAttribute('width',w); el.setAttribute('height',h); el.setAttribute('rx',A('r', shape==='process'?2:18));
       } else if (shape === 'oval' || shape === 'terminator' || shape === 'circle') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse'); el.setAttribute('cx','0'); el.setAttribute('cy','0'); el.setAttribute('rx',shape==='circle'?Math.min(hw,hh):hw); el.setAttribute('ry',shape==='circle'?Math.min(hw,hh):hh);
       } else if (shape === 'parallelogram') {
-        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw+14},${-hh} ${hw},${-hh} ${hw-14},${hh} ${-hw},${hh}`);
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); { const sk = A('skew', 14); el.setAttribute('points',`${-hw+sk},${-hh} ${hw},${-hh} ${hw-sk},${hh} ${-hw},${hh}`); }
       } else if (shape === 'trapezoid') {
-        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw+12},${-hh} ${hw-12},${-hh} ${hw},${hh} ${-hw},${hh}`);
+        el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); { const ins = A('inset', 12); el.setAttribute('points',`${-hw+ins},${-hh} ${hw-ins},${-hh} ${hw},${hh} ${-hw},${hh}`); }
       } else if (shape === 'rightArrow' || shape === 'leftArrow' || shape === 'doubleArrow') {
         el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
+        const sf = A('shaft', 0.42), hl = A('head', shape==='doubleArrow' ? 0.62 : 0.75);
+        const bxR = hw - hl * hw, bxL = -hw + hl * hw;
         const pts = shape==='rightArrow'
-          ? `${-hw},${-hh*.42} ${hw*.25},${-hh*.42} ${hw*.25},${-hh} ${hw},0 ${hw*.25},${hh} ${hw*.25},${hh*.42} ${-hw},${hh*.42}`
+          ? `${-hw},${-hh*sf} ${bxR},${-hh*sf} ${bxR},${-hh} ${hw},0 ${bxR},${hh} ${bxR},${hh*sf} ${-hw},${hh*sf}`
           : shape==='leftArrow'
-            ? `${hw},${-hh*.42} ${-hw*.25},${-hh*.42} ${-hw*.25},${-hh} ${-hw},0 ${-hw*.25},${hh} ${-hw*.25},${hh*.42} ${hw},${hh*.42}`
-            : `${-hw},0 ${-hw*.38},${-hh} ${-hw*.38},${-hh*.42} ${hw*.38},${-hh*.42} ${hw*.38},${-hh} ${hw},0 ${hw*.38},${hh} ${hw*.38},${hh*.42} ${-hw*.38},${hh*.42} ${-hw*.38},${hh}`;
+            ? `${hw},${-hh*sf} ${bxL},${-hh*sf} ${bxL},${-hh} ${-hw},0 ${bxL},${hh} ${bxL},${hh*sf} ${hw},${hh*sf}`
+            : `${-hw},0 ${-bxR},${-hh} ${-bxR},${-hh*sf} ${bxR},${-hh*sf} ${bxR},${-hh} ${hw},0 ${bxR},${hh} ${bxR},${hh*sf} ${-bxR},${hh*sf} ${-bxR},${hh}`;
         el.setAttribute('points',pts);
       } else if (shape === 'concentricCircles' || shape === 'nestedCircles') {
         el = document.createElementNS('http://www.w3.org/2000/svg','path');
@@ -475,7 +485,7 @@
         el.setAttribute('fill-rule', 'evenodd'); // phần bên trong trong suốt
       } else if (shape === 'arcArrow' || shape === 'semiArcArrow') {
         el = document.createElementNS('http://www.w3.org/2000/svg','polygon');
-        el.setAttribute('points', computeArcArrowPoints(hw, hh, shape === 'semiArcArrow'));
+        el.setAttribute('points', computeArcArrowPoints(hw, hh, shape === 'semiArcArrow', adjOn ? entity.adj : null));
       } else if (shape === 'manualInput') {
         el = document.createElementNS('http://www.w3.org/2000/svg','polygon'); el.setAttribute('points',`${-hw},${-hh*.45} ${hw},${-hh} ${hw},${hh} ${-hw},${hh}`);
       } else if (shape === 'document') {
@@ -485,16 +495,16 @@
       } else if (shape === 'cloud') {
         el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw*.65} ${hh*.35} C ${-hw*1.1} ${hh*.3} ${-hw} ${-hh*.2} ${-hw*.55} ${-hh*.25} C ${-hw*.45} ${-hh*.9} ${hw*.2} ${-hh} ${hw*.35} ${-hh*.45} C ${hw} ${-hh*.65} ${hw*1.05} ${hh*.05} ${hw*.65} ${hh*.25} C ${hw*.7} ${hh*.8} ${-hw*.1} ${hh*.8} ${-hw*.25} ${hh*.45} Z`);
       } else if (shape === 'callout' || shape === 'speech') {
-        el = document.createElementNS('http://www.w3.org/2000/svg','path'); el.setAttribute('d',`M ${-hw} ${-hh} H ${hw} V ${hh*.55} H ${-hw*.15} L ${-hw*.45} ${hh} V ${hh*.55} H ${-hw} Z`);
+        el = document.createElementNS('http://www.w3.org/2000/svg','path'); { const tx = A('tailX', -0.45) * hw, ty = A('tailY', 1) * hh; el.setAttribute('d',`M ${-hw} ${-hh} H ${hw} V ${hh*.55} H ${tx + hw*.3} L ${tx} ${ty} V ${hh*.55} H ${-hw} Z`); }
       } else if (shape === 'triangle') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        el.setAttribute('points', `0,${-hh} ${hw},${hh} ${-hw},${hh}`);
+        el.setAttribute('points', `${A('apex', 0) * hw},${-hh} ${hw},${hh} ${-hw},${hh}`);
       } else if (shape === 'diamond') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
         el.setAttribute('points', `0,${-hh} ${hw},0 0,${hh} ${-hw},0`);
       } else if (shape === 'hexagon') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'polygon');
-        const qx = hw * 0.88;
+        const qx = hw * A('inset', 0.88);
         const qy = hh * 0.5;
         el.setAttribute('points', `0,${-hh} ${qx},${-qy} ${qx},${qy} 0,${hh} ${-qx},${qy} ${-qx},${-qy}`);
       } else {

@@ -273,3 +273,52 @@
 .anb-colorbtn:hover { outline: 2px solid rgba(37, 99, 235, .45); outline-offset: 1px; }
 .anb-colorbtn.w-5, .anb-colorbtn.w-6 { border-radius: 4px; }
 .anb-colorbtn .anb-caret { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 10px; color: #fff; mix-blend-mode: difference; pointer-events: none; }
+
+
+/* ===== Giao diện tối: tăng độ tương phản cho thanh công cụ / menu ===== */
+body.dark-theme .bg-indigo-50, body.dark-theme .bg-sky-50, body.dark-theme .bg-blue-100,
+body.dark-theme .bg-blue-50\/60, body.dark-theme .bg-blue-50\/70, body.dark-theme .bg-blue-50\/50 { background-color: #2a3a55 !important; color: #e6eefb !important; }
+body.dark-theme .bg-slate-100 { background-color: #2b384c !important; color: var(--text-primary) !important; }
+body.dark-theme .bg-slate-200 { background-color: #34445c !important; color: var(--text-primary) !important; }
+body.dark-theme .bg-slate-300 { background-color: #475a78 !important; }
+body.dark-theme .hover\:bg-slate-100:hover, body.dark-theme .hover\:bg-blue-50:hover, body.dark-theme .hover\:bg-blue-50\/50:hover { background-color: #3a4d6b !important; }
+body.dark-theme .hover\:bg-slate-200:hover, body.dark-theme .hover\:bg-indigo-100:hover, body.dark-theme .hover\:bg-violet-100:hover { background-color: #44587a !important; }
+body.dark-theme .text-indigo-700 { color: #c7d2fe !important; }
+body.dark-theme .text-sky-700 { color: #bae6fd !important; }
+body.dark-theme .text-blue-600 { color: #93c5fd !important; }
+body.dark-theme .text-violet-600 { color: #ddd6fe !important; }
+body.dark-theme .text-rose-600, body.dark-theme .text-rose-700 { color: #fda4af !important; }
+body.dark-theme .text-red-600 { color: #fca5a5 !important; }
+body.dark-theme .border-indigo-200, body.dark-theme .border-violet-200, body.dark-theme .border-emerald-200,
+body.dark-theme .border-amber-200, body.dark-theme .border-amber-300, body.dark-theme .border-rose-200,
+body.dark-theme .border-rose-300, body.dark-theme .border-sky-300 { border-color: #5a6f93 !important; }
+body.dark-theme .border-red-300 { border-color: #b45454 !important; }
+body.dark-theme .hover\:border-slate-300:hover { border-color: #6f84a8 !important; }
+/* nút trong thanh công cụ: chữ luôn đọc được trên nền tối */
+body.dark-theme .tool-btn:not(.active), body.dark-theme #quick-bar-content button, body.dark-theme header button:not(.bg-blue-600):not(.bg-blue-700) { color: var(--text-primary); }
+body.dark-theme select option { background: #202a3a; color: #f3f6fb; }
+body.dark-theme :disabled { opacity: .7; }
+body.dark-theme select:disabled, body.dark-theme input:disabled { color: #aab7cc !important; background: #1b2434 !important; }
+body.dark-theme #context-menu .ctx-item:hover { background: #33445c; }
+body.dark-theme .anb-qx button { border-color: #4b5e7e; }
+body.dark-theme #anb-dock button { color: var(--text-primary); }
+body.dark-theme #anb-dock button.on { color: #fff; }
+body.dark-theme .anb-colorbtn { border-color: #8aa0c4 !important; }
+
+/* ===== Thanh gợi ý nối liên kết / đặt mục ghim ===== */
+#link-drawing-banner, #favorite-placement-banner { width: max-content; max-width: calc(100% - 16px); }
+#link-drawing-banner > span, #favorite-placement-banner > span { min-width: 0; }
+.anb-banner-x { width: 22px; height: 22px; border-radius: 999px; background: rgba(255,255,255,.22); color: inherit; font-size: 11px; line-height: 1; flex: none; }
+.anb-banner-x:hover { background: rgba(255,255,255,.4); }
+#link-drawing-banner.anb-compact, #favorite-placement-banner.anb-compact { padding: 4px 6px !important; gap: 0 !important; }
+.anb-compact > .anb-banner-x, .anb-compact > span { display: none !important; }
+@media (max-width: 768px) {
+  #link-drawing-banner, #favorite-placement-banner { top: 6px; padding: 5px 8px !important; gap: 6px !important; font-size: 11px !important; line-height: 1.3; border-radius: 14px !important; max-width: calc(100% - 100px); }
+}
+
+/* ===== Tay nắm điều chỉnh hình ===== */
+.anb-adj polygon { filter: drop-shadow(0 1px 2px rgba(0,0,0,.35)); }
+
+/* ===== Toàn màn hình / ẩn thanh công cụ ===== */
+body.anb-hidebars header, body.anb-hidebars #quick-action-bar { display: none !important; }
+body.anb-hidebars #anb-dock { top: 6px; }
