@@ -33,17 +33,20 @@
       rect.setAttribute('stroke', d.borderColor || '#94a3b8'); rect.setAttribute('stroke-width','2');
       rect.setAttribute('class','diagram-page-frame');
       host.appendChild(rect);
-      if (d.showLegend) {
+      const _showTitle = d.showTitle !== undefined ? !!d.showTitle : !!d.showLegend;
+      const _showRight = d.legendRight !== undefined ? !!d.legendRight : !!d.showLegend;
+      const _showLeft = d.legendLeft !== undefined ? !!d.legendLeft : !!d.showLegend;
+      if (_showTitle || _showRight || _showLeft) {
         const title = document.createElementNS(ns,'text');
         title.setAttribute('x','28'); title.setAttribute('y','34'); title.setAttribute('font-size', String(d.titleFontSize || 20)); title.setAttribute('font-family', d.titleFont || 'Inter, Arial, sans-serif'); title.setAttribute('font-weight','700'); title.setAttribute('fill', state.theme==='dark'?'#0f172a':'#0f172a');
-        title.textContent = state.title || 'Sơ đồ phân tích'; host.appendChild(title);
+        title.textContent = state.title || 'Sơ đồ phân tích'; if (_showTitle) host.appendChild(title);
         const pageW = Math.max(400, Number(d.width)||1600);
         const pageH = Math.max(300, Number(d.height)||900);
         const legend = document.createElementNS(ns,'text');
         legend.setAttribute('x', String(pageW - 28)); legend.setAttribute('y', String(pageH - 20)); legend.setAttribute('text-anchor', 'end'); legend.setAttribute('font-size', String(d.legendFontSize || 11)); legend.setAttribute('font-family', d.legendFont || 'Inter, Arial, sans-serif'); legend.setAttribute('fill','#475569');
         const _tr = s => (window.translateAppText ? window.translateAppText(s) : s);
         const parts = [`${_tr('Người tạo:')} ${d.creator ? d.creator : _tr('Chưa khai báo')}`, `${_tr('Ngày tạo:')} ${d.createdAt || '—'}`, `${_tr('Cập nhật:')} ${d.modifiedAt || '—'}`];
-        legend.textContent = parts.join('   •   '); host.appendChild(legend);
+        legend.textContent = parts.join('   •   '); if (_showRight) host.appendChild(legend);
         const statusItems = [];
         const linkStatuses = [...new Set((state.links||[]).map(l => l.verificationStatus || (l.confirmed === false ? 'unverified' : 'confirmed')))];
         const entityStatuses = [...new Set((state.entities||[]).map(e => e.verificationStatus || (e.confirmed === false ? 'unverified' : 'confirmed')))];
@@ -51,7 +54,7 @@
         const statusColors = {confirmed:'#16a34a', suspected:'#d97706', unverified:'#64748b', disproved:'#dc2626', rejected:'#dc2626', refuted:'#dc2626'};
         linkStatuses.forEach(k=>statusItems.push({isEntity:false,label:_tr('Đường:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
         entityStatuses.forEach(k=>statusItems.push({isEntity:true,label:_tr('Đối tượng:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
-        if (statusItems.length) {
+        if (_showLeft && statusItems.length) {
           const fs = Math.max(8, Number(d.legendFontSize) || 11);
           const fontFam = d.legendFont || 'Inter, Arial, sans-serif';
           const gapAfterIcon = Math.max(8, Math.round(fs * 0.7));
@@ -60,7 +63,7 @@
           let metaW = 0;
           try { metaW = legend.getComputedTextLength ? legend.getComputedTextLength() : 0; } catch (_) { metaW = 0; }
           if (!metaW) metaW = legend.textContent.length * fs * 0.62;
-          const maxRight = Math.max(260, pageW - 28 - metaW - 28);
+          const maxRight = Math.max(260, pageW - 28 - (_showRight ? metaW + 28 : 0));
           let x = 28;
           let y0 = pageH - 20;
           statusItems.forEach(item => {

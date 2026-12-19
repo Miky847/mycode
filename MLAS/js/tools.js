@@ -210,7 +210,7 @@
           if (!ent) return;
 
           // Multi-select with Shift key or preserve existing group selection
-          if (e.shiftKey) {
+          if (e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) {
             const currentIds = state.selection.type === 'entity' || state.selection.type === 'multi'
               ? [...state.selection.ids] : [];
             if (currentIds.includes(ent.id)) {
@@ -273,7 +273,9 @@
         }
 
         // Empty canvas clicked in Select mode -> Start Marquee Selection Box
-        state.selection = { type: null, ids: [] };
+        const __addSel = (e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) && (state.selection.type === 'entity' || state.selection.type === 'multi');
+        interaction.marqueeBase = __addSel ? [...state.selection.ids] : [];
+        if (!__addSel) state.selection = { type: null, ids: [] };
         interaction.mode = 'marquee';
         interaction.startCanvas = pt;
         interaction.marqueeRect = { x: pt.x, y: pt.y, width: 0, height: 0 };
@@ -453,9 +455,10 @@
         } else if (interaction.mode === 'marquee' && interaction.marqueeRect) {
           const r = interaction.marqueeRect;
           if (r.width > 6 && r.height > 6) {
-            const selectedIds = state.entities
+            let selectedIds = state.entities
               .filter(e => isLayerVisible(e.layerId) && e.x >= r.x && e.x <= r.x + r.width && e.y >= r.y && e.y <= r.y + r.height)
               .map(e => e.id);
+            selectedIds = [...new Set([...(interaction.marqueeBase || []), ...selectedIds])];
             if (selectedIds.length > 0) {
               state.selection = {
                 type: selectedIds.length > 1 ? 'multi' : 'entity',

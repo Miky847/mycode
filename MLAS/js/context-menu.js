@@ -22,7 +22,8 @@
           <button onclick="triggerEntityImageUpload('${id}')" class="ctx-item"><span>🖼️ Tải ảnh chân dung / vật chứng thay thế</span></button>
           <div class="ctx-divider"></div>
           <button onclick="duplicateEntity('${id}')" class="ctx-item"><span>📋 Nhân bản thực thể</span></button>
-          <button onclick="bringToFront('entity', '${id}')" class="ctx-item"><span>⬆️ Đưa lên trên cùng</span></button>
+          ${window.anbZCtxHtml ? window.anbZCtxHtml('entity', id) : ''}
+          <button onclick="anbCopySelection()" class="ctx-item"><span>⧉ Sao chép (Ctrl+C)</span></button>
           <button onclick="toggleLock('entity', '${id}')" class="ctx-item"><span>${ent.locked ? '🔓 Mở khóa vị trí' : '🔒 Khóa cố định đối tượng'}</span></button>
           <div class="ctx-divider"></div>
           <button onclick="deleteSelected()" class="ctx-item danger"><span>🗑️ Xóa thực thể</span></button>
@@ -48,6 +49,7 @@
           <button onclick="attachTextboxToLink('${id}')" class="ctx-item"><span>📎 Gắn thêm Hộp văn bản đi theo dây</span></button>
           <button onclick="addLinkWaypointAtMidpoint('${id}')" class="ctx-item"><span>↪️ Thêm điểm uốn tại trung điểm</span></button>
           <button onclick="clearLinkWaypoints('${id}')" class="ctx-item"><span>🧹 Xóa các điểm uốn trên dây</span></button>
+          ${window.anbZCtxHtml ? window.anbZCtxHtml('link', id) : ''}
           <div class="ctx-divider"></div>
           <button onclick="deleteSelected()" class="ctx-item danger"><span>🗑️ Xóa liên kết</span></button>
         `;
@@ -59,6 +61,7 @@
           <button onclick="openEditModal('textbox', '${id}')" class="ctx-item"><span>✏️ Sửa nội dung, màu sắc & liên kết dây</span></button>
           <button onclick="toggleConfirm('textbox', '${id}')" class="ctx-item"><span>${tb.confirmed ? '⋯ Đặt viền gạch đứt' : '✓ Đặt viền liền'}</span></button>
           <button onclick="toggleLock('textbox', '${id}')" class="ctx-item"><span>${tb.locked ? '🔓 Mở khóa' : '🔒 Khóa vị trí'}</span></button>
+          ${window.anbZCtxHtml ? window.anbZCtxHtml('textbox', id) : ''}
           <div class="ctx-divider"></div>
           <button onclick="deleteSelected()" class="ctx-item danger"><span>🗑️ Xóa hộp văn bản</span></button>
         `;

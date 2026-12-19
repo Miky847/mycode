@@ -34,8 +34,9 @@
 
       const defsHtml = document.getElementById('svg-defs').innerHTML;
       const frameHtml = document.getElementById('layer-frame').innerHTML;
-      const linksHtml = document.getElementById('layer-links').innerHTML;
-      const entitiesHtml = document.getElementById('layer-entities').innerHTML;
+      const _sceneEl = document.getElementById('layer-scene');
+      const linksHtml = _sceneEl ? _sceneEl.innerHTML : document.getElementById('layer-links').innerHTML;
+      const entitiesHtml = _sceneEl ? '' : document.getElementById('layer-entities').innerHTML;
       const textboxesHtml = document.getElementById('layer-textboxes').innerHTML;
 
       state.selection = prevSel;

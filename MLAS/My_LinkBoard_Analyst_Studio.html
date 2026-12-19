@@ -226,6 +226,7 @@
           <g id="layer-frame"></g>
           <g id="layer-links"></g>
           <g id="layer-entities"></g>
+          <g id="layer-scene"></g>
           <g id="layer-textboxes"></g>
           <g id="layer-overlays"></g>
         </g>
@@ -245,12 +246,18 @@
           <label>Chiều cao (đơn vị)<input id="ds-height" type="number" min="300" max="10000" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
           <label>Màu nền trang<input id="ds-bg" type="color" class="w-full h-9 mt-1 p-1 rounded border" /></label>
           <label>Màu viền<input id="ds-border" type="color" class="w-full h-9 mt-1 p-1 rounded border" /></label>
-          <label class="col-span-2 flex items-center gap-2"><input id="ds-legend" type="checkbox" /> Hiện chú giải / thông tin sơ đồ</label>
+          <label class="col-span-2 flex items-center gap-2"><input id="ds-legend" type="checkbox" /> Hiện chú giải / thông tin sơ đồ (bật/tắt tất cả)</label>
+          <label class="flex items-center gap-2"><input id="ds-show-title" type="checkbox" /> Tiêu đề (góc trên trái)</label>
+          <label class="flex items-center gap-2"><input id="ds-legend-left" type="checkbox" /> Chú giải (góc dưới trái)</label>
+          <label class="flex items-center gap-2 col-span-2"><input id="ds-legend-right" type="checkbox" /> Thông tin người tạo / ngày (góc dưới phải)</label>
+          <label>Khổ giấy tiêu chuẩn<select id="ds-paper" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="">— Chọn khổ giấy —</option><option>A0</option><option>A1</option><option>A2</option><option>A3</option><option>A4</option><option>A5</option><option>B0</option><option>B1</option><option>B2</option><option>B3</option><option>B4</option><option>B5</option></select></label>
+          <label>Hướng giấy<select id="ds-orient" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)"><option value="L">Ngang (Landscape)</option><option value="P">Dọc (Portrait)</option></select></label>
+          <label class="col-span-2 flex items-center gap-2"><input id="ds-lock" type="checkbox" /> 🔒 Khóa tỷ lệ khung (đổi rộng ⇄ cao tự khớp; kéo góc khung trên canvas giữ nguyên tỷ lệ)</label>
           <label>Người tạo<input id="ds-creator" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
           <label>Ngày tạo<input id="ds-created" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
           <label class="col-span-2">Lần cập nhật cuối<input id="ds-modified" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
         </div>
-        <div class="flex justify-end gap-2 mt-4"><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
+        <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" onclick="anbClearAppData()" class="px-3 py-2 border rounded text-xs text-red-600 border-red-300" title="Xóa toàn bộ dữ liệu cục bộ của ứng dụng (autosave, cài đặt, bộ nhớ đệm)">🗑️ Xóa dữ liệu cục bộ</button><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
       </section>
 
       <section id="symbol-library" class="symbol-library hidden no-print">
@@ -484,6 +491,7 @@
 
   <!-- 5. Đa ngôn ngữ & Khởi chạy (i18n & Bootstrap) -->
   <script src="js/i18n-engine.js"></script>
+  <script src="js/enhancements.js"></script>
   <script src="js/app-init.js"></script>
 </body>
 </html>

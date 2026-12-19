@@ -43,3 +43,14 @@ My_LinkBoard_Analyst_Studio_MLAS/
 3. **Quy tắc bảo trì**:
    - Không đổi tên các khóa lưu trữ (`linkboard_anb_autosave_v2`, `linkboard_anb_library_v2`, IndexedDB `LinkBoardANBStudio`, `anb_lang`, `anb_lang_dict`, `anb_favorite_tools`) và `PROJECT_SCHEMA_VERSION = 4`.
    - Mọi thao tác làm thay đổi dữ liệu sơ đồ phải giữ đúng trình tự: `pushHistory()` → sửa `state` → `renderAll()` → `scheduleAutosave()`.
+
+
+## Cải tiến bổ sung (js/enhancements.js)
+- **Xóa dữ liệu cục bộ**: Thiết lập trang sơ đồ → nút "🗑️ Xóa dữ liệu cục bộ" (có hộp xác nhận). Xóa IndexedDB `LinkBoardANBStudio`, các khóa `anb_*` / `mlas_*` trong localStorage, Cache API, Service Worker rồi tải lại.
+- **Ô Quốc gia**: danh sách thả xuống nhúng sẵn (không dùng datalist/fetch), có tìm kiếm và cờ; chạy được khi mở trực tiếp `file://`.
+- **Chọn nhóm**: Shift/Ctrl/⌘ + click, kéo khung chọn (giữ Shift/Ctrl để cộng dồn), Ctrl+A, nút ☑ cho cảm ứng. Vùng chọn phát sáng màu hổ phách đến khi nhấn **ESC** (nút 🎨 trên thanh ngữ cảnh đổi sang chế độ "chỉ khi đang kéo").
+- **Thứ tự lớp (Z-order)**: 4 nút trên thanh ngữ cảnh + menu chuột phải, cho đối tượng, hình dạng, đường liên kết và hộp văn bản. Node và Link được xếp chung một lớp (`layer-scene`), thuộc tính `z` được lưu trong file dự án và giữ nguyên khi xuất SVG/PNG.
+- **Khung nền**: khổ giấy A0–A5, B0–B5 (ngang/dọc), khóa tỷ lệ, kéo góc dưới-phải của khung để đổi kích thước, bật/tắt Khung, tiêu đề, chú giải góc dưới trái và thông tin góc dưới phải (dock ở góc trên-phải canvas).
+- **Sao chép / Dán**: Ctrl+C / Ctrl+V và nút ⧉ / 📥; dữ liệu lưu ở localStorage (`anb_clipboard_v1`) và clipboard hệ thống nên dán được sang dự án/tab khác.
+- **Di động**: thanh ngữ cảnh một dòng cuộn ngang, menu chuột phải thành tấm đáy có nút Đóng, hộp sửa nội dung thành tấm đáy (vẫn thấy canvas).
+- **Nút Back trên di động**: chặn thoát ngay, hỏi "Ở lại / Thoát" (History API + beforeunload).
