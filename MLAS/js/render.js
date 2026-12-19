@@ -675,8 +675,14 @@
           const lines = layout(stFont);
           const lineHeight = stFont * 1.25;
           const anchorX = stAlign === 'left' ? -areaW / 2 : (stAlign === 'right' ? areaW / 2 : 0);
+          // Kiểu riêng cho các dòng tiêu đề (dòng đầu): shapeHeadLines, shapeHeadColor, shapeHeadScale, shapeHeadGap, shapeHeadAlign, shapeHeadBold
+          const headN = Math.max(0, Math.min(lines.length - 1, Number(entity.shapeHeadLines) || 0));
+          const headGap = headN ? (Number(entity.shapeHeadGap) || 0) : 0;
+          const headScale = Number(entity.shapeHeadScale) > 0 ? Number(entity.shapeHeadScale) : 1.2;
+          const headAlign = (entity.shapeHeadAlign === 'left' || entity.shapeHeadAlign === 'right') ? entity.shapeHeadAlign : (entity.shapeHeadAlign === 'center' ? 'center' : stAlign);
+          const headX = headAlign === 'left' ? -areaW / 2 : (headAlign === 'right' ? areaW / 2 : 0);
           shapeLabel.setAttribute('x', String(anchorX));
-          shapeLabel.setAttribute('y', -((lines.length - 1) * lineHeight) / 2 + lineHeight * 0.34);
+          shapeLabel.setAttribute('y', -((lines.length - 1) * lineHeight + headGap) / 2 + lineHeight * 0.34);
           shapeLabel.setAttribute('text-anchor', stAlign === 'left' ? 'start' : (stAlign === 'right' ? 'end' : 'middle'));
           shapeLabel.setAttribute('font-size', stFont);
           shapeLabel.setAttribute('font-family', stFamily);
@@ -684,7 +690,23 @@
           if (stItalic) shapeLabel.setAttribute('font-style', 'italic');
           if (stUnder) shapeLabel.setAttribute('text-decoration', 'underline');
           shapeLabel.setAttribute('fill', entity.shapeTextColor || entity.textColor || '#0f172a');
-          lines.forEach((line, i) => { const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan'); tspan.setAttribute('x', String(anchorX)); if (i) tspan.setAttribute('dy', String(lineHeight)); tspan.textContent = line === '' ? '\u00a0' : line; shapeLabel.appendChild(tspan); });
+          lines.forEach((line, i) => {
+            const tspan = document.createElementNS('http://www.w3.org/2000/svg', 'tspan');
+            const isHead = i < headN;
+            tspan.setAttribute('x', String(isHead ? headX : anchorX));
+            if (i) tspan.setAttribute('dy', String(lineHeight + (i === headN ? headGap : 0)));
+            if (headN && (isHead || i === headN)) tspan.setAttribute('text-anchor', (isHead ? headAlign : stAlign) === 'left' ? 'start' : ((isHead ? headAlign : stAlign) === 'right' ? 'end' : 'middle'));
+            if (isHead) {
+              tspan.setAttribute('font-size', String(Math.round(stFont * headScale * 10) / 10));
+              tspan.setAttribute('font-weight', entity.shapeHeadBold === false ? '400' : '700');
+              if (entity.shapeHeadColor) tspan.setAttribute('fill', entity.shapeHeadColor);
+            } else if (headN && entity.shapeHeadBold !== false) {
+              tspan.setAttribute('font-weight', stBold ? '700' : '400');
+              tspan.setAttribute('font-size', String(stFont));
+            }
+            tspan.textContent = line === '' ? '\u00a0' : line;
+            shapeLabel.appendChild(tspan);
+          });
           shapeG.appendChild(shapeLabel);
         }
         g.appendChild(shapeG);

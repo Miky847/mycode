@@ -359,12 +359,15 @@
     }
 
     function createSaraTemplate() {
-      // Bố cục vòng tròn SARA: Scanning (trên-trái) → Analysis (trên-phải) → Response (dưới-phải) → Assessment (dưới-trái)
-      const DARK = '#14532d';   // xanh đậm: dòng chảy chính (mũi tên dày ở ngoài)
-      const LIGHT = '#7ab648';  // xanh nhạt: phản hồi / lặp lại (mũi tên mảnh ở trong)
-      const stage = (id, name, subtitle, icon, x, y) => ({
-        id, name, subtitle, type: 'stage', shape: 'circle', icon, imageUrl: '', x, y, width: 96, height: 96, rotation: 0,
-        strokeColor: DARK, fillColor: '#f0fdf4', labelBorderColor: LIGHT, textColor: '#166534',
+      // Bố cục chu trình SARA giống sơ đồ gốc: 4 khối chữ ở 4 góc, mũi tên xanh đậm (dòng chính) ở ngoài,
+      // mũi tên xanh nhạt (phản hồi / lặp lại) ở trong. Mỗi giai đoạn là một thực thể trong suốt, chữ nằm trong hình.
+      const DARK = '#14532d';
+      const LIGHT = '#7ab648';
+      const stage = (id, name, shapeText, x, y) => ({
+        id, name, subtitle: '', type: 'stage', shape: 'rect', icon: '', imageUrl: '', x, y, width: 250, height: 100, rotation: 0,
+        strokeColor: 'transparent', fillColor: 'transparent', labelBorderColor: LIGHT, textColor: '#0f172a', labelHidden: true,
+        shapeText, shapeTextColor: '#0f172a', shapeBold: false, shapeWrap: false, shapeAlign: 'left', shapeFontSize: 13, shapeFontRef: 100,
+        shapeHeadLines: 1, shapeHeadColor: LIGHT, shapeHeadScale: 1.25, shapeHeadGap: 4, shapeHeadAlign: 'center',
         confirmed: true, locked: false, layerId: 'layer_1'
       });
       const link = (id, source, target, color, width, curved, waypoints) => ({
@@ -376,19 +379,19 @@
         layers: [{ id: 'layer_1', name: 'Chu trình SARA', visible: true, locked: false }],
         activeLayerId: 'layer_1',
         entities: [
-          stage('s_1', '1. SCANNING\n(Rà soát & Nhận diện)', 'Xác định nhóm vấn đề tái diễn', '📡', 460, 240),
-          stage('s_2', '2. ANALYSIS\n(Phân tích Nguyên nhân)', 'Phân tích đối tượng, nạn nhân, địa bàn', '🧠', 980, 240),
-          stage('s_3', '3. RESPONSE\n(Triển khai Giải pháp)', 'Can thiệp trọng điểm vào nguyên nhân gốc', '⚡', 980, 600),
-          stage('s_4', '4. ASSESSMENT\n(Đánh giá Hiệu quả)', 'Đo lường tác động & điều chỉnh', '📊', 460, 600)
+          stage('s_1', '1. SCANNING (Rà soát & Nhận diện)', 'SCANNING\nXác định và ưu tiên các vấn đề.\nChọn một vấn đề cụ thể\nđể phân tích.', 380, 250),
+          stage('s_2', '2. ANALYSIS (Phân tích Nguyên nhân)', 'ANALYSIS\nThu thập, phân tích thông tin để\nxác định điều gì thúc đẩy và\ntạo điều kiện cho vấn đề.', 1000, 250),
+          stage('s_3', '3. RESPONSE (Triển khai Giải pháp)', 'RESPONSE\nTriển khai giải pháp nhằm giảm các\nnguyên nhân và yếu tố thuận lợi.\nPhối hợp đối tác để đa dạng\nhóa các phương án ứng phó.', 1000, 560),
+          stage('s_4', '4. ASSESSMENT (Đánh giá Hiệu quả)', 'ASSESSMENT\nĐánh giá tác động của giải pháp\nvà chia sẻ bài học kinh nghiệm.', 380, 560)
         ],
         links: [
-          link('sl_1', 's_1', 's_2', DARK, 9, true, [{ x: 550, y: 108 }, { x: 720, y: 76 }, { x: 890, y: 108 }]),
-          link('sl_2', 's_2', 's_3', DARK, 9, true, [{ x: 1165, y: 235 }, { x: 1215, y: 420 }, { x: 1165, y: 605 }]),
-          link('sl_3', 's_3', 's_4', DARK, 9, true, [{ x: 820, y: 650 }, { x: 720, y: 688 }, { x: 620, y: 650 }]),
-          link('sl_4', 's_4', 's_1', DARK, 9, true, [{ x: 275, y: 605 }, { x: 225, y: 420 }, { x: 275, y: 235 }]),
-          link('sl_5', 's_2', 's_1', LIGHT, 3.5, true, [{ x: 860, y: 175 }, { x: 720, y: 145 }, { x: 580, y: 175 }]),
-          link('sl_6', 's_3', 's_2', LIGHT, 3.5, true, [{ x: 1112, y: 505 }, { x: 1128, y: 300 }]),
-          link('sl_7', 's_4', 's_3', LIGHT, 3.5, true, [{ x: 600, y: 595 }, { x: 720, y: 616 }, { x: 850, y: 595 }]),
+          link('sl_1', 's_1', 's_2', DARK, 9, true, [{ x: 520, y: 120 }, { x: 690, y: 72 }, { x: 860, y: 120 }]),
+          link('sl_2', 's_2', 's_3', DARK, 9, true, [{ x: 1090, y: 405 }]),
+          link('sl_3', 's_3', 's_4', DARK, 9, true, [{ x: 880, y: 695 }, { x: 690, y: 742 }, { x: 500, y: 695 }]),
+          link('sl_4', 's_4', 's_1', DARK, 9, true, [{ x: 290, y: 405 }]),
+          link('sl_5', 's_2', 's_1', LIGHT, 3.5, true, [{ x: 860, y: 190 }, { x: 690, y: 150 }, { x: 520, y: 190 }]),
+          link('sl_6', 's_3', 's_2', LIGHT, 3.5, true, [{ x: 915, y: 405 }]),
+          link('sl_7', 's_4', 's_3', LIGHT, 3.5, true, [{ x: 520, y: 645 }, { x: 690, y: 668 }, { x: 860, y: 645 }]),
           link('sl_8', 's_4', 's_2', LIGHT, 3.5, false, [])
         ],
         textboxes: []

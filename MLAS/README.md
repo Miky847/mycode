@@ -65,3 +65,6 @@ My_LinkBoard_Analyst_Studio_MLAS/
 - Mọi `<input type="color">` (Thiết lập trang, hộp sửa thực thể / liên kết / hộp văn bản, thanh ngữ cảnh) được thay bằng ô màu mở **bảng màu kiểu Office** (Theme / Standard / Recent / More Colors) của `js/color-palette.js`.
 - Ô gốc vẫn nằm trong DOM (ẩn) với cùng `id` và `.value`, nên code lưu cũ không đổi; gán `.value` bằng mã sẽ tự cập nhật màu hiển thị.
 - Các ô có hộp "Trong suốt" (nền, viền, tô phần trong, nền/viền ghi chú) có thêm lựa chọn "Không tô màu (trong suốt)" trong bảng màu, đồng bộ với checkbox.
+
+## Chữ trong hình có dòng tiêu đề riêng
+Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng cho các dòng đầu: `shapeHeadLines` (số dòng tiêu đề), `shapeHeadColor`, `shapeHeadScale` (hệ số cỡ chữ), `shapeHeadGap` (khoảng cách px dưới tiêu đề), `shapeHeadAlign` (`center`/`left`/`right`), `shapeHeadBold`. Mẫu SARA dùng tính năng này: mỗi giai đoạn là một khối chữ trong suốt (viền/nền `transparent`, `labelHidden`), các mũi tên bám vào cạnh khối.
