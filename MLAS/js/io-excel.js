@@ -488,10 +488,9 @@
      * FULL PROJECT EXCEL WORKBOOK (round-trip container + readable sheets)
      * Chunked JSON in hidden _LB_PROJECT sheet avoids Excel's 32,767-char cell limit.
      *************************************************************************/
-    function exportExcelProject() {
-      closeAllMenus();
-      if (typeof XLSX === 'undefined') return showToast('Thư viện Excel chưa sẵn sàng.');
-      try {
+    function buildExcelProjectWorkbook() {
+      if (typeof XLSX === 'undefined') throw new Error('Thư viện Excel chưa sẵn sàng.');
+      {
         const snapshot = getProjectSnapshot();
         const wb = XLSX.utils.book_new();
         const add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeRowsForExcel(rows)), name);
@@ -534,7 +533,16 @@
         }));
 
         const filename = `${getSafeFileName()}_DuAn_ANB.xlsx`;
+        return { wb, filename };
+      }
+    }
+    function exportExcelProject() {
+      closeAllMenus();
+      if (typeof XLSX === 'undefined') return showToast('Thư viện Excel chưa sẵn sàng.');
+      try {
+        const { wb, filename } = buildExcelProjectWorkbook();
         XLSX.writeFile(wb, filename, { compression: true });
+        if (window.anbMarkSaved) window.anbMarkSaved();
         showToast('Đã lưu toàn bộ dự án Excel (.xlsx), gồm thực thể, quan hệ, nguồn và chứng cứ.');
       } catch (err) {
         console.error(err);

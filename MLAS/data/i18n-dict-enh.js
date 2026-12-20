@@ -1015,6 +1015,116 @@
   "de": "Vollbildmodus kann nicht geändert werden",
   "pt": "Não foi possível alterar o modo de tela cheia",
   "es": "No se puede cambiar el modo de pantalla completa"
+ },
+ "Lưu vào file đang mở (Ctrl+S)": {
+  "en": "Save to the open file (Ctrl+S)",
+  "lo": "ບັນທຶກລົງໄຟລ໌ທີ່ເປີດຢູ່ (Ctrl+S)",
+  "th": "บันทึกลงไฟล์ที่เปิดอยู่ (Ctrl+S)",
+  "km": "រក្សាទុកទៅឯកសារដែលកំពុងបើក (Ctrl+S)",
+  "zh": "保存到当前打开的文件 (Ctrl+S)",
+  "fr": "Enregistrer dans le fichier ouvert (Ctrl+S)",
+  "de": "In geöffnete Datei speichern (Strg+S)",
+  "pt": "Salvar no arquivo aberto (Ctrl+S)",
+  "es": "Guardar en el archivo abierto (Ctrl+S)"
+ },
+ "Lưu thay đổi vào file đang mở?": {
+  "en": "Save changes to the open file?",
+  "lo": "ບັນທຶກການປ່ຽນແປງລົງໄຟລ໌ທີ່ເປີດຢູ່ບໍ?",
+  "th": "บันทึกการเปลี่ยนแปลงลงไฟล์ที่เปิดอยู่หรือไม่?",
+  "km": "រក្សាទុកការផ្លាស់ប្តូរទៅឯកសារដែលកំពុងបើកឬ?",
+  "zh": "将更改保存到当前打开的文件？",
+  "fr": "Enregistrer les modifications dans le fichier ouvert ?",
+  "de": "Änderungen in der geöffneten Datei speichern?",
+  "pt": "Salvar as alterações no arquivo aberto?",
+  "es": "¿Guardar los cambios en el archivo abierto?"
+ },
+ "Nội dung hiện tại sẽ được ghi đè lên file \"{name}\". Từ các lần lưu sau (Ctrl+S), ứng dụng lưu thẳng vào file này mà không hỏi lại.": {
+  "en": "The current content will overwrite the file \"{name}\". From later saves (Ctrl+S), the app saves directly to this file without asking again.",
+  "lo": "ເນື້ອຫາປັດຈຸບັນຈະຖືກຂຽນທັບໄຟລ໌ \"{name}\". ການບັນທຶກຕໍ່ໄປ (Ctrl+S) ແອັບຈະບັນທຶກລົງໄຟລ໌ນີ້ໂດຍກົງ ໂດຍບໍ່ຖາມອີກ.",
+  "th": "เนื้อหาปัจจุบันจะเขียนทับไฟล์ \"{name}\" การบันทึกครั้งต่อไป (Ctrl+S) แอปจะบันทึกลงไฟล์นี้โดยตรงโดยไม่ถามอีก",
+  "km": "មាតិកាបច្ចុប្បន្ននឹងសរសេរជាន់លើឯកសារ \"{name}\"។ ការរក្សាទុកលើកក្រោយ (Ctrl+S) កម្មវិធីនឹងរក្សាទុកទៅឯកសារនេះដោយផ្ទាល់ ដោយមិនសួរម្ដងទៀត។",
+  "zh": "当前内容将覆盖文件“{name}”。之后的保存 (Ctrl+S) 将直接写入此文件，不再询问。",
+  "fr": "Le contenu actuel écrasera le fichier « {name} ». Aux enregistrements suivants (Ctrl+S), l'application enregistrera directement dans ce fichier sans redemander.",
+  "de": "Der aktuelle Inhalt überschreibt die Datei „{name}“. Bei weiteren Speichervorgängen (Strg+S) wird direkt in diese Datei gespeichert, ohne erneut nachzufragen.",
+  "pt": "O conteúdo atual substituirá o arquivo \"{name}\". Nos próximos salvamentos (Ctrl+S), o aplicativo salvará diretamente neste arquivo sem perguntar novamente.",
+  "es": "El contenido actual sobrescribirá el archivo \"{name}\". En los siguientes guardados (Ctrl+S), la aplicación guardará directamente en este archivo sin volver a preguntar."
+ },
+ "Lưu & ghi đè": {
+  "en": "Save & overwrite",
+  "lo": "ບັນທຶກ ແລະ ຂຽນທັບ",
+  "th": "บันทึกและเขียนทับ",
+  "km": "រក្សាទុក និងសរសេរជាន់",
+  "zh": "保存并覆盖",
+  "fr": "Enregistrer et écraser",
+  "de": "Speichern und überschreiben",
+  "pt": "Salvar e substituir",
+  "es": "Guardar y sobrescribir"
+ },
+ "Đã lưu vào file \"{name}\"": {
+  "en": "Saved to file \"{name}\"",
+  "lo": "ບັນທຶກລົງໄຟລ໌ \"{name}\" ແລ້ວ",
+  "th": "บันทึกลงไฟล์ \"{name}\" แล้ว",
+  "km": "បានរក្សាទុកទៅឯកសារ \"{name}\"",
+  "zh": "已保存到文件“{name}”",
+  "fr": "Enregistré dans le fichier « {name} »",
+  "de": "In Datei „{name}“ gespeichert",
+  "pt": "Salvo no arquivo \"{name}\"",
+  "es": "Guardado en el archivo \"{name}\""
+ },
+ "Không thể ghi vào file (quyền bị từ chối hoặc file đang bị khóa)": {
+  "en": "Cannot write to the file (permission denied or file is locked)",
+  "lo": "ບໍ່ສາມາດຂຽນລົງໄຟລ໌ໄດ້ (ຖືກປະຕິເສດສິດ ຫຼື ໄຟລ໌ຖືກລັອກ)",
+  "th": "ไม่สามารถเขียนลงไฟล์ได้ (ถูกปฏิเสธสิทธิ์หรือไฟล์ถูกล็อก)",
+  "km": "មិនអាចសរសេរទៅឯកសារបានទេ (ត្រូវបានបដិសេធការអនុញ្ញាត ឬឯកសារត្រូវបានចាក់សោ)",
+  "zh": "无法写入文件（权限被拒绝或文件被锁定）",
+  "fr": "Impossible d'écrire dans le fichier (autorisation refusée ou fichier verrouillé)",
+  "de": "Schreiben in die Datei nicht möglich (Berechtigung verweigert oder Datei gesperrt)",
+  "pt": "Não foi possível gravar no arquivo (permissão negada ou arquivo bloqueado)",
+  "es": "No se puede escribir en el archivo (permiso denegado o archivo bloqueado)"
+ },
+ "Điểm bắt đầu của cung": {
+  "en": "Arc start point",
+  "lo": "ຈຸດເລີ່ມຕົ້ນຂອງວົງໂຄ້ງ",
+  "th": "จุดเริ่มต้นของส่วนโค้ง",
+  "km": "ចំណុចចាប់ផ្តើមនៃធ្នូ",
+  "zh": "弧起点",
+  "fr": "Point de départ de l'arc",
+  "de": "Startpunkt des Bogens",
+  "pt": "Ponto inicial do arco",
+  "es": "Punto inicial del arco"
+ },
+ "Điểm kết thúc của cung (đầu mũi tên)": {
+  "en": "Arc end point (arrowhead)",
+  "lo": "ຈຸດສິ້ນສຸດຂອງວົງໂຄ້ງ (ຫົວລູກສອນ)",
+  "th": "จุดสิ้นสุดของส่วนโค้ง (หัวลูกศร)",
+  "km": "ចំណុចបញ្ចប់នៃធ្នូ (ក្បាលព្រួញ)",
+  "zh": "弧终点（箭头）",
+  "fr": "Point d'arrivée de l'arc (pointe)",
+  "de": "Endpunkt des Bogens (Pfeilspitze)",
+  "pt": "Ponto final do arco (ponta da seta)",
+  "es": "Punto final del arco (punta de flecha)"
+ },
+ "Kích thước cung (to / nhỏ)": {
+  "en": "Arc size (larger / smaller)",
+  "lo": "ຂະໜາດວົງໂຄ້ງ (ໃຫຍ່ / ນ້ອຍ)",
+  "th": "ขนาดส่วนโค้ง (ใหญ่ / เล็ก)",
+  "km": "ទំហំធ្នូ (ធំ / តូច)",
+  "zh": "弧大小（放大/缩小）",
+  "fr": "Taille de l'arc (plus grand / plus petit)",
+  "de": "Bogengröße (größer / kleiner)",
+  "pt": "Tamanho do arco (maior / menor)",
+  "es": "Tamaño del arco (mayor / menor)"
+ },
+ "Trình duyệt này không cho ghi thẳng vào file đang mở — đã tải về một bản sao ({ext})": {
+  "en": "This browser cannot write directly to the open file — a copy ({ext}) was downloaded instead",
+  "lo": "ບຣາວເຊີນີ້ບໍ່ສາມາດຂຽນລົງໄຟລ໌ທີ່ເປີດຢູ່ໂດຍກົງ — ໄດ້ດາວໂຫຼດສຳເນົາ ({ext}) ແທນ",
+  "th": "เบราว์เซอร์นี้เขียนลงไฟล์ที่เปิดอยู่โดยตรงไม่ได้ — ดาวน์โหลดสำเนา ({ext}) แทนแล้ว",
+  "km": "កម្មវិធីរុករកនេះមិនអាចសរសេរទៅឯកសារដែលកំពុងបើកដោយផ្ទាល់បានទេ — បានទាញយកច្បាប់ចម្លង ({ext}) ជំនួស",
+  "zh": "此浏览器无法直接写入已打开的文件 — 已改为下载一份副本 ({ext})",
+  "fr": "Ce navigateur ne peut pas écrire directement dans le fichier ouvert — une copie ({ext}) a été téléchargée",
+  "de": "Dieser Browser kann nicht direkt in die geöffnete Datei schreiben — stattdessen wurde eine Kopie ({ext}) heruntergeladen",
+  "pt": "Este navegador não consegue gravar diretamente no arquivo aberto — uma cópia ({ext}) foi baixada",
+  "es": "Este navegador no puede escribir directamente en el archivo abierto — se descargó una copia ({ext})"
  }
 };
   const dict = window.MLAS_I18N_DICT = window.MLAS_I18N_DICT || {};

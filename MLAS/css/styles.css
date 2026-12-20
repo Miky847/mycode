@@ -322,3 +322,13 @@ body.dark-theme .anb-colorbtn { border-color: #8aa0c4 !important; }
 /* ===== Toàn màn hình / ẩn thanh công cụ ===== */
 body.anb-hidebars header, body.anb-hidebars #quick-action-bar { display: none !important; }
 body.anb-hidebars #anb-dock { top: 6px; }
+
+/* ===== Giao diện tối: ô nhập / hộp chọn (Font, cỡ chữ, tìm kiếm…) có nền tối, chữ sáng ===== */
+body.dark-theme input:not([type="checkbox"]):not([type="radio"]):not([type="color"]):not([type="range"]):not([type="file"]):not([type="button"]):not(.bg-transparent),
+body.dark-theme select:not(.bg-transparent), body.dark-theme textarea:not(.bg-transparent) {
+  background-color: #1f2b3f; color: var(--text-primary); border-color: #4b5e7e;
+}
+body.dark-theme input::placeholder, body.dark-theme textarea::placeholder { color: #8da0bf; opacity: 1; }
+body.dark-theme input:focus, body.dark-theme select:focus, body.dark-theme textarea:focus { outline: 2px solid rgba(96,165,250,.6); outline-offset: 0; }
+body.dark-theme #object-font-family, body.dark-theme #object-font-size { background-color: #1f2b3f !important; color: #f3f6fb !important; border-color: #5a6f93 !important; }
+body.dark-theme #object-font-controls > span { opacity: .85; }

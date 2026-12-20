@@ -613,6 +613,7 @@
       <button type="button" data-act="legR" title="Bật/tắt Thông tin sơ đồ (góc dưới phải)">◨</button>
       <button type="button" data-act="copy" title="Sao chép (Ctrl+C)">⧉</button>
       <button type="button" data-act="paste" title="Dán (Ctrl+V) — cả từ dự án khác">📥</button>
+      <button type="button" data-act="save" title="Lưu vào file đang mở (Ctrl+S)">💾</button>
       <button type="button" data-act="full" title="Toàn màn hình (tự xoay ngang; thoát sẽ xoay dọc)">⛶</button>
       <button type="button" data-act="bars" title="Ẩn/hiện thanh công cụ">☰</button>`;
     host.appendChild(d);
@@ -622,6 +623,7 @@
       if (act === 'multi') return window.anbToggleMulti();
       if (act === 'copy') return window.anbCopySelection();
       if (act === 'paste') return window.anbPasteClipboard();
+      if (act === 'save') return window.anbSaveToCurrentFile();
       if (act === 'full') return window.anbToggleFullscreen();
       if (act === 'bars') return window.anbToggleBars();
       pushHistory(); const dg = diag();
@@ -933,10 +935,19 @@
       add('tail', A('tailX', -0.45) * hw, A('tailY', 1) * hh, 'Vị trí và độ dài đuôi', (x, y) => ({ tailX: clampN(x / hw, -0.95, 0.65), tailY: clampN(y / hh, 0.7, 2.2) }));
     } else if ((shape === 'arcArrow' || shape === 'semiArcArrow') && typeof arcArrowGeom === 'function') {
       const g = arcArrowGeom(hw, hh, on ? e.adj : null);
-      add('b', 0, g.cy - g.b - g.wS, 'Độ cong (chiều cao cung)', (x, y) => ({ b: clampN((g.cy - y - g.wS) / hh, 0.2, 2.8) }));
-      add('a', -g.a, g.cy, 'Độ rộng cung', (x) => ({ a: clampN(Math.abs(x) / hw, 0.2, 1.2) }));
-      const iS = Math.round(g.N * 0.18), pS = g.off(iS, g.wS, 1);
-      add('wS', pS[0], pS[1], 'Độ dày thân mũi tên', (x, y) => ({ wS: clampN(((x - g.pts[iS][0]) * g.nrm[iS][0] + (y - g.pts[iS][1]) * g.nrm[iS][1]) / hh, 0.03, 0.5) }));
+      const tsd = A('ts', 180), ted = A('te', 0);
+      const angOf = (x, y) => Math.atan2((g.cy - y) / g.b, x / g.a) * 180 / Math.PI; // góc tham số trên elip
+      // Điểm bắt đầu / kết thúc của cung → đổi độ dài (độ lớn góc quét), ví dụ 1/4 hoặc 1/2 vòng tròn
+      add('ts', g.pts[0][0], g.pts[0][1], 'Điểm bắt đầu của cung', (x, y) => ({ ts: clampN(((angOf(x, y) - ted) % 360 + 360) % 360 + ted, ted + 15, ted + 345) }));
+      add('te', g.pts[g.N][0], g.pts[g.N][1], 'Điểm kết thúc của cung (đầu mũi tên)', (x, y) => ({ te: clampN(tsd - (((tsd - angOf(x, y)) % 360 + 360) % 360), tsd - 345, tsd - 15) }));
+      // Giữa cung: phía trong = độ dày, phía ngoài = kích thước cung
+      const iM = Math.round(g.N / 2), c0 = g.pts[iM], n0 = g.nrm[iM], pad = Math.max(10, hh * 0.18);
+      add('wS', c0[0] + n0[0] * (g.wS + pad), c0[1] + n0[1] * (g.wS + pad), 'Độ dày thân mũi tên',
+        (x, y) => ({ wS: clampN(((x - c0[0]) * n0[0] + (y - c0[1]) * n0[1] - pad) / hh, 0.03, 0.5) }));
+      add('r', c0[0] - n0[0] * (g.wS + pad), c0[1] - n0[1] * (g.wS + pad), 'Kích thước cung (to / nhỏ)', (x, y, ctx) => {
+        const k = Math.hypot(x, y - g.cy) / (Math.hypot(ctx.h0.x, ctx.h0.y - g.cy) || 1);
+        return { a: clampN(ctx.a0 * k, 0.15, 2), b: clampN(ctx.b0 * k, 0.2, 4) };
+      });
       const pH = g.off(g.m, g.wH, 1);
       add('wH', pH[0], pH[1], 'Kích thước đầu mũi tên', (x, y) => ({ wH: clampN(((x - g.pts[g.m][0]) * g.nrm[g.m][0] + (y - g.pts[g.m][1]) * g.nrm[g.m][1]) / hh, 0.1, 0.9) }));
     }
@@ -954,14 +965,15 @@
     if (!e || !host) return;
     const specs = adjSpecs(e); if (!specs.length) return;
     const u = clampN(1 / (state.viewport && state.viewport.scale || 1), 0.8, 3.5);
+    const coarse = window.matchMedia('(pointer: coarse)').matches || isMobile();
     specs.forEach((sp) => {
       const p = entToWorld(e, sp.x, sp.y);
       const g = document.createElementNS(NS, 'g');
       g.setAttribute('data-adj-key', sp.k); g.setAttribute('data-adj-eid', e.id); g.setAttribute('class', 'anb-adj');
       g.style.pointerEvents = 'all'; g.style.cursor = 'move';
       const hit = document.createElementNS(NS, 'circle');
-      hit.setAttribute('cx', p.x); hit.setAttribute('cy', p.y); hit.setAttribute('r', 16 * u); hit.setAttribute('fill', 'transparent');
-      const d = 8 * u;
+      hit.setAttribute('cx', p.x); hit.setAttribute('cy', p.y); hit.setAttribute('r', (coarse ? 28 : 16) * u); hit.setAttribute('fill', 'transparent');
+      const d = (coarse ? 11 : 8) * u;
       const dia = document.createElementNS(NS, 'polygon');
       dia.setAttribute('points', `${p.x},${p.y - d} ${p.x + d},${p.y} ${p.x},${p.y + d} ${p.x - d},${p.y}`);
       dia.setAttribute('fill', '#f59e0b'); dia.setAttribute('stroke', '#ffffff'); dia.setAttribute('stroke-width', 2 * u);
@@ -969,9 +981,17 @@
       g.append(t, hit, dia); host.appendChild(g);
     });
   }
+  function refreshAdjHandles() {
+    const host = $('layer-overlays'); if (!host) return;
+    host.querySelectorAll('.anb-adj').forEach((n) => n.remove());
+    addAdjHandles();
+  }
   (function wrapOverlaysForAdj() {
     const rO2 = renderOverlays;
     renderOverlays = function () { rO2.apply(this, arguments); try { addAdjHandles(); } catch (e) { console.warn(e); } };
+    // Kéo/xoay/đổi cỡ thực thể chỉ vẽ lại thực thể → vẽ lại tay nắm để chúng đi theo hình
+    const rE3 = renderEntities;
+    renderEntities = function () { const r2 = rE3.apply(this, arguments); try { refreshAdjHandles(); } catch (e) { console.warn(e); } return r2; };
   })();
   let adjDrag = null;
   function bindAdjDrag() {
@@ -979,21 +999,31 @@
     svg.addEventListener('pointerdown', (ev) => {
       const h = ev.target.closest && ev.target.closest('[data-adj-key]'); if (!h) return;
       const e = state.entities.find((x) => x.id === h.getAttribute('data-adj-eid')); if (!e) return;
+      const sp = adjSpecs(e).find((q) => q.k === h.getAttribute('data-adj-key')); if (!sp) return;
       ev.preventDefault(); ev.stopPropagation();
-      pushHistory();
-      adjDrag = { id: e.id, k: h.getAttribute('data-adj-key') };
+      const wpt = clientToCanvas(ev.clientX, ev.clientY), lp = entToLocal(e, wpt.x, wpt.y);
+      const on = !!(e.adj && e.adjShape === e.shape);
+      adjDrag = {
+        id: e.id, k: sp.k, x0: ev.clientX, y0: ev.clientY, started: false, touch: ev.pointerType === 'touch',
+        grab: { x: lp.x - sp.x, y: lp.y - sp.y },                       // lệch giữa ngón/chuột và tâm tay nắm → không bị "nhảy"
+        ctx: { h0: { x: sp.x, y: sp.y }, a0: on && Number.isFinite(Number(e.adj.a)) ? Number(e.adj.a) : 0.75, b0: on && Number.isFinite(Number(e.adj.b)) ? Number(e.adj.b) : 1.4 }
+      };
       try { svg.setPointerCapture(ev.pointerId); } catch (_) { /* bỏ qua */ }
     }, true);
     window.addEventListener('pointermove', (ev) => {
       if (!adjDrag) return;
+      if (!adjDrag.started) {                                           // chạm nhẹ / rung tay chưa tính là chỉnh
+        if (Math.hypot(ev.clientX - adjDrag.x0, ev.clientY - adjDrag.y0) < (adjDrag.touch ? 8 : 3)) return;
+        adjDrag.started = true; pushHistory();
+      }
       const e = state.entities.find((x) => x.id === adjDrag.id); if (!e) return;
       const sp = adjSpecs(e).find((q) => q.k === adjDrag.k); if (!sp) return;
       const wpt = clientToCanvas(ev.clientX, ev.clientY), lp = entToLocal(e, wpt.x, wpt.y);
       if (e.adjShape !== e.shape || !e.adj) { e.adj = {}; e.adjShape = e.shape; }
-      Object.assign(e.adj, sp.set(lp.x, lp.y));
+      Object.assign(e.adj, sp.set(lp.x - adjDrag.grab.x, lp.y - adjDrag.grab.y, adjDrag.ctx));
       renderEntities(); renderLinks(); renderOverlays();
     }, true);
-    const end = () => { if (!adjDrag) return; adjDrag = null; renderAll(); scheduleAutosave(); };
+    const end = () => { if (!adjDrag) return; const did = adjDrag.started; adjDrag = null; if (did) { renderAll(); scheduleAutosave(); } };
     window.addEventListener('pointerup', end, true); window.addEventListener('pointercancel', end, true);
   }
   window.anbResetAdj = function () {
@@ -1133,6 +1163,109 @@
   }
   document.addEventListener('fullscreenchange', onFsChange);
   document.addEventListener('webkitfullscreenchange', onFsChange);
+
+
+  /* ======================================================================
+   * 16. LƯU THẲNG VÀO FILE ĐANG MỞ (File System Access API; hỏi xác nhận lần đầu)
+   * ==================================================================== */
+  window.anbMarkSaved = () => { lastExport = Date.now(); };
+  async function ensureWritePermission(h) {
+    try {
+      const o = { mode: 'readwrite' };
+      if (h.queryPermission && (await h.queryPermission(o)) === 'granted') return true;
+      if (h.requestPermission) return (await h.requestPermission(o)) === 'granted';
+    } catch (_) { /* bỏ qua */ }
+    return true;
+  }
+  const XLSX_MIME = 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet';
+  // Định dạng lưu: theo đuôi file đang gắn; chưa có file → theo định dạng đã mở gần nhất; mặc định EXCEL
+  function saveFormat() {
+    const h = window.anbCurrentFileHandle;
+    if (h && h.name) return /\.json$/i.test(h.name) ? 'json' : 'xlsx';
+    return window.anbFileFormat === 'json' ? 'json' : 'xlsx';
+  }
+  function buildSavePayload(kind) {
+    if (kind === 'json') {
+      return { blob: new Blob([JSON.stringify(getProjectSnapshot(), null, 2)], { type: 'application/json' }), filename: `${getSafeFileName()}.json`, ext: '.json' };
+    }
+    const { wb, filename } = buildExcelProjectWorkbook();
+    const arr = XLSX.write(wb, { bookType: 'xlsx', type: 'array', compression: true });
+    return { blob: new Blob([arr], { type: XLSX_MIME }), filename, ext: '.xlsx' };
+  }
+  window.anbSaveToCurrentFile = async function () {
+    try { closeAllMenus(); } catch (_) { /* bỏ qua */ }
+    const kind = saveFormat();
+    let pay;
+    try { pay = buildSavePayload(kind); } catch (e) { console.warn(e); return toast('Không thể ghi vào file (quyền bị từ chối hoặc file đang bị khóa)'); }
+    let h = window.anbCurrentFileHandle;
+    if (!h) {
+      if (typeof window.showSaveFilePicker !== 'function') {
+        // Android / iOS / Firefox: trình duyệt không cho ghi thẳng vào file → tải về bản sao cùng định dạng
+        const url = URL.createObjectURL(pay.blob);
+        triggerDownload(url, pay.filename); setTimeout(() => URL.revokeObjectURL(url), 3000);
+        window.anbMarkSaved(); toast(fmt('Trình duyệt này không cho ghi thẳng vào file đang mở — đã tải về một bản sao ({ext})', { ext: pay.ext }));
+        return;
+      }
+      const types = kind === 'json'
+        ? [{ description: 'My LinkBoard Analyst Studio (MLAS) project', accept: { 'application/json': ['.json'] } }]
+        : [{ description: 'MLAS project (Excel)', accept: { [XLSX_MIME]: ['.xlsx'] } }];
+      try { h = await window.showSaveFilePicker({ suggestedName: pay.filename, types }); }
+      catch (err) { if (err && err.name === 'AbortError') return; toast('Không thể ghi vào file (quyền bị từ chối hoặc file đang bị khóa)'); return; }
+      window.anbCurrentFileHandle = h; window.anbFileNeedsConfirm = false; // người dùng vừa tự chọn file
+      window.anbFileFormat = /\.json$/i.test(h.name) ? 'json' : 'xlsx';
+    } else if (window.anbFileNeedsConfirm) {
+      const ok = await confirmBox({
+        title: 'Lưu thay đổi vào file đang mở?',
+        body: [fmt('Nội dung hiện tại sẽ được ghi đè lên file "{name}". Từ các lần lưu sau (Ctrl+S), ứng dụng lưu thẳng vào file này mà không hỏi lại.', { name: h.name })],
+        ok: 'Lưu & ghi đè', cancel: 'Hủy', danger: false
+      });
+      if (!ok) return;
+      window.anbFileNeedsConfirm = false;
+    }
+    try {
+      if (!(await ensureWritePermission(h))) return toast('Không thể ghi vào file (quyền bị từ chối hoặc file đang bị khóa)');
+      const wr = await h.createWritable();
+      await wr.write(pay.blob);
+      await wr.close();
+      window.anbMarkSaved();
+      toast(fmt('Đã lưu vào file "{name}"', { name: h.name }));
+    } catch (e) { console.warn(e); toast('Không thể ghi vào file (quyền bị từ chối hoặc file đang bị khóa)'); }
+  };
+  // Đổi sang dự án khác (mẫu mới, xóa sơ đồ, mở Excel) → bỏ file đang gắn để không ghi đè nhầm file cũ
+  ['loadTemplate', 'clearDiagramConfirm', 'handleExcelProjectFileUpload'].forEach((fn) => {
+    if (typeof window[fn] !== 'function') return;
+    const o = window[fn];
+    window[fn] = function () {
+      window.anbCurrentFileHandle = null;
+      window.anbFileFormat = fn === 'handleExcelProjectFileUpload' ? 'xlsx' : null; // mở Excel → lưu Excel; dự án mới → mặc định Excel
+      return o.apply(this, arguments);
+    };
+  });
+  // Mở dự án Excel bằng hộp chọn file hệ thống (nếu có) để về sau lưu thẳng vào đúng file .xlsx đó
+  if (typeof window.triggerExcelProjectImport === 'function') {
+    const origXlsxOpen = window.triggerExcelProjectImport;
+    window.triggerExcelProjectImport = async function () {
+      if (typeof window.showOpenFilePicker === 'function') {
+        try {
+          try { closeAllMenus(); } catch (_) { /* bỏ qua */ }
+          const [h] = await window.showOpenFilePicker({ multiple: false, types: [{ description: 'MLAS project (Excel)', accept: { [XLSX_MIME]: ['.xlsx'], 'application/vnd.ms-excel': ['.xls'] } }] });
+          if (!h) return;
+          const file = await h.getFile();
+          window.handleExcelProjectFileUpload({ target: { files: [file], value: '' } });
+          if (/\.xlsx$/i.test(h.name)) { window.anbCurrentFileHandle = h; window.anbFileNeedsConfirm = true; } // .xls cũ: không ghi đè, sẽ hỏi chọn file mới
+          window.anbFileFormat = 'xlsx';
+          return;
+        } catch (err) { if (err && err.name === 'AbortError') return; console.warn('Hộp chọn file Excel không dùng được, chuyển sang ô chọn file thường.', err); }
+      }
+      return origXlsxOpen.apply(this, arguments);
+    };
+  }
+  window.addEventListener('keydown', (e) => {
+    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === 's') {
+      if (anyModalOpen() || isTyping()) return;
+      e.preventDefault(); window.anbSaveToCurrentFile();
+    }
+  }, true);
 
   /* ======================================================================
    * KHỞI TẠO

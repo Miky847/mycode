@@ -126,6 +126,8 @@
           const writable = await handle.createWritable();
           await writable.write(new Blob([payload], { type: 'application/json' }));
           await writable.close();
+          window.anbCurrentFileHandle = handle; window.anbFileNeedsConfirm = false; window.anbFileFormat = 'json'; // file này do người dùng tự chọn nên không cần hỏi lại
+          if (window.anbMarkSaved) window.anbMarkSaved();
           showToast('Đã lưu dự án vào file');
           return;
         } catch (err) {
@@ -150,6 +152,7 @@
           if (!handle) return;
           const file = await handle.getFile();
           handleJSONFileObject(file);
+          window.anbCurrentFileHandle = handle; window.anbFileNeedsConfirm = true; // cho phép "Lưu vào file đang mở" (hỏi xác nhận lần đầu)
           return;
         } catch (err) {
           if (err?.name === 'AbortError') return;
@@ -160,6 +163,8 @@
     }
     function handleJSONFileObject(file) {
       if (!file) return;
+      window.anbFileFormat = 'json'; // mở file JSON → lần lưu sau cũng là JSON
+      window.anbCurrentFileHandle = null; // mở bằng đường khác (ô chọn file thường) → chưa có file để ghi đè trực tiếp
       if (file.size > 50 * 1024 * 1024) return showToast('File vượt quá giới hạn 50 MB.');
       const reader = new FileReader();
       reader.onload = (e) => applyImportedProjectText(e.target.result);

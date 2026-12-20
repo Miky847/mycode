@@ -76,3 +76,15 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Chụm 2 ngón** để thu/phóng và kéo 2 ngón để di chuyển canvas (cảm ứng).
 - **Toàn màn hình**: nút ⛶ (tự khóa xoay ngang khi bật, xoay dọc khi thoát; cần Android Chrome — iOS Safari không hỗ trợ) và ☰ ẩn/hiện thanh công cụ (tự ẩn khi toàn màn hình trên điện thoại).
 - **Giao diện tối**: bổ sung nền/chữ/viền cho các lớp Tailwind sáng (indigo, sky, slate, blue-100, …) để thanh công cụ, menu, nút không còn chữ sáng trên nền sáng.
+
+## v21: tay nắm bám theo hình, cung 1/4–nhiều vòng, thao tác cảm ứng, lưu vào file đang mở
+- **Tay nắm đi theo hình** khi di chuyển, xoay, lật, đổi cỡ (vẽ lại cùng lúc với thực thể).
+- **Mũi tên cong có góc đầu/cuối** (`entity.adj.ts`, `entity.adj.te`, độ; mặc định 180° → 0° = nửa vòng): kéo điểm bắt đầu/kết thúc để có cung 1/4, 3/4… Tay nắm giữa cung: phía trong = độ dày thân, phía ngoài = kích thước cung (to/nhỏ); tay nắm ở chân đầu mũi tên = kích thước đầu.
+- **Cảm ứng**: vùng chạm tay nắm lớn hơn, chạm nhẹ/rung tay (< 8 px) không thay đổi và không ghi lịch sử, giá trị không "nhảy" khi bắt đầu kéo (bù lệch giữa ngón tay và tâm tay nắm).
+- **Lưu vào file đang mở** (💾 trong dock, mục "Lưu vào file đang mở" trong menu File, Ctrl+S): dùng File System Access API (Chrome/Edge trên máy tính). File mở bằng "Mở file dự án (.json)" hoặc vừa "Lưu file dự án" được ghi trực tiếp; lần đầu hỏi xác nhận, các lần sau lưu thẳng. Trình duyệt không hỗ trợ (Android Chrome, iOS, Firefox) → tải về bản sao `.json`. Nạp mẫu/xóa sơ đồ/mở Excel sẽ bỏ gắn file để không ghi đè nhầm.
+
+## v22: lưu theo định dạng file đã mở (mặc định Excel) + ô nhập giao diện tối
+- **Lưu dự án** (💾 / Ctrl+S / menu File → "Lưu vào file đang mở"): dự án mới → mặc định **Excel (.xlsx)**; mở file JSON → lưu **JSON**; mở file Excel (.xlsx) → lưu **Excel**. Định dạng lấy theo đuôi của file đang gắn; nạp mẫu/xóa sơ đồ → quay về mặc định Excel. File `.xls` cũ không bị ghi đè (sẽ hỏi chọn file `.xlsx` mới).
+- Mở dự án Excel giờ dùng hộp chọn file hệ thống (Chrome/Edge máy tính) để lưu thẳng lại đúng file; các trình duyệt khác tải về bản sao cùng định dạng.
+- `buildExcelProjectWorkbook()` (io-excel.js) tách riêng khỏi `exportExcelProject()` để dùng chung cho lưu trực tiếp.
+- Giao diện tối: mọi ô nhập / hộp chọn / vùng soạn thảo có nền tối + chữ sáng (kể cả Font và cỡ chữ trên thanh công cụ).

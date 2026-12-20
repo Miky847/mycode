@@ -304,9 +304,11 @@
     function arcArrowGeom(hw, hh, adj) {
       const A = (k, d) => (adj && Number.isFinite(Number(adj[k])) ? Number(adj[k]) : d);
       const a = hw * A('a', 0.75), cy = hh * 0.6, b = hh * A('b', 1.4);
+      // Góc đầu/cuối của cung (độ): ts → te giảm dần (đi qua phía trên). Mặc định 180° → 0° = nửa elip như cũ.
+      const tsr = A('ts', 180) * Math.PI / 180, ter = A('te', 0) * Math.PI / 180;
       const N = 64, pts = [], len = [0];
       for (let i = 0; i <= N; i++) {
-        const t = Math.PI * (1 - i / N);
+        const t = tsr + (ter - tsr) * i / N;
         pts.push([a * Math.cos(t), cy - b * Math.sin(t)]);
         if (i > 0) len.push(len[i - 1] + Math.hypot(pts[i][0] - pts[i - 1][0], pts[i][1] - pts[i - 1][1]));
       }
