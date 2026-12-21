@@ -96,3 +96,10 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
   - Kiểu che: bôi đen ████ / chấm •••• / nhãn ẩn danh (Người A, Địa điểm 1, SĐT 1…, theo ngôn ngữ giao diện). Cấu hình lưu ở localStorage (`anb_redact_cfg`).
   - Ghi đè từng đối tượng: menu chuột phải → *Che thông tin: tự động / luôn che / không che* (`entity.redact`).
   - Giới hạn: chỉ che trên canvas và file ảnh/PDF/SVG; các bảng bên (chứng cứ, phân tích, danh sách) và hộp sửa vẫn hiện dữ liệu gốc; tên người chưa có thực thể tương ứng thì không tự nhận ra được (dùng "luôn che").
+
+## v24: Che thông tin đa ngôn ngữ
+- **Nhãn dòng phụ đề** ("Tên trường: giá trị") nhận diện bằng từ khóa của 10 ngôn ngữ: vi, en, fr, de, es, pt, zh, th, lo, km — ví dụ ID / Passport / Phone / Address / Date of birth, Passeport / Téléphone / Adresse, Personalausweis / Handy / Anschrift, DNI / Teléfono / Dirección, CPF / Celular / Endereço, 身份证 / 护照 / 手机 / 地址, บัตรประชาชน / โทร / ที่อยู่, ເລກບັດ / ໂທລະສັບ / ທີ່ຢູ່, អត្តសញ្ញាណ / ទូរស័ព្ទ / អាសយដ្ឋាន… Từ khóa Latin so khớp theo ranh giới từ (đã bỏ dấu); chữ Hán/Thái/Lào/Khmer so khớp theo chuỗi con.
+- **Mẫu số quốc tế**: điện thoại (Mỹ, Brazil, Pháp, Đức, Trung Quốc, Thái, Lào, Campuchia, quốc tế +…), SSN, CCCD Trung Quốc 18 số, CPF/CNPJ, DNI/NIE, IBAN, hộ chiếu dạng chữ+số.
+- **Tên viết liền** (Thái, Lào, Khmer, Hán, Kana) được che không cần ranh giới từ.
+- Nhãn ẩn danh (Người A, Địa điểm 1…) theo ngôn ngữ giao diện. Số tiền (100.000.000), ngày tháng, số đo không bị che nhầm.
+- Ngôn ngữ chưa có từ khóa nhãn (Nga, Ả Rập, Nhật, Hàn…): số/GPS/email/URL vẫn che theo mẫu và tên đã biết vẫn che; chỉ riêng nhãn tự do cần dùng "luôn che".

@@ -56,22 +56,83 @@
     ['social', /(?:https?:\/\/|www\.)[^\s<>"')]+|(?:facebook|fb|zalo|tiktok|instagram|twitter|telegram|youtube|linkedin)\.[a-z]{2,}\/?[^\s<>"')]*|(?:t|wa)\.me\/[^\s<>"')]*/gi],
     ['social', /(?<![\w@])@[A-Za-z0-9_.]{3,}/g],
     ['phone', /(?<![\w.])(?:\+?84|0)(?:[\s.-]?[\dxX*]){9,10}(?![\dxX*])|(?<![\w])\+\d{1,3}(?:[\s.-]?\d){7,12}(?!\d)/g],
+    // Số điện thoại các nước (Mỹ/Brazil/Pháp/Đức/Trung Quốc/Thái/Lào/Campuchia…)
+    ['phone', /(?<![\w.])(?:\(\d{2,4}\)|0\d{1,3})[\s-]?\d{3,4}[\s-]\d{3,4}(?:[\s-]\d{2,4})?(?!\d)/g],
+    ['phone', /(?<![\w.])\(\d{2}\)\s?9?\d{4}[\s-]\d{4}(?!\d)/g],
+    ['phone', /(?<![\w.])0\d(?:[\s.-]\d{2}){4}(?!\d)/g],
+    ['phone', /(?<![\w.])0\d{2,4}[\s/-]\d{6,10}(?!\d)/g],
+    ['phone', /(?<![\w.])1[3-9]\d[\s-]?\d{4}[\s-]?\d{4}(?!\d)/g],
+    ['phone', /(?<![\w.])[2-9]\d{2}-\d{3}-\d{4}(?!\d)/g],
+    // Giấy tờ / tài khoản nước ngoài
+    ['bank', /(?<!\d)\d{3}-\d{2}-\d{4}(?!\d)/g],                                              // SSN (Mỹ)
+    ['bank', /(?<!\d)\d{17}[\dXx](?!\w)/g],                                                    // CCCD Trung Quốc (18)
+    ['bank', /(?<!\d)\d{3}\.\d{3}\.\d{3}-\d{2}(?!\d)|(?<!\d)\d{2}\.\d{3}\.\d{3}\/\d{4}-\d{2}(?!\d)/g], // CPF/CNPJ (Brazil)
+    ['bank', /(?<![\w])(?:\d{8}|[XYZ]\d{7})[A-Z](?![\w])/g],                                  // DNI/NIE (Tây Ban Nha)
+    ['bank', /(?<![\w])[A-Z]{2}\d{2}(?: ?[A-Z0-9]{4}){2,7}(?: ?[A-Z0-9]{1,4})?(?![\w])/g],   // IBAN
+    ['bank', /(?<![\w])[A-Z]{1,2}\d{6,9}(?!\w)/g],                                             // hộ chiếu / giấy tờ dạng chữ+số
     ['bank', /(?<![\w])\d{2}[A-ZĐ]{1,2}[-\s]?\d{3,5}(?:[.-]?\d{2})?(?![\w])/g],            // biển số xe
     ['bank', /(?<![\w])\d{4,}[xX*]{2,}(?!\w)|(?<![\w])[xX*]{2,}\d{4,}(?!\w)/g],           // số đã che một phần (00108500xxxx)
     ['bank', /(?<![\d.])\d{9,19}(?!\d)/g],                                                    // số tài khoản / giấy tờ
     ['bank', /(?<!\d)(?:\d{3,5}[ -]){2,4}\d{3,5}(?!\d)/g]                                    // số nhóm 4-4-4
   ];
-  // Nhãn "Tên trường: giá trị" trong phụ đề → loại thông tin
-  const LABEL_RULES = [
-    [/cccd|cmnd|cmt|can cuoc|ho chieu|passport|\bmst\b|ma so thue|bien so|\bbks\b|giay to|so giay|\bstk\b|so tai khoan|tai khoan|account|iban|swift|the atm|so the/, 'bank'],
-    [/\bsdt\b|dien thoai|phone|\btel\b|hotline|zalo|viber|whatsapp|so may/, 'phone'],
-    [/e-?mail|facebook|\bfb\b|tiktok|instagram|telegram|twitter|youtube|website|\bweb\b|\blink\b|\burl\b|mang xa hoi/, 'social'],
-    [/toa do|\bgps\b|kinh do|vi do|\blat\b|\blng\b/, 'gps'],
-    [/dia chi|noi o|noi cu tru|que quan|thuong tru|tam tru|dia diem|dia danh|phuong|\bxa\b|quan\/huyen|tinh\/tp/, 'place'],
-    [/cong ty|to chuc|doanh nghiep|don vi cong tac|co quan/, 'org'],
-    [/ho ten|\bten\b|bi danh|biet danh|nickname|ngay sinh|nam sinh|\bsinh\b|quoc tich|nguoi dai dien|chu tai khoan|chu so huu|chu xe|nguoi lien he|dai dien/, 'person']
-  ];
-  const labelKind = (label) => { const s = stripDia(label); for (const [rx, k] of LABEL_RULES) if (rx.test(s)) return k; return null; };
+  // Nhãn "Tên trường: giá trị" trong phụ đề → loại thông tin (đa ngôn ngữ: vi, en, fr, de, es, pt, zh, th, lo, km)
+  // Thứ tự ưu tiên khi một nhãn khớp nhiều nhóm: giấy tờ/tài khoản → điện thoại → MXH/email → GPS → địa chỉ → tổ chức → tên người.
+  const LABEL_ORDER = ['bank', 'phone', 'social', 'gps', 'place', 'org', 'person'];
+  const LABEL_VI = {   // đã bỏ dấu, chữ thường
+    bank: /cccd|cmnd|cmt|can cuoc|ho chieu|passport|\bmst\b|ma so thue|bien so|\bbks\b|giay to|so giay|\bstk\b|so tai khoan|tai khoan|so the/,
+    phone: /\bsdt\b|dien thoai|so may|hotline|zalo|viber/,
+    social: /mang xa hoi|website|\bweb\b/,
+    gps: /toa do|kinh do|vi do/,
+    place: /dia chi|noi o|noi cu tru|que quan|thuong tru|tam tru|dia diem|dia danh|phuong|\bxa\b|quan\/huyen|tinh\/tp/,
+    org: /cong ty|to chuc|doanh nghiep|don vi cong tac|co quan/,
+    person: /ho ten|\bten\b|bi danh|biet danh|ngay sinh|nam sinh|\bsinh\b|quoc tich|nguoi dai dien|chu tai khoan|chu so huu|chu xe|nguoi lien he|dai dien/
+  };
+  // Từ khóa Latin (đã bỏ dấu; có ranh giới từ). Dấu '-' tùy chọn viết dưới dạng 'e-?mail'.
+  const LABEL_LAT = {
+    bank: ['id', 'id card', 'id no', 'id number', 'id num', 'national id', 'identity card', 'identity number', 'identification', 'passport', 'passport no', 'passport number', 'tax id', 'tax code', 'tax number', 'vat', 'tin', 'ssn', 'social security', 'nin',
+      'driver licen[cs]e', 'driving licen[cs]e', 'licen[cs]e plate', 'number plate', 'plate number', 'plate', 'account', 'account number', 'account no', 'acct', 'bank account', 'iban', 'swift', 'bic', 'routing', 'sort code', 'card number', 'card no', 'credit card', 'debit card',
+      'numero de passeport', 'passeport', 'carte d identite', 'carte nationale', 'cni', 'numero fiscal', 'numero de compte', 'compte', 'plaque', 'immatriculation',
+      'reisepass', 'personalausweis', 'ausweis', 'steuer-?id', 'steuernummer', 'kontonummer', 'konto', 'kennzeichen', 'nummernschild',
+      'passaporte', 'cpf', 'cnpj', 'rg', 'cnh', 'conta', 'placa', 'pasaporte', 'dni', 'nie', 'nif', 'cedula', 'documento', 'cuenta', 'matricula', 'tarjeta'],
+    phone: ['phone', 'phone number', 'phone no', 'mobile', 'mobile number', 'cell', 'cell phone', 'cellphone', 'telephone', 'tel', 'fax', 'contact number', 'whatsapp', 'signal', 'telephone', 'telefon', 'handy', 'mobil', 'rufnummer', 'portable', 'numero de telephone', 'telefone', 'celular', 'movil', 'telefono'],
+    social: ['e-?mail', 'mail', 'correo', 'courriel', 'facebook', 'fb', 'instagram', 'twitter', 'tiktok', 'linkedin', 'youtube', 'telegram', 'we-?chat', 'weixin', 'line id', 'qq', 'skype', 'snapchat', 'social', 'social media', 'username', 'user name', 'handle', 'link', 'url', 'website', 'web', 'site', 'profil', 'perfil', 'redes sociales', 'reseaux sociaux', 'soziale netzwerke'],
+    gps: ['coordinates?', 'gps', 'latitude', 'longitude', 'lat', 'lng', 'lon', 'coordonnees', 'koordinaten', 'breitengrad', 'langengrad', 'coordenadas'],
+    place: ['address', 'addr', 'residence', 'residential address', 'home address', 'hometown', 'birthplace', 'place of birth', 'place of residence', 'location', 'city', 'province', 'district', 'ward', 'street',
+      'adresse', 'domicile', 'lieu de naissance', 'lieu', 'anschrift', 'wohnort', 'geburtsort', 'standort', 'ort', 'endereco', 'local de nascimento', 'naturalidade', 'residencia', 'direccion', 'lugar de nacimiento', 'lugar', 'ubicacion'],
+    org: ['company', 'organi[sz]ation', 'employer', 'workplace', 'institution', 'agency', 'firm', 'business', 'entreprise', 'societe', 'organisme', 'employeur', 'unternehmen', 'firma', 'arbeitgeber', 'empresa', 'organizacao', 'organizacion', 'empleador', 'empregador'],
+    person: ['name', 'full name', 'first name', 'last name', 'surname', 'family name', 'given name', 'nickname', 'alias', 'aka', 'date of birth', 'dob', 'birthday', 'birth date', 'born', 'nationality', 'citizenship', 'owner', 'account holder', 'holder', 'contact', 'contact person', 'representative', 'father', 'mother', 'spouse', 'wife', 'husband', 'parent', 'guardian',
+      'nom', 'prenom', 'nom de famille', 'surnom', 'date de naissance', 'nationalite', 'proprietaire', 'titulaire', 'representant', 'pere', 'mere', 'conjoint',
+      'vorname', 'nachname', 'familienname', 'spitzname', 'geburtsdatum', 'staatsangehorigkeit', 'inhaber', 'kontaktperson', 'vater', 'mutter', 'ehepartner',
+      'nome', 'sobrenome', 'apelido', 'data de nascimento', 'nacionalidade', 'titular', 'responsavel', 'pai', 'mae', 'conjuge',
+      'nombre', 'apellido', 'apodo', 'fecha de nacimiento', 'nacionalidad', 'propietario', 'representante', 'padre', 'madre', 'esposo', 'esposa']
+  };
+  // Từ khóa chữ Hán / Thái / Lào / Khmer (không có khoảng trắng giữa từ → so khớp theo chuỗi con)
+  const LABEL_NON = {
+    bank: ['身份证', '证件', '护照', '税号', '账号', '账户', '银行卡', '卡号', '车牌', '驾驶证', '社保号',
+      'บัตรประชาชน', 'เลขบัตร', 'หนังสือเดินทาง', 'พาสปอร์ต', 'เลขประจำตัว', 'เลขที่บัญชี', 'บัญชี', 'ทะเบียน', 'ใบขับขี่', 'เลขภาษี',
+      'ບັດປະຈຳຕົວ', 'ເລກບັດ', 'ໜັງສືຜ່ານແດນ', 'ພາສປອດ', 'ເລກປະຈຳຕົວ', 'ປ້າຍທະບຽນ', 'ເລກບັນຊີ', 'ບັນຊີ', 'ໃບຂັບຂີ່', 'ເລກພາສີ',
+      'អត្តសញ្ញាណ', 'លិខិតឆ្លងដែន', 'ប៉ាស្ព័រ', 'ស្លាកលេខ', 'លេខគណនី', 'គណនី', 'ប័ណ្ណបើកបរ'],
+    phone: ['电话', '手机', '联系方式', '联系电话', 'โทรศัพท์', 'โทร', 'มือถือ', 'เบอร์', 'ໂທລະສັບ', 'ໂທ', 'ມືຖື', 'ເບີ', 'ទូរស័ព្ទ', 'ទូរសព្ទ'],
+    social: ['邮箱', '邮件', '电子邮件', '微信', '微博', '抖音', '网址', '链接', '网站', '社交', 'อีเมล', 'เฟซบุ๊ก', 'เฟสบุ๊ก', 'ไลน์', 'อินสตาแกรม', 'ทวิตเตอร์', 'ติ๊กต๊อก', 'ลิงก์', 'เว็บไซต์', 'โซเชียล',
+      'ອີເມວ', 'ເຟສບຸກ', 'ລິ້ງ', 'ເວັບໄຊ', 'ວອດແອັບ', 'ສື່ສັງຄົມ', 'អ៊ីមែល', 'ហ្វេសប៊ុក', 'តំណ', 'គេហទំព័រ', 'បណ្តាញសង្គម', 'តេឡេក្រាម'],
+    gps: ['坐标', '经度', '纬度', '定位', 'พิกัด', 'ละติจูด', 'ลองจิจูด', 'ພິກັດ', 'កូអរដោនេ', 'រយៈទទឹង', 'រយៈបណ្តោយ'],
+    place: ['地址', '住址', '住所', '籍贯', '出生地', '居住地', '所在地', '位置', '地点', 'ที่อยู่', 'ภูมิลำเนา', 'ถิ่นที่อยู่', 'สถานที่', 'ที่ตั้ง', 'บ้านเกิด',
+      'ທີ່ຢູ່', 'ບ້ານເກີດ', 'ສະຖານທີ່', 'ທີ່ຕັ້ງ', 'ຖິ່ນທີ່ຢູ່', 'អាសយដ្ឋាន', 'ទីលំនៅ', 'ស្រុកកំណើត', 'ទីតាំង', 'ទីកន្លែង'],
+    org: ['公司', '单位', '机构', '雇主', '组织', '企业', 'บริษัท', 'องค์กร', 'หน่วยงาน', 'นายจ้าง', 'สถานที่ทำงาน', 'ບໍລິສັດ', 'ອົງກອນ', 'ຫົວໜ່ວຍ', 'ນາຍຈ້າງ', 'ក្រុមហ៊ុន', 'អង្គការ', 'ស្ថាប័ន', 'និយោជក'],
+    person: ['姓名', '名字', '昵称', '别名', '绰号', '出生日期', '出生', '生日', '国籍', '户主', '联系人', '法人', '持有人', '账户名', '父亲', '母亲', '配偶',
+      'ชื่อ', 'นามสกุล', 'ชื่อเล่น', 'ฉายา', 'วันเกิด', 'วันเดือนปีเกิด', 'สัญชาติ', 'เจ้าของ', 'ผู้ติดต่อ', 'ผู้แทน', 'บิดา', 'มารดา', 'คู่สมรส',
+      'ຊື່', 'ນາມສະກຸນ', 'ຊື່ຫຼິ້ນ', 'ວັນເກີດ', 'ສັນຊາດ', 'ເຈົ້າຂອງ', 'ຜູ້ຕິດຕໍ່', 'ຜູ້ແທນ', 'ພໍ່', 'ແມ່', 'ຄູ່ສົມລົດ',
+      'ឈ្មោះ', 'នាមត្រកូល', 'ឈ្មោះហៅក្រៅ', 'ថ្ងៃកំណើត', 'សញ្ជាតិ', 'ម្ចាស់', 'អ្នកទំនាក់ទំនង', 'តំណាង', 'ឪពុក', 'ម្តាយ', 'ប្តីប្រពន្ធ']
+  };
+  const LABEL_LAT_RX = {};
+  LABEL_ORDER.forEach((k) => { LABEL_LAT_RX[k] = new RegExp('(?<![a-z0-9])(?:' + LABEL_LAT[k].map((w) => w.replace(/ /g, '\\s+')).join('|') + ')(?![a-z0-9])'); });
+  const labelKind = (label) => {
+    const s = stripDia(label), raw = String(label).toLowerCase();
+    for (const k of LABEL_ORDER) {
+      if (LABEL_VI[k].test(s) || LABEL_LAT_RX[k].test(s) || LABEL_NON[k].some((w) => raw.includes(w))) return k;
+    }
+    return null;
+  };
   const TYPE_CAT = { person_male: 'person', person_female: 'person', person_anon: 'person', org: 'org', location: 'place', phone: 'phone', bank: 'bank', vehicle: 'bank' };
 
   const PLACEHOLDER_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
@@ -124,8 +185,15 @@
     }
     let termRe = null;
     if (terms.size) {
-      const alts = [...terms.values()].map((x) => x.term).sort((a, b) => b.length - a.length).map((t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
-      termRe = new RegExp('(?<![\\p{L}\\p{N}])(?:' + alts.join('|') + ')(?![\\p{L}\\p{N}])', 'giu');
+      // Chữ Thái/Lào/Khmer/Hán/Kana không có khoảng trắng giữa từ → không đặt ranh giới từ cho các tên này
+      const UNSPACED = /[\u0E00-\u0EFF\u1780-\u17FF\u4E00-\u9FFF\u3040-\u30FF\u1000-\u109F]/;
+      const esc = (t) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+      const all = [...terms.values()].map((x) => x.term).sort((a, b) => b.length - a.length);
+      const spaced = all.filter((t) => !UNSPACED.test(t)).map(esc), unspaced = all.filter((t) => UNSPACED.test(t)).map(esc);
+      const parts = [];
+      if (spaced.length) parts.push('(?<![\\p{L}\\p{N}])(?:' + spaced.join('|') + ')(?![\\p{L}\\p{N}])');
+      if (unspaced.length) parts.push('(?:' + unspaced.join('|') + ')');
+      termRe = new RegExp(parts.join('|'), 'giu');
     }
     const sanitize = (text) => {
       if (typeof text !== 'string' || !text) return text;
