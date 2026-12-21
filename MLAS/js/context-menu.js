@@ -24,6 +24,7 @@
           <button onclick="duplicateEntity('${id}')" class="ctx-item"><span>📋 Nhân bản thực thể</span></button>
           ${window.anbZCtxHtml ? window.anbZCtxHtml('entity', id) : ''}
           <button onclick="anbCopySelection()" class="ctx-item"><span>⧉ Sao chép (Ctrl+C)</span></button>
+          ${window.anbRedactCtxHtml ? window.anbRedactCtxHtml(id) : ''}
           <button onclick="toggleLock('entity', '${id}')" class="ctx-item"><span>${ent.locked ? '🔓 Mở khóa vị trí' : '🔒 Khóa cố định đối tượng'}</span></button>
           <div class="ctx-divider"></div>
           <button onclick="deleteSelected()" class="ctx-item danger"><span>🗑️ Xóa thực thể</span></button>

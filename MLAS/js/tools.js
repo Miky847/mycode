@@ -310,13 +310,15 @@
               ent.y = Math.round(interaction.initialPositions[id].y + dy);
             }
           });
+          // Hút vào lưới (nếu bật): dời cả nhóm cùng một khoảng để không méo khoảng cách giữa các đối tượng
+          const __snap = (typeof window.anbSnapDrag === 'function') ? window.anbSnapDrag(Object.keys(interaction.initialPositions)) : { x: 0, y: 0 };
           // Translate routed relationship lines together with a fully selected
           // group. This includes every bend/waypoint, not just the endpoints.
           Object.entries(interaction.initialLinkWaypoints || {}).forEach(([linkId, points]) => {
             const link = state.links.find(x => x.id === linkId);
             if (link) link.waypoints = points.map(wp => ({
-              x: Math.round(wp.x + dx),
-              y: Math.round(wp.y + dy)
+              x: Math.round(wp.x + dx + __snap.x),
+              y: Math.round(wp.y + dy + __snap.y)
             }));
           });
           renderLinks();
