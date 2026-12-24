@@ -1,0 +1,2847 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>XanhMark | Chuyển Đổi Xanh Du Lịch, Khách Sạn &amp; Sự Kiện.</title>
+  <meta name="description" content="XanhMark cung cấp khung phát triển bền vững, hệ thống đánh giá và tư vấn chuyển đổi xanh cho doanh nghiệp du lịch, khách sạn và sự kiện tại Việt Nam." />
+
+  <!-- Inline SVG Favicon: 4-petal geometric pinwheel/lotus in #0F766E & #15803D -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23FFFFFF' stroke='%230F766E' stroke-width='3'/%3E%3Cg transform='translate(32 32)'%3E%3Cpath d='M0-4 C4-16 14-20 18-12 C12-4 6-2 0-4Z' fill='%230F766E'/%3E%3Cpath d='M4 0 C16 4 20 14 12 18 C4 12 2 6 4 0Z' fill='%2315803D'/%3E%3Cpath d='M0 4 C-4 16 -14 20 -18 12 C-12 4 -6 2 0 4Z' fill='%230F766E'/%3E%3Cpath d='M-4 0 C-16 -4 -20 -14 -12 -18 C-4 -12 -2 -6 -4 0Z' fill='%2315803D'/%3E%3Ccircle r='4.5' fill='%230F766E'/%3E%3C/g%3E%3C/svg%3E" />
+
+  <!-- Google Font: Be Vietnam Pro -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==========================================================================
+       XanhMark_Desiner Design System (Swiss Grid, WCAG AA+ Contrast)
+       ========================================================================== */
+    :root {
+      --bg-page: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --bg-subtle: #F1F5F9;
+      --border-color: #E2E8F0;
+      --border-strong: #CBD5E1;
+
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #64748B;
+
+      --accent-primary: #0F766E;
+      --accent-primary-hover: #115E59;
+      --accent-primary-soft: #F0FDFA;
+      --accent-primary-border: #99F6E4;
+      --brand-leaf: #15803D;
+
+      --accent-secondary: #0369A1;
+      --accent-secondary-soft: #F0F9FF;
+      --accent-secondary-border: #BAE6FD;
+
+      --lvl1-text: #B45309;
+      --lvl1-bg: #FEF3C7;
+      --lvl2-text: #0369A1;
+      --lvl2-bg: #E0F2FE;
+      --lvl3-text: #0F766E;
+      --lvl3-bg: #CCFBF1;
+
+      --danger: #B91C1C;
+      --danger-bg: #FEF2F2;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 14px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 12px 28px rgba(15, 23, 42, 0.14);
+
+      --font-sans: 'Be Vietnam Pro', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      line-height: 1.6;
+      font-size: 15px;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a { color: var(--accent-secondary); text-decoration: none; }
+    a:hover { text-decoration: underline; }
+    button, input, select { font-family: inherit; }
+
+    .container {
+      width: 100%;
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 0 24px;
+    }
+
+    /* ==========================================================================
+       1. Topbar Navigation + Services Dropdown + Flag Language Dropdown
+       ========================================================================== */
+    .topbar {
+      background: var(--bg-card);
+      border-bottom: 1px solid var(--border-color);
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+
+    .topbar-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      height: 70px;
+      gap: 14px;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      color: var(--text-primary);
+      text-decoration: none;
+      flex-shrink: 0;
+    }
+    .brand:hover { text-decoration: none; }
+
+    .brand-wordmark {
+      font-weight: 700;
+      font-size: 20px;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+    }
+    .brand-wordmark span { color: var(--accent-primary); }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+
+    .nav-links > li {
+      position: relative;
+    }
+
+    .nav-links > li > a,
+    .nav-dropdown-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      background: transparent;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+
+    .nav-links > li > a:hover,
+    .nav-dropdown-trigger:hover {
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+
+    .nav-links > li > a.active {
+      color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      font-weight: 600;
+    }
+
+    /* Services Dropdown */
+    .nav-dropdown-menu {
+      position: absolute;
+      top: calc(100% + 6px);
+      left: 0;
+      min-width: 220px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 60;
+    }
+
+    .nav-dropdown.open .nav-dropdown-menu,
+    .nav-dropdown:hover .nav-dropdown-menu {
+      display: flex;
+    }
+
+    .nav-dropdown-menu a {
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      color: var(--text-primary);
+      font-weight: 500;
+      display: flex;
+      flex-direction: column;
+    }
+    .nav-dropdown-menu a small {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+    .nav-dropdown-menu a:hover {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+      text-decoration: none;
+    }
+
+    /* Topbar CTA Button */
+    .btn-cta-nav {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      font-size: 13.5px;
+      font-weight: 600;
+      white-space: nowrap;
+      transition: background 0.15s ease;
+    }
+    .btn-cta-nav:hover {
+      background: var(--accent-primary-hover);
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    /* Flag-Only Country Dropdown Switcher */
+    .flag-dropdown {
+      position: relative;
+    }
+
+    .flag-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 38px;
+      padding: 0 9px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .flag-btn:hover {
+      background: var(--bg-card);
+      border-color: var(--accent-primary);
+    }
+    .flag-btn:focus-visible {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.16);
+    }
+
+    .flag-svg {
+      width: 22px;
+      height: 15px;
+      border-radius: 2px;
+      box-shadow: 0 0 0 1px rgba(15, 23, 42, 0.12);
+      flex-shrink: 0;
+      display: block;
+    }
+
+    .flag-chevron {
+      color: var(--text-secondary);
+      transition: transform 0.15s ease;
+    }
+    .flag-dropdown.open .flag-chevron {
+      transform: rotate(180deg);
+    }
+
+    .flag-menu {
+      position: absolute;
+      top: calc(100% + 8px);
+      right: 0;
+      width: 260px;
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-lg);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 70;
+    }
+    .flag-dropdown.open .flag-menu {
+      display: flex;
+      animation: fadeIn 0.15s ease;
+    }
+
+    .flag-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      width: 100%;
+      padding: 8px 10px;
+      border: none;
+      background: transparent;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      text-align: left;
+      transition: background 0.12s ease;
+    }
+    .flag-option:hover {
+      background: var(--bg-subtle);
+    }
+    .flag-option.active {
+      background: var(--accent-primary-soft);
+      color: var(--accent-primary);
+    }
+    .flag-opt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+    .flag-option.active .flag-opt-left {
+      color: var(--accent-primary);
+      font-weight: 600;
+    }
+    .flag-opt-curr {
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 4px;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-color);
+    }
+    .flag-option.active .flag-opt-curr {
+      background: var(--bg-card);
+      color: var(--accent-primary);
+      border-color: var(--accent-primary-border);
+    }
+
+    .mobile-menu-btn {
+      display: none;
+      background: transparent;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-sm);
+      padding: 7px 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    /* ==========================================================================
+       2. Breadcrumbs & SEO Page Header
+       ========================================================================== */
+    .breadcrumbs {
+      padding: 16px 0 10px;
+      font-size: 13px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+    .breadcrumbs .sep { color: var(--border-strong); }
+    .breadcrumbs .current { color: var(--text-primary); font-weight: 600; }
+
+    .page-header {
+      padding: 6px 0 22px;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 26px;
+    }
+
+    .brand-tagline-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--accent-primary-soft);
+      border: 1px solid var(--accent-primary-border);
+      color: var(--accent-primary);
+      font-size: 12.5px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .page-header h1 {
+      margin: 0 0 10px;
+      font-size: 27px;
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.3;
+      color: var(--text-primary);
+      max-width: 960px;
+    }
+
+    .page-subtitle {
+      margin: 0 0 14px;
+      font-size: 15px;
+      color: var(--text-secondary);
+      max-width: 820px;
+    }
+
+    .trust-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 18px;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .trust-badges {
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .std-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      font-weight: 600;
+      font-size: 12px;
+    }
+
+    /* ==========================================================================
+       3. 2-Column Swiss Grid Layout (Sticky Left Sidebar + Main Form)
+       ========================================================================== */
+    .main-grid {
+      display: grid;
+      grid-template-columns: 280px minmax(0, 1fr);
+      gap: 28px;
+      align-items: start;
+      padding-bottom: 56px;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: 90px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .sidebar-card {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+
+    .sidebar-title {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-secondary);
+      margin: 0 0 10px;
+      padding-left: 6px;
+    }
+
+    .lifecycle-nav {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .lifecycle-nav a {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-left: 3px solid transparent;
+      transition: all 0.15s ease;
+    }
+    .lifecycle-nav a:hover {
+      background: rgba(255, 255, 255, 0.8);
+      color: var(--text-primary);
+      text-decoration: none;
+    }
+    .lifecycle-nav a.active {
+      background: var(--bg-card);
+      color: var(--accent-primary);
+      font-weight: 600;
+      border-left-color: var(--accent-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    /* Sidebar HCMC Pilot KPI Box */
+    .pilot-kpi-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .pilot-kpi-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+    }
+    .pilot-kpi-header strong {
+      font-size: 13px;
+      color: var(--text-primary);
+    }
+    .pilot-tag {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent-secondary-soft);
+      color: var(--accent-secondary);
+      border: 1px solid var(--accent-secondary-border);
+    }
+    .pilot-kpi-list {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .pilot-kpi-item {
+      background: var(--bg-subtle);
+      border-radius: var(--radius-sm);
+      padding: 10px;
+    }
+    .pilot-kpi-item.full {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .pilot-kpi-val {
+      display: block;
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--accent-primary);
+      line-height: 1.2;
+    }
+    .pilot-kpi-lbl {
+      display: block;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    .support-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+    }
+    .support-card h3 { margin: 0 0 6px; font-size: 14.5px; font-weight: 700; }
+    .support-card p { margin: 0 0 12px; font-size: 12.5px; color: var(--text-secondary); }
+    .support-meta {
+      font-size: 12.5px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .support-meta span { color: var(--text-secondary); }
+
+    /* ==========================================================================
+       4. Main Form Shell & 3-Step Stepper
+       ========================================================================== */
+    .form-shell {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      padding: 28px 32px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+      margin-bottom: 26px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .step-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .step-item:disabled { cursor: not-allowed; opacity: 0.6; }
+    .step-item.active {
+      background: var(--accent-primary-soft);
+      border-color: var(--accent-primary-border);
+    }
+    .step-item.completed:hover { background: var(--bg-subtle); }
+
+    .step-num {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      font-weight: 700;
+      flex-shrink: 0;
+      background: var(--bg-subtle);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-strong);
+    }
+    .step-item.active .step-num,
+    .step-item.completed .step-num {
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border-color: var(--accent-primary);
+    }
+
+    .step-info { display: flex; flex-direction: column; min-width: 0; }
+    .step-kicker { font-size: 11px; text-transform: uppercase; letter-spacing: 0.05em; font-weight: 600; color: var(--text-muted); }
+    .step-item.active .step-kicker { color: var(--accent-primary); }
+    .step-label { font-size: 13.5px; font-weight: 600; color: var(--text-primary); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+    .step-panel { display: none; }
+    .step-panel.active { display: block; animation: fadeIn 0.2s ease; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-heading { margin: 0 0 6px; font-size: 19px; font-weight: 700; color: var(--text-primary); }
+    .section-desc { margin: 0 0 20px; font-size: 14px; color: var(--text-secondary); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 16px 20px;
+    }
+
+    .form-group { display: flex; flex-direction: column; gap: 6px; }
+    .form-group.full { grid-column: 1 / -1; }
+    .form-label { font-size: 13.5px; font-weight: 600; color: var(--text-primary); }
+    .req { color: var(--danger); margin-left: 2px; }
+
+    .form-input, .form-select {
+      width: 100%;
+      padding: 10px 13px;
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      font-size: 14px;
+      color: var(--text-primary);
+      background: var(--bg-card);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    .form-input:focus, .form-select:focus {
+      outline: none;
+      border-color: var(--accent-primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+    .form-input.invalid, .form-select.invalid {
+      border-color: var(--danger);
+      background: var(--danger-bg);
+    }
+
+    .field-error { font-size: 12.5px; color: var(--danger); display: none; }
+    .field-error.visible { display: block; }
+    .field-hint { font-size: 12.5px; color: var(--text-muted); }
+
+    /* HCMC Pilot Option Card */
+    .pilot-opt-box {
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      cursor: pointer;
+    }
+    .pilot-opt-box input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      margin-top: 2px;
+      accent-color: var(--accent-secondary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+    .pilot-opt-box strong { display: block; font-size: 14px; color: var(--text-primary); }
+    .pilot-opt-box span { display: block; font-size: 12.5px; color: var(--text-secondary); margin-top: 2px; }
+
+    /* ==========================================================================
+       5. Step 2: Scale, Branches, Certs, Smart Banner, Tiers, Live Fee Calculator
+       ========================================================================== */
+    .sub-block { margin-bottom: 22px; }
+    .sub-block-title { font-size: 14px; font-weight: 700; color: var(--text-primary); margin: 0 0 10px; }
+
+    .radio-card-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 12px;
+    }
+    .radio-card {
+      position: relative;
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+    }
+    .radio-card:hover { border-color: var(--border-strong); background: var(--bg-page); }
+    .radio-card.selected { border-color: var(--accent-primary); background: var(--accent-primary-soft); }
+    .radio-card input { position: absolute; opacity: 0; pointer-events: none; }
+    .rc-title { font-size: 14px; font-weight: 700; color: var(--text-primary); }
+    .rc-sub { font-size: 12.5px; color: var(--text-secondary); }
+    .rc-price { margin-top: 5px; font-size: 13.5px; font-weight: 600; color: var(--accent-primary); }
+
+    .branch-box {
+      padding: 15px 18px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .branch-top {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .branch-info strong { display: block; font-size: 14px; color: var(--text-primary); }
+    .branch-info span { font-size: 12.5px; color: var(--text-secondary); }
+
+    .num-stepper {
+      display: inline-flex;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      overflow: hidden;
+    }
+    .num-stepper button {
+      width: 34px;
+      height: 34px;
+      border: none;
+      background: transparent;
+      font-size: 18px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+    .num-stepper button:hover { background: var(--bg-subtle); }
+    .num-stepper span { min-width: 38px; text-align: center; font-weight: 700; font-size: 15px; }
+    .branch-slider { width: 100%; accent-color: var(--accent-primary); cursor: pointer; }
+
+    .pill-group { display: flex; flex-wrap: wrap; gap: 8px; }
+    .cert-pill {
+      padding: 7px 13px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .cert-pill:hover { border-color: var(--accent-secondary); color: var(--text-primary); }
+    .cert-pill.active { background: var(--accent-secondary); border-color: var(--accent-secondary); color: #FFFFFF; font-weight: 600; }
+
+    .recommend-banner {
+      background: var(--accent-secondary-soft);
+      border: 1px solid var(--accent-secondary-border);
+      border-left: 4px solid var(--accent-secondary);
+      border-radius: var(--radius-md);
+      padding: 14px 16px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+    .recommend-text { flex: 1; min-width: 220px; }
+    .recommend-kicker { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--accent-secondary); margin-bottom: 2px; }
+    .recommend-msg { font-size: 13.5px; color: var(--text-primary); margin: 0; }
+
+    .level-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .level-card {
+      border: 1.5px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 15px;
+      background: var(--bg-card);
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+    }
+    .level-card:hover { border-color: var(--border-strong); }
+    .level-card.selected {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary-soft);
+      box-shadow: 0 0 0 1px var(--accent-primary);
+    }
+    .level-badge { display: inline-block; padding: 3px 9px; border-radius: 999px; font-size: 11.5px; font-weight: 700; width: fit-content; }
+    .badge-l1 { background: var(--lvl1-bg); color: var(--lvl1-text); }
+    .badge-l2 { background: var(--lvl2-bg); color: var(--lvl2-text); }
+    .badge-l3 { background: var(--lvl3-bg); color: var(--lvl3-text); }
+    .level-name { font-size: 14.5px; font-weight: 700; color: var(--text-primary); margin: 4px 0 2px; }
+    .level-desc { font-size: 12.5px; color: var(--text-secondary); margin: 0; }
+    .level-meta { padding-top: 8px; border-top: 1px dashed var(--border-color); font-size: 12px; }
+    .level-incentive { color: var(--accent-primary); font-weight: 600; }
+
+    .fee-calculator {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-top: 22px;
+    }
+    .fee-calc-header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    .fee-calc-header h3 { margin: 0; font-size: 15px; font-weight: 700; }
+    .fee-rows { display: flex; flex-direction: column; gap: 8px; font-size: 13.5px; }
+    .fee-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; color: var(--text-secondary); }
+    .fee-row span.val { font-weight: 600; color: var(--text-primary); white-space: nowrap; }
+    .fee-row.discount, .fee-row.discount span.val { color: var(--accent-primary); font-weight: 600; }
+    .fee-divider { border: none; border-top: 1px solid var(--border-strong); margin: 8px 0; }
+    .fee-total-row { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding-top: 4px; }
+    .fee-total-label { font-size: 15px; font-weight: 700; color: var(--text-primary); }
+    .fee-total-amount { font-size: 23px; font-weight: 700; color: var(--accent-primary); letter-spacing: -0.02em; }
+
+    .accordion {
+      margin-top: 18px;
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      background: var(--bg-card);
+      overflow: hidden;
+    }
+    .accordion-trigger {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 13px 16px;
+      background: var(--bg-card);
+      border: none;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: var(--text-primary);
+      cursor: pointer;
+      text-align: left;
+    }
+    .accordion-trigger:hover { background: var(--bg-page); }
+    .accordion-icon { transition: transform 0.2s ease; font-size: 12px; color: var(--text-secondary); }
+    .accordion.open .accordion-icon { transform: rotate(180deg); }
+    .accordion-body { display: none; padding: 0 16px 16px; border-top: 1px solid var(--border-color); }
+    .accordion.open .accordion-body { display: block; }
+
+    .fee-table-wrap { overflow-x: auto; margin-top: 12px; }
+    .fee-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .fee-table th, .fee-table td { padding: 9px 11px; border-bottom: 1px solid var(--border-color); text-align: left; }
+    .fee-table th { background: var(--bg-subtle); font-weight: 600; color: var(--text-primary); }
+
+    /* ==========================================================================
+       6. Billing, Summary, Buttons & Confirmation
+       ========================================================================== */
+    .checkbox-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      cursor: pointer;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      margin: 16px 0 10px;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 17px;
+      height: 17px;
+      margin-top: 2px;
+      accent-color: var(--accent-primary);
+      flex-shrink: 0;
+      cursor: pointer;
+    }
+
+    .billing-box {
+      background: var(--bg-page);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px;
+      margin-top: 8px;
+      display: none;
+    }
+    .billing-box.visible { display: block; animation: fadeIn 0.2s ease; }
+
+    .summary-box {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-md);
+      padding: 16px 18px;
+      margin: 18px 0;
+    }
+    .summary-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .summary-header h3 { margin: 0; font-size: 14.5px; font-weight: 700; }
+    .summary-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px 20px; font-size: 13.5px; }
+    .summary-item span { display: block; font-size: 12px; color: var(--text-secondary); }
+    .summary-item strong { color: var(--text-primary); font-weight: 600; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 18px;
+      border-radius: var(--radius-sm);
+      font-size: 13.5px;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+    .btn:hover { text-decoration: none; }
+    .btn-primary { background: var(--accent-primary); color: #FFFFFF; }
+    .btn-primary:hover { background: var(--accent-primary-hover); color: #FFFFFF; }
+    .btn-secondary { background: var(--bg-card); color: var(--text-primary); border-color: var(--border-strong); }
+    .btn-secondary:hover { background: var(--bg-subtle); }
+    .btn-outline-blue { background: var(--bg-card); color: var(--accent-secondary); border-color: var(--accent-secondary); padding: 7px 13px; font-size: 13px; }
+    .btn-outline-blue:hover { background: var(--accent-secondary); color: #FFFFFF; }
+    .btn-full { width: 100%; }
+
+    .form-actions {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .success-panel { display: none; text-align: left; }
+    .success-panel.active { display: block; animation: fadeIn 0.25s ease; }
+    .success-banner {
+      background: var(--accent-primary-soft);
+      border: 1px solid var(--accent-primary-border);
+      border-radius: var(--radius-md);
+      padding: 18px 20px;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+    .success-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-weight: 700;
+      font-size: 17px;
+    }
+    .app-code {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 10px;
+      background: var(--bg-card);
+      border: 1px solid var(--accent-primary-border);
+      border-radius: var(--radius-sm);
+      font-family: monospace;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-primary);
+    }
+    .next-steps-list { margin: 10px 0 22px; padding-left: 20px; color: var(--text-secondary); font-size: 13.5px; }
+    .next-steps-list li { margin-bottom: 7px; }
+
+    /* ==========================================================================
+       7. SEO Sitemap Footer
+       ========================================================================== */
+    .site-footer {
+      background: var(--bg-card);
+      border-top: 1px solid var(--border-color);
+      padding: 44px 0 28px;
+      margin-top: 24px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: 1.5fr 1fr 1fr 1fr;
+      gap: 28px;
+      padding-bottom: 28px;
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .footer-tagline {
+      margin: 12px 0 14px;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      max-width: 340px;
+    }
+
+    .footer-col h4 {
+      margin: 0 0 12px;
+      font-size: 12.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-primary);
+    }
+
+    .footer-links {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .footer-links a {
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+    .footer-links a:hover {
+      color: var(--accent-primary);
+    }
+
+    .footer-bottom {
+      padding-top: 18px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+      color: var(--text-muted);
+    }
+
+    /* ==========================================================================
+       8. Modal (Q&A 1-1) & Floating AI Chatbot
+       ========================================================================== */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 80;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-card {
+      background: var(--bg-card);
+      border-radius: var(--radius-lg);
+      width: 100%;
+      max-width: 450px;
+      padding: 24px;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--border-color);
+    }
+    .modal-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 12px; }
+    .modal-header h3 { margin: 0; font-size: 17px; font-weight: 700; }
+    .icon-close { background: transparent; border: none; font-size: 22px; line-height: 1; color: var(--text-secondary); cursor: pointer; padding: 4px; }
+
+    .slot-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; margin: 10px 0 14px; }
+    .slot-btn { padding: 8px 10px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); background: var(--bg-card); font-size: 13px; font-weight: 500; cursor: pointer; }
+    .slot-btn.selected { background: var(--accent-primary-soft); border-color: var(--accent-primary); color: var(--accent-primary); font-weight: 600; }
+
+    .chat-fab {
+      position: fixed;
+      right: 24px;
+      bottom: 24px;
+      z-index: 65;
+      background: var(--accent-primary);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-size: 13.5px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      box-shadow: var(--shadow-lg);
+      cursor: pointer;
+    }
+    .chat-fab:hover { background: var(--accent-primary-hover); }
+
+    .chat-drawer {
+      position: fixed;
+      right: 24px;
+      bottom: 78px;
+      width: 360px;
+      max-width: calc(100vw - 32px);
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      display: none;
+      flex-direction: column;
+      overflow: hidden;
+      z-index: 70;
+    }
+    .chat-drawer.open { display: flex; animation: fadeIn 0.2s ease; }
+    .chat-header { background: var(--accent-primary); color: #FFFFFF; padding: 13px 16px; display: flex; justify-content: space-between; align-items: center; }
+    .chat-header strong { font-size: 14px; display: block; }
+    .chat-header span { font-size: 11.5px; opacity: 0.9; }
+    .chat-messages { padding: 14px; height: 240px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; background: var(--bg-page); }
+    .msg { max-width: 88%; padding: 9px 12px; border-radius: 10px; font-size: 13px; line-height: 1.5; }
+    .msg.bot { background: var(--bg-card); border: 1px solid var(--border-color); color: var(--text-primary); align-self: flex-start; }
+    .msg.user { background: var(--accent-primary); color: #FFFFFF; align-self: flex-end; }
+    .chat-chips { padding: 9px 14px 6px; display: flex; flex-wrap: wrap; gap: 6px; background: var(--bg-card); border-top: 1px solid var(--border-color); }
+    .chip-btn { font-size: 12px; padding: 5px 10px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--bg-subtle); color: var(--text-primary); cursor: pointer; }
+    .chip-btn:hover { border-color: var(--accent-primary); color: var(--accent-primary); }
+    .chat-input-row { display: flex; gap: 8px; padding: 10px 14px 12px; background: var(--bg-card); }
+    .chat-input-row input { flex: 1; padding: 8px 11px; border: 1px solid var(--border-strong); border-radius: var(--radius-sm); font-size: 13px; }
+
+    .toast {
+      position: fixed;
+      top: 84px;
+      right: 24px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      padding: 11px 16px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      font-weight: 500;
+      box-shadow: var(--shadow-lg);
+      z-index: 90;
+      display: none;
+    }
+    .toast.show { display: block; animation: fadeIn 0.2s ease; }
+
+    /* ==========================================================================
+       9. Responsive
+       ========================================================================== */
+    @media (max-width: 1080px) {
+      .nav-links {
+        display: none;
+        position: absolute;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: var(--bg-card);
+        border-bottom: 1px solid var(--border-color);
+        flex-direction: column;
+        align-items: stretch;
+        padding: 12px 16px;
+        box-shadow: var(--shadow-md);
+      }
+      .nav-links.open { display: flex; }
+      .nav-dropdown-menu { position: static; box-shadow: none; border: none; padding-left: 16px; }
+      .mobile-menu-btn { display: inline-flex; }
+    }
+
+    @media (max-width: 960px) {
+      .main-grid { grid-template-columns: 1fr; }
+      .sidebar { position: static; }
+      .lifecycle-nav { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .lifecycle-nav a { white-space: nowrap; border-left: none; border-bottom: 3px solid transparent; }
+      .lifecycle-nav a.active { border-left: none; border-bottom-color: var(--accent-primary); }
+      .footer-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 720px) {
+      .container { padding: 0 16px; }
+      .page-header h1 { font-size: 21px; }
+      .form-shell { padding: 20px 16px; }
+      .stepper, .form-grid, .radio-card-grid, .level-grid, .summary-grid, .footer-grid { grid-template-columns: 1fr; }
+      .btn-cta-nav { display: none; }
+      .chat-fab { right: 16px; bottom: 16px; }
+      .chat-drawer { right: 16px; bottom: 72px; }
+    }
+
+    @media print {
+      .topbar, .sidebar, .site-footer, .chat-fab, .chat-drawer, .form-actions, .breadcrumbs { display: none !important; }
+      .main-grid { display: block; }
+      .form-shell { border: none; box-shadow: none; padding: 0; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 1. Topbar Navigation (SEO Sitemap + Flag-only Country Dropdown) -->
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <a href="/" class="brand" aria-label="XanhMark" onclick="showToast('XanhMark (/)'); return false;">
+        <!-- Inline SVG Logo: 4-petal geometric pinwheel/lotus (#0F766E & #15803D) -->
+        <svg width="34" height="34" viewBox="0 0 64 64" aria-hidden="true">
+          <rect width="64" height="64" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"></rect>
+          <g transform="translate(32 32)">
+            <path d="M0-4 C4-16 14-20 18-12 C12-4 6-2 0-4Z" fill="#0F766E"></path>
+            <path d="M4 0 C16 4 20 14 12 18 C4 12 2 6 4 0Z" fill="#15803D"></path>
+            <path d="M0 4 C-4 16 -14 20 -18 12 C-12 4 -6 2 0 4Z" fill="#0F766E"></path>
+            <path d="M-4 0 C-16 -4 -20 -14 -12 -18 C-4 -12 -2 -6 -4 0Z" fill="#15803D"></path>
+            <circle r="4.5" fill="#0F766E"></circle>
+          </g>
+        </svg>
+        <span class="brand-wordmark">Xanh<span>Mark</span></span>
+      </a>
+
+      <div class="topbar-right">
+        <nav aria-label="Main Navigation">
+          <ul class="nav-links" id="navLinks">
+            <li><a href="/khung-tieu-chuan/" onclick="showToast('/khung-tieu-chuan/'); return false;" data-i18n="nav_framework">Khung tiêu chuẩn</a></li>
+            <li class="nav-dropdown" id="servicesDropdown">
+              <button type="button" class="nav-dropdown-trigger" aria-haspopup="true" aria-expanded="false">
+                <span data-i18n="nav_services">Dịch vụ</span>
+                <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+              </button>
+              <div class="nav-dropdown-menu">
+                <a href="/dich-vu/du-lich/" onclick="showToast('/dich-vu/du-lich/'); return false;">
+                  <span data-i18n="nav_srv_travel">Du lịch &amp; Lữ hành</span>
+                  <small>/dich-vu/du-lich/</small>
+                </a>
+                <a href="/dich-vu/khach-san/" onclick="showToast('/dich-vu/khach-san/'); return false;">
+                  <span data-i18n="nav_srv_hotel">Khách sạn &amp; Resort</span>
+                  <small>/dich-vu/khach-san/</small>
+                </a>
+                <a href="/dich-vu/su-kien/" onclick="showToast('/dich-vu/su-kien/'); return false;">
+                  <span data-i18n="nav_srv_events">Sự kiện &amp; MICE</span>
+                  <small>/dich-vu/su-kien/</small>
+                </a>
+              </div>
+            </li>
+            <li><a href="/du-an/thi-diem-tphcm/" onclick="showToast('/du-an/thi-diem-tphcm/'); return false;" data-i18n="nav_pilot">Thí điểm TP.HCM</a></li>
+            <li><a href="/tai-nguyen/" onclick="showToast('/tai-nguyen/'); return false;" data-i18n="nav_resources">Tài nguyên</a></li>
+            <li><a href="/lien-he/" onclick="showToast('/lien-he/'); return false;" data-i18n="nav_contact">Liên hệ</a></li>
+          </ul>
+        </nav>
+
+        <!-- Prominent CTA: Self-Assessment -->
+        <a href="https://app.xanhmark.vn" target="_blank" rel="noopener" class="btn-cta-nav" data-i18n="nav_cta">Tự đánh giá ↗</a>
+
+        <!-- Flag-Only Country Dropdown Switcher -->
+        <div class="flag-dropdown" id="flagDropdown">
+          <button type="button" class="flag-btn" id="flagBtn" aria-haspopup="listbox" aria-expanded="false" aria-label="Select Country / Language">
+            <span id="currentFlagWrap"></span>
+            <svg class="flag-chevron" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+          </button>
+          <div class="flag-menu" id="flagMenu" role="listbox" aria-label="Languages"></div>
+        </div>
+
+        <button class="mobile-menu-btn" id="mobileMenuBtn" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="container">
+    <!-- SEO Breadcrumbs -->
+    <nav class="breadcrumbs" aria-label="Breadcrumb">
+      <a href="/" onclick="showToast('/'); return false;" data-i18n="bc_home">Trang chủ</a>
+      <span class="sep">&gt;</span>
+      <a href="/danh-gia/" onclick="showToast('/danh-gia/ → app.xanhmark.vn'); return false;" data-i18n="bc_assess">Đánh giá</a>
+      <span class="sep">&gt;</span>
+      <span class="current" data-i18n="bc_register">Đăng ký chứng nhận xanh</span>
+    </nav>
+
+    <!-- Page Header with Official H1 & Tagline -->
+    <section class="page-header">
+      <div class="brand-tagline-pill" data-i18n="tagline">Khung chuẩn hóa &amp; Đánh giá chuyển đổi xanh cho Du lịch – Khách sạn – Sự kiện</div>
+      <h1 data-i18n="hero_h1">Khung phát triển bền vững &amp; hệ thống đánh giá chuyển đổi xanh cho ngành Du lịch – Khách sạn – Sự kiện tại Việt Nam</h1>
+      <p class="page-subtitle" data-i18n="hero_subtitle">
+        Khởi tạo hồ sơ đăng ký chứng nhận XanhMark 3 bước với cơ chế tính phí tự động minh bạch và ưu đãi khuyến khích nâng hạng bền vững.
+      </p>
+      <div class="trust-meta-bar">
+        <span><span data-i18n="last_updated">Cập nhật lần cuối:</span> <strong>24/12/2026</strong></span>
+        <div class="trust-badges">
+          <span class="std-badge">GSTC</span>
+          <span class="std-badge">ISO 14064</span>
+          <span class="std-badge">IPCC</span>
+        </div>
+        <a href="/khung-tieu-chuan/" onclick="showToast(t('toast_standards')); return false;" data-i18n="view_standards">
+          Xem khung tiêu chuẩn (/khung-tieu-chuan/) ↗
+        </a>
+      </div>
+    </section>
+
+    <!-- 2-Column Swiss Grid Layout -->
+    <main class="main-grid">
+      <!-- Left Sticky Sidebar -->
+      <aside class="sidebar">
+        <!-- 5-Stage Lifecycle -->
+        <div class="sidebar-card">
+          <p class="sidebar-title" data-i18n="side_lifecycle_title">Vòng đời chứng nhận</p>
+          <ul class="lifecycle-nav">
+            <li><a href="#register" class="active" aria-current="step" data-i18n="side_step_1">1. Đăng ký chứng nhận</a></li>
+            <li><a href="/khung-tieu-chuan/" onclick="showToast('/khung-tieu-chuan/'); return false;" data-i18n="side_step_2">2. Khung tiêu chuẩn</a></li>
+            <li><a href="/danh-gia/" onclick="showToast(t('toast_step_locked')); return false;" data-i18n="side_step_3">3. Tự đánh giá &amp; Minh chứng</a></li>
+            <li><a href="#audit" onclick="showToast(t('toast_step_locked')); return false;" data-i18n="side_step_4">4. Thẩm định thực tế</a></li>
+            <li><a href="https://app.xanhmark.vn" target="_blank" rel="noopener" data-i18n="side_step_5">5. Dashboard app.xanhmark.vn ↗</a></li>
+          </ul>
+        </div>
+
+        <!-- HCMC Pilot KPI Summary Card -->
+        <div class="pilot-kpi-card">
+          <div class="pilot-kpi-header">
+            <strong data-i18n="pilot_kpi_title">Kết quả Thí điểm TP.HCM</strong>
+            <span class="pilot-tag">HCMC Pilot</span>
+          </div>
+          <div class="pilot-kpi-list">
+            <div class="pilot-kpi-item">
+              <span class="pilot-kpi-val">68+</span>
+              <span class="pilot-kpi-lbl" data-i18n="pilot_kpi_1">Đơn vị tham gia</span>
+            </div>
+            <div class="pilot-kpi-item">
+              <span class="pilot-kpi-val">−18,4%</span>
+              <span class="pilot-kpi-lbl" data-i18n="pilot_kpi_2">Giảm phát thải TB</span>
+            </div>
+            <div class="pilot-kpi-item full">
+              <span class="pilot-kpi-lbl" style="margin:0;" data-i18n="pilot_kpi_3">Thời gian thẩm định</span>
+              <span class="pilot-kpi-val" style="font-size:14.5px;" data-i18n="pilot_kpi_3_val">14 ngày</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- 1-on-1 Q&A Support Card -->
+        <div class="support-card">
+          <h3 data-i18n="side_support_title">Cần tư vấn hồ sơ?</h3>
+          <p data-i18n="side_support_desc">Chuyên gia XanhMark hỗ trợ rà soát tiêu chí và tối ưu gói chứng nhận cho đơn vị.</p>
+          <div class="support-meta">
+            <div><span data-i18n="side_hotline">Hotline:</span> <strong>+84 1900 6868</strong></div>
+            <div><span>Email:</span> <strong>support@xanhmark.vn</strong></div>
+          </div>
+          <button type="button" class="btn btn-secondary btn-full" id="openQaModalBtn" data-i18n="side_qa_btn">
+            Đặt lịch Q&amp;A 1-1
+          </button>
+        </div>
+      </aside>
+
+      <!-- Main Content Area: 3-Step Registration Form -->
+      <section class="form-shell">
+        <div class="stepper" id="stepper" role="tablist">
+          <button type="button" class="step-item active" data-step="1" onclick="goToStep(1)">
+            <span class="step-num">1</span>
+            <span class="step-info">
+              <span class="step-kicker" data-i18n="step_1_kicker">Bước 1</span>
+              <span class="step-label" data-i18n="step_1_label">Thông tin đơn vị</span>
+            </span>
+          </button>
+          <button type="button" class="step-item" data-step="2" onclick="goToStep(2)">
+            <span class="step-num">2</span>
+            <span class="step-info">
+              <span class="step-kicker" data-i18n="step_2_kicker">Bước 2</span>
+              <span class="step-label" data-i18n="step_2_label">Quy mô &amp; Gói tham gia</span>
+            </span>
+          </button>
+          <button type="button" class="step-item" data-step="3" onclick="goToStep(3)">
+            <span class="step-num">3</span>
+            <span class="step-info">
+              <span class="step-kicker" data-i18n="step_3_kicker">Bước 3</span>
+              <span class="step-label" data-i18n="step_3_label">Liên hệ &amp; Xác nhận</span>
+            </span>
+          </button>
+        </div>
+
+        <form id="registrationForm" novalidate>
+          <!-- ==================== STEP 1 ==================== -->
+          <div class="step-panel active" id="step1">
+            <h2 class="section-heading" data-i18n="s1_heading">Thông tin đơn vị đăng ký</h2>
+            <p class="section-desc" data-i18n="s1_desc">Cung cấp thông tin pháp nhân để khởi tạo mã hồ sơ chứng nhận XanhMark.</p>
+
+            <div class="form-grid">
+              <div class="form-group full">
+                <label class="form-label" for="orgName"><span data-i18n="lbl_org_name">Tên doanh nghiệp / tổ chức</span> <span class="req">*</span></label>
+                <input type="text" id="orgName" class="form-input" data-i18n-ph="ph_org_name" placeholder="VD: Công ty TNHH Du lịch Xanh Sài Gòn" required />
+                <span class="field-error" id="err-orgName" data-i18n="err_org_name">Vui lòng nhập tên doanh nghiệp.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="taxId"><span data-i18n="lbl_tax_id">Mã số thuế</span> <span class="req">*</span></label>
+                <input type="text" id="taxId" class="form-input" data-i18n-ph="ph_tax_id" placeholder="VD: 0301234567 hoặc CHE-123.456.789" required />
+                <span class="field-error" id="err-taxId" data-i18n="err_tax_id">Vui lòng nhập mã số thuế hợp lệ.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="sector"><span data-i18n="lbl_sector">Phân ngành dịch vụ</span> <span class="req">*</span></label>
+                <select id="sector" class="form-select" required>
+                  <option value="" data-i18n="opt_sector_placeholder">-- Chọn phân ngành --</option>
+                  <option value="travel" data-i18n="opt_travel">Du lịch &amp; Lữ hành</option>
+                  <option value="hotel" data-i18n="opt_hotel">Khách sạn &amp; Resort</option>
+                  <option value="mice" data-i18n="opt_mice">Tổ chức Sự kiện &amp; MICE</option>
+                  <option value="destination" data-i18n="opt_destination">Điểm đến / Khác</option>
+                </select>
+                <span class="field-error" id="err-sector" data-i18n="err_sector">Vui lòng chọn phân ngành dịch vụ.</span>
+              </div>
+
+              <div class="form-group full">
+                <label class="form-label" for="hqAddress"><span data-i18n="lbl_hq_addr">Địa chỉ trụ sở chính</span> <span class="req">*</span></label>
+                <input type="text" id="hqAddress" class="form-input" data-i18n-ph="ph_hq_addr" placeholder="VD: 123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh" required />
+                <span class="field-error" id="err-hqAddress" data-i18n="err_hq_addr">Vui lòng nhập địa chỉ trụ sở chính.</span>
+              </div>
+            </div>
+
+            <!-- HCMC Pilot Program Opt-in -->
+            <label class="pilot-opt-box">
+              <input type="checkbox" id="hcmcPilotCheck" />
+              <div>
+                <strong data-i18n="chk_pilot_title">Đăng ký tham gia chương trình Thí điểm TP.HCM (/du-an/thi-diem-tphcm/)</strong>
+                <span data-i18n="chk_pilot_desc">Nhận hỗ trợ chuyên gia đồng hành, đo lường phát thải thí điểm và công bố Case Study chuẩn XanhMark.</span>
+              </div>
+            </label>
+
+            <!-- Separate Billing Address Toggle (Hidden by default) -->
+            <label class="checkbox-row">
+              <input type="checkbox" id="diffBillingCheck" />
+              <span data-i18n="chk_diff_billing">Sử dụng địa chỉ xuất hóa đơn riêng</span>
+            </label>
+
+            <div class="billing-box" id="billingBox">
+              <p class="sub-block-title" style="margin-bottom: 12px;" data-i18n="billing_title">Thông tin xuất hóa đơn riêng</p>
+              <div class="form-grid">
+                <div class="form-group full">
+                  <label class="form-label" for="billOrgName" data-i18n="lbl_bill_org">Tên pháp nhân xuất hóa đơn</label>
+                  <input type="text" id="billOrgName" class="form-input" data-i18n-ph="ph_bill_org" placeholder="Tên công ty trên hóa đơn" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="billTaxId" data-i18n="lbl_bill_tax">Mã số thuế hóa đơn</label>
+                  <input type="text" id="billTaxId" class="form-input" data-i18n-ph="ph_tax_id" placeholder="Mã số thuế" />
+                </div>
+                <div class="form-group">
+                  <label class="form-label" for="billAddress" data-i18n="lbl_bill_addr">Địa chỉ / Email nhận hóa đơn</label>
+                  <input type="text" id="billAddress" class="form-input" data-i18n-ph="ph_bill_addr" placeholder="ketoan@doanhnghiep.vn" />
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <span class="field-hint" data-i18n="s1_security_hint">Dữ liệu được bảo mật theo chuẩn ISO 27001.</span>
+              <button type="button" class="btn btn-primary" onclick="nextStep(1)" data-i18n="btn_next_s2">Tiếp tục: Quy mô &amp; Gói tham gia →</button>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 2 ==================== -->
+          <div class="step-panel" id="step2">
+            <h2 class="section-heading" data-i18n="s2_heading">Quy mô &amp; Gói tham gia Chứng nhận</h2>
+            <p class="section-desc" data-i18n="s2_desc">Hệ thống tự động đề xuất cấp độ phù hợp và quy đổi chi phí, thuế theo quốc gia đang chọn.</p>
+
+            <!-- 4 Staff Scale Options -->
+            <div class="sub-block">
+              <p class="sub-block-title" data-i18n="s2_scale_title">1. Chọn quy mô nhân sự</p>
+              <div class="radio-card-grid" id="sizeGroup">
+                <label class="radio-card selected" data-size="small">
+                  <input type="radio" name="orgSize" value="small" checked />
+                  <span class="rc-title" data-i18n="scale_small_title">Siêu nhỏ &amp; Nhỏ</span>
+                  <span class="rc-sub" data-i18n="scale_small_sub">&lt; 50 nhân sự</span>
+                  <span class="rc-price" id="price-small"></span>
+                </label>
+                <label class="radio-card" data-size="medium">
+                  <input type="radio" name="orgSize" value="medium" />
+                  <span class="rc-title" data-i18n="scale_medium_title">Quy mô Vừa</span>
+                  <span class="rc-sub" data-i18n="scale_medium_sub">50 – 200 nhân sự</span>
+                  <span class="rc-price" id="price-medium"></span>
+                </label>
+                <label class="radio-card" data-size="large">
+                  <input type="radio" name="orgSize" value="large" />
+                  <span class="rc-title" data-i18n="scale_large_title">Quy mô Lớn</span>
+                  <span class="rc-sub" data-i18n="scale_large_sub">201 – 500 nhân sự</span>
+                  <span class="rc-price" id="price-large"></span>
+                </label>
+                <label class="radio-card" data-size="enterprise">
+                  <input type="radio" name="orgSize" value="enterprise" />
+                  <span class="rc-title" data-i18n="scale_enterprise_title">Tập đoàn (Enterprise)</span>
+                  <span class="rc-sub" data-i18n="scale_enterprise_sub">&gt; 500 nhân sự</span>
+                  <span class="rc-price" id="price-enterprise"></span>
+                </label>
+              </div>
+            </div>
+
+            <!-- Branch Slider + Stepper (1-20) -->
+            <div class="sub-block">
+              <div class="branch-box">
+                <div class="branch-top">
+                  <div class="branch-info">
+                    <strong data-i18n="s2_branch_title">2. Số lượng cơ sở / chi nhánh áp dụng (1 – 20)</strong>
+                    <span data-i18n="s2_branch_sub">Mỗi chi nhánh mở rộng cộng thêm 25% phí nền theo quy mô.</span>
+                  </div>
+                  <div class="num-stepper">
+                    <button type="button" id="branchMinus" aria-label="-">−</button>
+                    <span id="branchCount">1</span>
+                    <button type="button" id="branchPlus" aria-label="+">+</button>
+                  </div>
+                </div>
+                <input type="range" id="branchSlider" class="branch-slider" min="1" max="20" value="1" aria-label="Number of branches" />
+              </div>
+            </div>
+
+            <!-- Existing Certifications -->
+            <div class="sub-block">
+              <p class="sub-block-title" data-i18n="s2_cert_title">3. Chứng nhận bền vững hiện có</p>
+              <div class="pill-group" id="certPills">
+                <button type="button" class="cert-pill active" data-cert="none" data-i18n="cert_none">Chưa có chứng nhận</button>
+                <button type="button" class="cert-pill" data-cert="iso14001">ISO 14001</button>
+                <button type="button" class="cert-pill" data-cert="travelife">Travelife / GSTC</button>
+                <button type="button" class="cert-pill" data-cert="greenglobe">Green Globe</button>
+                <button type="button" class="cert-pill" data-cert="swisstainable">Swisstainable</button>
+              </div>
+            </div>
+
+            <!-- Smart Level Recommendation Banner -->
+            <div class="recommend-banner">
+              <div class="recommend-text">
+                <div class="recommend-kicker" data-i18n="rec_kicker">Gợi ý cấp độ tự động từ XanhMark</div>
+                <p class="recommend-msg" id="recommendMsg"></p>
+              </div>
+              <button type="button" class="btn btn-outline-blue" id="applyRecommendBtn" data-i18n="rec_apply_btn">Áp dụng gợi ý</button>
+            </div>
+
+            <!-- Tier Cards -->
+            <div class="sub-block">
+              <p class="sub-block-title" data-i18n="s2_tier_title">4. Chọn Gói / Cấp độ Chứng nhận</p>
+              <div class="level-grid" id="levelGrid">
+                <div class="level-card selected" data-level="1" tabindex="0" role="radio" aria-checked="true">
+                  <div>
+                    <span class="level-badge badge-l1" data-i18n="lvl1_badge">Level I — Cam kết</span>
+                    <div class="level-name">Committed</div>
+                    <p class="level-desc" data-i18n="lvl1_desc">Dành cho đơn vị bắt đầu lộ trình xanh và chuẩn hóa chính sách nội bộ.</p>
+                  </div>
+                  <div class="level-meta"><span class="field-hint" data-i18n="lvl1_incentive">Ưu đãi khuyến khích: 0%</span></div>
+                </div>
+
+                <div class="level-card" data-level="2" tabindex="0" role="radio" aria-checked="false">
+                  <div>
+                    <span class="level-badge badge-l2" data-i18n="lvl2_badge">Level II — Thực hành</span>
+                    <div class="level-name">Engaged</div>
+                    <p class="level-desc" data-i18n="lvl2_desc">Đã có hệ thống quản lý môi trường cơ bản và kế hoạch giảm phát thải.</p>
+                  </div>
+                  <div class="level-meta"><span class="level-incentive" data-i18n="lvl2_incentive">Giảm 10% tổng phí + Toolbox GHG</span></div>
+                </div>
+
+                <div class="level-card" data-level="3" tabindex="0" role="radio" aria-checked="false">
+                  <div>
+                    <span class="level-badge badge-l3" data-i18n="lvl3_badge">Level III — Tiên phong</span>
+                    <div class="level-name">Leading</div>
+                    <p class="level-desc" data-i18n="lvl3_desc">Đạt chuẩn quốc tế &amp; công bố minh bạch dữ liệu kiểm kê khí nhà kính.</p>
+                  </div>
+                  <div class="level-meta"><span class="level-incentive" data-i18n="lvl3_incentive">Giảm 20% tổng phí + Thẩm định ưu tiên</span></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Fee Calculator -->
+            <div class="fee-calculator" aria-live="polite">
+              <div class="fee-calc-header">
+                <h3 data-i18n="fee_box_title">Bảng tính phí trực tiếp (Live Fee Calculator)</h3>
+                <span class="std-badge" id="feeBadgeLevel"></span>
+              </div>
+              <div class="fee-rows">
+                <div class="fee-row">
+                  <span id="feeBaseLabel"></span>
+                  <span class="val" id="feeBaseVal"></span>
+                </div>
+                <div class="fee-row" id="feeBranchRow" style="display: none;">
+                  <span id="feeBranchLabel"></span>
+                  <span class="val" id="feeBranchVal"></span>
+                </div>
+                <div class="fee-row discount" id="feeDiscountRow" style="display: none;">
+                  <span id="feeDiscountLabel"></span>
+                  <span class="val" id="feeDiscountVal"></span>
+                </div>
+                <div class="fee-row">
+                  <span data-i18n="fee_subtotal">Tạm tính trước thuế</span>
+                  <span class="val" id="feeSubtotalVal"></span>
+                </div>
+                <div class="fee-row">
+                  <span id="feeTaxLabel"></span>
+                  <span class="val" id="feeVatVal"></span>
+                </div>
+                <hr class="fee-divider" />
+                <div class="fee-total-row">
+                  <span class="fee-total-label" data-i18n="fee_total_label">Tổng chi phí dự kiến</span>
+                  <span class="fee-total-amount" id="feeTotalVal"></span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Collapsible Accordion: Fee Schedule & Incentive Mechanism -->
+            <div class="accordion" id="feeAccordion">
+              <button type="button" class="accordion-trigger" id="feeAccordionBtn" aria-expanded="false">
+                <span data-i18n="acc_title">Bảng phí chi tiết &amp; Ưu đãi khuyến khích theo cấp độ (Giảm 10% – 20%)</span>
+                <span class="accordion-icon">▼</span>
+              </button>
+              <div class="accordion-body">
+                <p style="font-size: 13px; color: var(--text-secondary); margin: 12px 0 0;" data-i18n="acc_desc">
+                  XanhMark áp dụng cơ chế khuyến khích đảo ngược: doanh nghiệp cam kết cấp độ bền vững càng cao sẽ nhận mức giảm phí càng lớn và nhiều quyền lợi hơn.
+                </p>
+                <div class="fee-table-wrap">
+                  <table class="fee-table">
+                    <thead>
+                      <tr>
+                        <th data-i18n="tbl_col_tier">Cấp độ</th>
+                        <th data-i18n="tbl_col_disc">Ưu đãi giảm phí</th>
+                        <th data-i18n="tbl_col_benefits">Quyền lợi đi kèm</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr>
+                        <td><strong data-i18n="lvl1_badge">Level I — Cam kết</strong></td>
+                        <td>0%</td>
+                        <td data-i18n="tbl_b1">Chứng nhận điện tử &amp; bộ nhận diện XanhMark</td>
+                      </tr>
+                      <tr>
+                        <td><strong data-i18n="lvl2_badge">Level II — Thực hành</strong></td>
+                        <td><strong style="color: var(--accent-primary);">−10%</strong></td>
+                        <td data-i18n="tbl_b2">Truy cập Toolbox đo lường GHG &amp; Báo cáo chuẩn</td>
+                      </tr>
+                      <tr>
+                        <td><strong data-i18n="lvl3_badge">Level III — Tiên phong</strong></td>
+                        <td><strong style="color: var(--accent-primary);">−20%</strong></td>
+                        <td data-i18n="tbl_b3">Thẩm định ưu tiên (Fast-track) &amp; Miễn phí API GHG 1 năm</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="goToStep(1)" data-i18n="btn_back_s1">← Quay lại Bước 1</button>
+              <button type="button" class="btn btn-primary" onclick="nextStep(2)" data-i18n="btn_next_s3">Tiếp tục: Liên hệ &amp; Xác nhận →</button>
+            </div>
+          </div>
+
+          <!-- ==================== STEP 3 ==================== -->
+          <div class="step-panel" id="step3">
+            <h2 class="section-heading" data-i18n="s3_heading">Thông tin liên hệ &amp; Xác nhận hồ sơ</h2>
+            <p class="section-desc" data-i18n="s3_desc">Điền thông tin người đại diện để nhận thông báo thẩm định, hóa đơn và tài khoản app.xanhmark.vn.</p>
+
+            <div class="form-grid">
+              <div class="form-group">
+                <label class="form-label" for="contactName"><span data-i18n="lbl_contact_name">Họ và tên người đại diện</span> <span class="req">*</span></label>
+                <input type="text" id="contactName" class="form-input" data-i18n-ph="ph_contact_name" placeholder="VD: Nguyễn Minh Anh" required />
+                <span class="field-error" id="err-contactName" data-i18n="err_contact_name">Vui lòng nhập họ và tên.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactRole"><span data-i18n="lbl_contact_role">Chức vụ</span> <span class="req">*</span></label>
+                <input type="text" id="contactRole" class="form-input" data-i18n-ph="ph_contact_role" placeholder="VD: Quản lý Bền vững / ESG" required />
+                <span class="field-error" id="err-contactRole" data-i18n="err_contact_role">Vui lòng nhập chức vụ.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactEmail"><span data-i18n="lbl_contact_email">Email công việc</span> <span class="req">*</span></label>
+                <input type="email" id="contactEmail" class="form-input" placeholder="name@company.com" required />
+                <span class="field-error" id="err-contactEmail" data-i18n="err_contact_email">Vui lòng nhập email hợp lệ.</span>
+              </div>
+
+              <div class="form-group">
+                <label class="form-label" for="contactPhone"><span data-i18n="lbl_contact_phone">Số điện thoại</span> <span class="req">*</span></label>
+                <input type="tel" id="contactPhone" class="form-input" placeholder="+84 / +41 ..." required />
+                <span class="field-error" id="err-contactPhone" data-i18n="err_contact_phone">Vui lòng nhập số điện thoại.</span>
+              </div>
+            </div>
+
+            <!-- Registration & Fee Summary -->
+            <div class="summary-box">
+              <div class="summary-header">
+                <h3 data-i18n="sum_title">Tóm tắt hồ sơ &amp; Chi phí dự kiến</h3>
+                <a href="#" onclick="goToStep(1); return false;" style="font-size: 13px; font-weight: 600;" data-i18n="sum_edit">Chỉnh sửa</a>
+              </div>
+              <div class="summary-grid">
+                <div class="summary-item"><span data-i18n="sum_org">Đơn vị đăng ký</span><strong id="sumOrgName">—</strong></div>
+                <div class="summary-item"><span data-i18n="sum_tax">Mã số thuế</span><strong id="sumTaxId">—</strong></div>
+                <div class="summary-item"><span data-i18n="sum_sector">Phân ngành</span><strong id="sumSector">—</strong></div>
+                <div class="summary-item"><span data-i18n="sum_pilot">Chương trình Thí điểm TP.HCM</span><strong id="sumPilot">—</strong></div>
+                <div class="summary-item"><span data-i18n="sum_scale">Quy mô &amp; Cơ sở</span><strong id="sumSize">—</strong></div>
+                <div class="summary-item"><span data-i18n="sum_tier">Cấp độ chứng nhận</span><strong id="sumLevel">—</strong></div>
+                <div class="summary-item" style="grid-column: 1 / -1; padding-top: 6px; border-top: 1px dashed var(--border-strong);">
+                  <span data-i18n="sum_fee">Tổng chi phí dự kiến</span>
+                  <strong id="sumTotalFee" style="color: var(--accent-primary); font-size: 18px;">—</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Terms -->
+            <label class="checkbox-row">
+              <input type="checkbox" id="termsCheck" />
+              <span data-i18n="chk_terms">Tôi xác nhận thông tin khai báo là chính xác và đồng ý với Quy chế thẩm định XanhMark.</span>
+            </label>
+            <span class="field-error" id="err-termsCheck" data-i18n="err_terms">Vui lòng đồng ý với Quy chế thẩm định.</span>
+
+            <div class="form-actions">
+              <button type="button" class="btn btn-secondary" onclick="goToStep(2)" data-i18n="btn_back_s2">← Quay lại Bước 2</button>
+              <button type="submit" class="btn btn-primary" data-i18n="btn_submit">Xác nhận &amp; Gửi hồ sơ đăng ký</button>
+            </div>
+          </div>
+        </form>
+
+        <!-- ==================== CONFIRMATION STATE ==================== -->
+        <div class="success-panel" id="successPanel">
+          <div class="success-banner">
+            <span class="success-icon">✓</span>
+            <div>
+              <h2 style="margin: 0 0 4px; font-size: 19px; color: var(--text-primary);" data-i18n="conf_title">Đăng ký hồ sơ XanhMark thành công!</h2>
+              <p style="margin: 0; font-size: 13.5px; color: var(--text-secondary);" id="confSubtitle"></p>
+              <div class="app-code" id="confAppCode">XM-2026-0000</div>
+            </div>
+          </div>
+
+          <div class="summary-box">
+            <div class="summary-header">
+              <h3 data-i18n="conf_box_title">Thông tin gói đăng ký &amp; Chi phí dự kiến</h3>
+            </div>
+            <div class="summary-grid">
+              <div class="summary-item"><span data-i18n="sum_tier">Cấp độ chứng nhận</span><strong id="confLevel">—</strong></div>
+              <div class="summary-item"><span data-i18n="sum_fee">Tổng chi phí dự kiến</span><strong id="confFee" style="color: var(--accent-primary); font-size: 16px;">—</strong></div>
+            </div>
+          </div>
+
+          <h3 style="font-size: 15px; margin: 16px 0 8px;" data-i18n="conf_next_title">Các bước tiếp theo</h3>
+          <ol class="next-steps-list">
+            <li data-i18n="conf_next_1">Trong 24 giờ làm việc: Chuyên viên XanhMark gửi thông báo phí chính thức và kích hoạt tài khoản.</li>
+            <li data-i18n="conf_next_2">Truy cập app.xanhmark.vn để thực hiện tự chấm điểm trực tuyến và tải lên hồ sơ minh chứng.</li>
+            <li data-i18n="conf_next_3">Trong 14 ngày: Hoàn tất thẩm định thực tế và nhận chứng nhận điện tử kèm mã QR XanhMark.</li>
+          </ol>
+
+          <div class="form-actions">
+            <div style="display:flex; gap:10px; flex-wrap:wrap;">
+              <button type="button" class="btn btn-secondary" onclick="window.print()" data-i18n="btn_print">Tải tóm tắt (PDF)</button>
+              <button type="button" class="btn btn-secondary" onclick="resetApplication()" data-i18n="btn_new_reg">Tạo hồ sơ mới</button>
+            </div>
+            <a href="https://app.xanhmark.vn" target="_blank" rel="noopener" class="btn btn-primary" data-i18n="btn_goto_app">Đi tới app.xanhmark.vn →</a>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- 2. SEO Sitemap Footer -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-grid">
+        <div>
+          <a href="/" class="brand" onclick="showToast('XanhMark (/)'); return false;">
+            <svg width="32" height="32" viewBox="0 0 64 64" aria-hidden="true">
+              <rect width="64" height="64" rx="14" fill="#F0FDFA" stroke="#0F766E" stroke-width="2.5"></rect>
+              <g transform="translate(32 32)">
+                <path d="M0-4 C4-16 14-20 18-12 C12-4 6-2 0-4Z" fill="#0F766E"></path>
+                <path d="M4 0 C16 4 20 14 12 18 C4 12 2 6 4 0Z" fill="#15803D"></path>
+                <path d="M0 4 C-4 16 -14 20 -18 12 C-12 4 -6 2 0 4Z" fill="#0F766E"></path>
+                <path d="M-4 0 C-16 -4 -20 -14 -12 -18 C-4 -12 -2 -6 -4 0Z" fill="#15803D"></path>
+                <circle r="4.5" fill="#0F766E"></circle>
+              </g>
+            </svg>
+            <span class="brand-wordmark">Xanh<span>Mark</span></span>
+          </a>
+          <p class="footer-tagline" data-i18n="tagline">Khung chuẩn hóa &amp; Đánh giá chuyển đổi xanh cho Du lịch – Khách sạn – Sự kiện</p>
+          <div class="trust-badges">
+            <span class="std-badge">GSTC</span>
+            <span class="std-badge">ISO 14064</span>
+            <span class="std-badge">IPCC</span>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_col_platform">Nền tảng &amp; Khung chuẩn</h4>
+          <ul class="footer-links">
+            <li><a href="/khung-tieu-chuan/" onclick="showToast('/khung-tieu-chuan/'); return false;" data-i18n="nav_framework">Khung tiêu chuẩn</a></li>
+            <li><a href="/danh-gia/" onclick="showToast('/danh-gia/ → app.xanhmark.vn'); return false;" data-i18n="ft_assess">Hệ thống Tự đánh giá (/danh-gia/)</a></li>
+            <li><a href="/du-an/thi-diem-tphcm/" onclick="showToast('/du-an/thi-diem-tphcm/'); return false;" data-i18n="nav_pilot">Thí điểm TP.HCM</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_col_services">Dịch vụ theo ngành</h4>
+          <ul class="footer-links">
+            <li><a href="/dich-vu/du-lich/" onclick="showToast('/dich-vu/du-lich/'); return false;" data-i18n="nav_srv_travel">Du lịch &amp; Lữ hành</a></li>
+            <li><a href="/dich-vu/khach-san/" onclick="showToast('/dich-vu/khach-san/'); return false;" data-i18n="nav_srv_hotel">Khách sạn &amp; Resort</a></li>
+            <li><a href="/dich-vu/su-kien/" onclick="showToast('/dich-vu/su-kien/'); return false;" data-i18n="nav_srv_events">Sự kiện &amp; MICE</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-col">
+          <h4 data-i18n="ft_col_connect">Tài nguyên &amp; Kết nối</h4>
+          <ul class="footer-links">
+            <li><a href="/tai-nguyen/" onclick="showToast('/tai-nguyen/'); return false;" data-i18n="nav_resources">Tài nguyên</a></li>
+            <li><a href="/lien-he/" onclick="showToast('/lien-he/'); return false;" data-i18n="nav_contact">Liên hệ</a></li>
+            <li><a href="https://app.xanhmark.vn" target="_blank" rel="noopener">app.xanhmark.vn ↗</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <span>© 2026 XanhMark. All rights reserved.</span>
+        <span><span data-i18n="last_updated">Cập nhật lần cuối:</span> 24/12/2026</span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Modal: 1-on-1 Q&A Booking -->
+  <div class="modal-backdrop" id="qaModal" role="dialog" aria-modal="true" aria-labelledby="qaModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="qaModalTitle" data-i18n="qa_title">Đặt lịch tư vấn Q&amp;A 1-1</h3>
+        <button type="button" class="icon-close" id="closeQaModalBtn" aria-label="Close">×</button>
+      </div>
+      <p style="margin: 0 0 12px; font-size: 13px; color: var(--text-secondary);" data-i18n="qa_desc">
+        Chọn ngày, khung giờ và chủ đề (30 phút trực tuyến) cùng chuyên gia XanhMark.
+      </p>
+      <div class="form-group" style="margin-bottom: 12px;">
+        <label class="form-label" for="qaDate" data-i18n="qa_date">Chọn ngày</label>
+        <input type="date" id="qaDate" class="form-input" value="2026-12-28" />
+      </div>
+      <label class="form-label" data-i18n="qa_slot">Chọn khung giờ</label>
+      <div class="slot-grid" id="qaSlots">
+        <button type="button" class="slot-btn selected">09:00 – 09:30</button>
+        <button type="button" class="slot-btn">10:30 – 11:00</button>
+        <button type="button" class="slot-btn">14:00 – 14:30</button>
+        <button type="button" class="slot-btn">15:30 – 16:00</button>
+      </div>
+      <div class="form-group" style="margin-bottom: 16px;">
+        <label class="form-label" for="qaTopic" data-i18n="qa_topic">Chủ đề cần tư vấn</label>
+        <input type="text" id="qaTopic" class="form-input" data-i18n-ph="ph_qa_topic" placeholder="VD: Tiêu chí Level III & dữ liệu GHG" />
+      </div>
+      <button type="button" class="btn btn-primary btn-full" id="confirmQaBtn" data-i18n="qa_confirm">Xác nhận đặt lịch</button>
+    </div>
+  </div>
+
+  <!-- Floating AI Chatbot Widget -->
+  <button type="button" class="chat-fab" id="chatFab" aria-label="XanhMark AI Assistant">
+    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span data-i18n="chat_fab">Trợ lý AI XanhMark</span>
+  </button>
+
+  <div class="chat-drawer" id="chatDrawer" role="region" aria-label="XanhMark AI Assistant">
+    <div class="chat-header">
+      <div>
+        <strong data-i18n="chat_fab">Trợ lý AI XanhMark</strong>
+        <span data-i18n="chat_status">Hỗ trợ trực tuyến 24/7</span>
+      </div>
+      <button type="button" class="icon-close" id="closeChatBtn" style="color: #FFFFFF;" aria-label="Close">×</button>
+    </div>
+    <div class="chat-messages" id="chatMessages"></div>
+    <div class="chat-chips" id="chatChips"></div>
+    <form class="chat-input-row" id="chatForm">
+      <input type="text" id="chatInput" data-i18n-ph="chat_ph" placeholder="Nhập câu hỏi của bạn..." autocomplete="off" />
+      <button type="submit" class="btn btn-primary" style="padding: 8px 14px;" data-i18n="chat_send">Gửi</button>
+    </form>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    /* ========================================================================
+       1. Crisp Inline SVG Flags + Locale Currency & Tax Metadata (8 Locales)
+       ======================================================================== */
+    const FLAGS = {
+      'vi': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#DA251D"/><polygon points="15,4 16.8,9.5 22.6,9.5 17.9,12.9 19.7,18.4 15,15 10.3,18.4 12.1,12.9 7.4,9.5 13.2,9.5" fill="#FFFF00"/></svg>`,
+      'en': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFF" stroke-width="3.2"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.6"/><path d="M15,0 V20 M0,10 H30" stroke="#FFF" stroke-width="5"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3"/></svg>`,
+      'fr': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="10" height="20" fill="#002395"/><rect x="10" width="10" height="20" fill="#FFFFFF"/><rect x="20" width="10" height="20" fill="#ED2939"/></svg>`,
+      'de': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="6.67" fill="#000000"/><rect y="6.67" width="30" height="6.67" fill="#DD0000"/><rect y="13.33" width="30" height="6.67" fill="#FFCE00"/></svg>`,
+      'es': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="5" fill="#AA151B"/><rect y="5" width="30" height="10" fill="#F1BF00"/><rect y="15" width="30" height="5" fill="#AA151B"/></svg>`,
+      'pt': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="12" height="20" fill="#006600"/><rect x="12" width="18" height="20" fill="#FF0000"/><circle cx="12" cy="10" r="3.6" fill="#FFCC00"/></svg>`,
+      'de-CH': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#FFFFFF"/><rect x="9" y="8" width="12" height="4" fill="#FFFFFF"/></svg>`,
+      'it-CH': `<svg class="flag-svg" viewBox="0 0 30 20"><rect width="30" height="20" fill="#D52B1E"/><rect x="13" y="4" width="4" height="12" fill="#FFFFFF"/><rect x="9" y="8" width="12" height="4" fill="#FFFFFF"/></svg>`
+    };
+
+    const LOCALES = [
+      { code: 'vi',    native: 'Tiếng Việt',           currency: 'VND', rate: 1,       taxRate: 0.08,  taxLabel: 'Thuế GTGT (8%)',     numLocale: 'vi-VN' },
+      { code: 'en',    native: 'English',              currency: 'USD', rate: 1/25000, taxRate: 0.10,  taxLabel: 'Standard Tax (10%)', numLocale: 'en-US' },
+      { code: 'fr',    native: 'Français',             currency: 'EUR', rate: 1/27000, taxRate: 0.20,  taxLabel: 'TVA (20%)',          numLocale: 'fr-FR' },
+      { code: 'de',    native: 'Deutsch',              currency: 'EUR', rate: 1/27000, taxRate: 0.19,  taxLabel: 'MwSt. (19%)',        numLocale: 'de-DE' },
+      { code: 'es',    native: 'Español',              currency: 'EUR', rate: 1/27000, taxRate: 0.21,  taxLabel: 'IVA (21%)',          numLocale: 'es-ES' },
+      { code: 'pt',    native: 'Português',            currency: 'EUR', rate: 1/27000, taxRate: 0.23,  taxLabel: 'IVA (23%)',          numLocale: 'pt-PT' },
+      { code: 'de-CH', native: 'Deutsch (Schweiz)',    currency: 'CHF', rate: 1/28500, taxRate: 0.081, taxLabel: 'MwSt. CH (8.1%)',    numLocale: 'de-CH' },
+      { code: 'it-CH', native: 'Italiano (Svizzera)',  currency: 'CHF', rate: 1/28500, taxRate: 0.081, taxLabel: 'IVA CH (8.1%)',      numLocale: 'it-CH' }
+    ];
+
+    /* ========================================================================
+       2. Complete 8-Locale i18n Dictionary (Consistent "XanhMark" Branding)
+       ======================================================================== */
+    const I18N = {
+      vi: {
+        nav_framework: 'Khung tiêu chuẩn', nav_services: 'Dịch vụ', nav_srv_travel: 'Du lịch & Lữ hành', nav_srv_hotel: 'Khách sạn & Resort', nav_srv_events: 'Sự kiện & MICE', nav_pilot: 'Thí điểm TP.HCM', nav_resources: 'Tài nguyên', nav_contact: 'Liên hệ', nav_cta: 'Tự đánh giá ↗',
+        bc_home: 'Trang chủ', bc_assess: 'Đánh giá', bc_register: 'Đăng ký chứng nhận xanh',
+        tagline: 'Khung chuẩn hóa & Đánh giá chuyển đổi xanh cho Du lịch – Khách sạn – Sự kiện',
+        hero_h1: 'Khung phát triển bền vững & hệ thống đánh giá chuyển đổi xanh cho ngành Du lịch – Khách sạn – Sự kiện tại Việt Nam',
+        hero_subtitle: 'Khởi tạo hồ sơ đăng ký chứng nhận XanhMark 3 bước với cơ chế tính phí tự động minh bạch và ưu đãi khuyến khích nâng hạng bền vững.',
+        last_updated: 'Cập nhật lần cuối:', view_standards: 'Xem khung tiêu chuẩn (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Vòng đời chứng nhận', side_step_1: '1. Đăng ký chứng nhận', side_step_2: '2. Khung tiêu chuẩn', side_step_3: '3. Tự đánh giá & Minh chứng', side_step_4: '4. Thẩm định thực tế', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Kết quả Thí điểm TP.HCM', pilot_kpi_1: 'Đơn vị tham gia', pilot_kpi_2: 'Giảm phát thải TB', pilot_kpi_3: 'Thời gian thẩm định', pilot_kpi_3_val: '14 ngày',
+        side_support_title: 'Cần tư vấn hồ sơ?', side_support_desc: 'Chuyên gia XanhMark hỗ trợ rà soát tiêu chí và tối ưu gói chứng nhận cho đơn vị.', side_hotline: 'Hotline:', side_qa_btn: 'Đặt lịch Q&A 1-1',
+        step_1_kicker: 'Bước 1', step_1_label: 'Thông tin đơn vị', step_2_kicker: 'Bước 2', step_2_label: 'Quy mô & Gói tham gia', step_3_kicker: 'Bước 3', step_3_label: 'Liên hệ & Xác nhận',
+        s1_heading: 'Thông tin đơn vị đăng ký', s1_desc: 'Cung cấp thông tin pháp nhân để khởi tạo mã hồ sơ chứng nhận XanhMark.',
+        lbl_org_name: 'Tên doanh nghiệp / tổ chức', ph_org_name: 'VD: Công ty TNHH Du lịch Xanh Sài Gòn', err_org_name: 'Vui lòng nhập tên doanh nghiệp.',
+        lbl_tax_id: 'Mã số thuế', ph_tax_id: 'VD: 0301234567 hoặc CHE-123.456.789', err_tax_id: 'Vui lòng nhập mã số thuế hợp lệ.',
+        lbl_sector: 'Phân ngành dịch vụ', opt_sector_placeholder: '-- Chọn phân ngành --', opt_travel: 'Du lịch & Lữ hành', opt_hotel: 'Khách sạn & Resort', opt_mice: 'Tổ chức Sự kiện & MICE', opt_destination: 'Điểm đến / Khác', err_sector: 'Vui lòng chọn phân ngành dịch vụ.',
+        lbl_hq_addr: 'Địa chỉ trụ sở chính', ph_hq_addr: 'VD: 123 Nguyễn Huệ, Quận 1, TP. Hồ Chí Minh', err_hq_addr: 'Vui lòng nhập địa chỉ trụ sở chính.',
+        chk_pilot_title: 'Đăng ký tham gia chương trình Thí điểm TP.HCM (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Nhận hỗ trợ chuyên gia đồng hành, đo lường phát thải thí điểm và công bố Case Study chuẩn XanhMark.',
+        chk_diff_billing: 'Sử dụng địa chỉ xuất hóa đơn riêng', billing_title: 'Thông tin xuất hóa đơn riêng', lbl_bill_org: 'Tên pháp nhân xuất hóa đơn', ph_bill_org: 'Tên công ty trên hóa đơn', lbl_bill_tax: 'Mã số thuế hóa đơn', lbl_bill_addr: 'Địa chỉ / Email nhận hóa đơn', ph_bill_addr: 'ketoan@doanhnghiep.vn',
+        s1_security_hint: 'Dữ liệu được bảo mật theo chuẩn ISO 27001.', btn_next_s2: 'Tiếp tục: Quy mô & Gói tham gia →',
+        s2_heading: 'Quy mô & Gói tham gia Chứng nhận', s2_desc: 'Hệ thống tự động đề xuất cấp độ phù hợp và quy đổi chi phí, thuế theo quốc gia đang chọn.',
+        s2_scale_title: '1. Chọn quy mô nhân sự', scale_small_title: 'Siêu nhỏ & Nhỏ', scale_small_sub: '< 50 nhân sự', scale_medium_title: 'Quy mô Vừa', scale_medium_sub: '50 – 200 nhân sự', scale_large_title: 'Quy mô Lớn', scale_large_sub: '201 – 500 nhân sự', scale_enterprise_title: 'Tập đoàn (Enterprise)', scale_enterprise_sub: '> 500 nhân sự',
+        s2_branch_title: '2. Số lượng cơ sở / chi nhánh áp dụng (1 – 20)', s2_branch_sub: 'Mỗi chi nhánh mở rộng cộng thêm 25% phí nền theo quy mô.',
+        s2_cert_title: '3. Chứng nhận bền vững hiện có', cert_none: 'Chưa có chứng nhận',
+        rec_kicker: 'Gợi ý cấp độ tự động từ XanhMark', rec_apply_btn: 'Áp dụng gợi ý',
+        rec_msg_1: 'Dựa trên hồ sơ hiện tại, đơn vị phù hợp với <strong>Level I — Cam kết</strong> để khởi động lộ trình xanh.',
+        rec_msg_2: 'Đơn vị phù hợp với <strong>Level II — Thực hành</strong> (nhận ngay ưu đãi giảm 10% tổng phí).',
+        rec_msg_3: 'Với nền tảng chứng nhận hiện có, đơn vị đủ điều kiện cho <strong>Level III — Tiên phong</strong> (giảm 20% + thẩm định ưu tiên).',
+        s2_tier_title: '4. Chọn Gói / Cấp độ Chứng nhận',
+        lvl1_badge: 'Level I — Cam kết', lvl1_desc: 'Dành cho đơn vị bắt đầu lộ trình xanh và chuẩn hóa chính sách nội bộ.', lvl1_incentive: 'Ưu đãi khuyến khích: 0%',
+        lvl2_badge: 'Level II — Thực hành', lvl2_desc: 'Đã có hệ thống quản lý môi trường cơ bản và kế hoạch giảm phát thải.', lvl2_incentive: 'Giảm 10% tổng phí + Toolbox GHG',
+        lvl3_badge: 'Level III — Tiên phong', lvl3_desc: 'Đạt chuẩn quốc tế & công bố minh bạch dữ liệu kiểm kê khí nhà kính.', lvl3_incentive: 'Giảm 20% tổng phí + Thẩm định ưu tiên',
+        fee_box_title: 'Bảng tính phí trực tiếp (Live Fee Calculator)', fee_base_prefix: 'Phí nền theo quy mô', fee_branch_prefix: 'Phụ phí đa chi nhánh', fee_discount_prefix: 'Ưu đãi khuyến khích cấp độ', fee_subtotal: 'Tạm tính trước thuế', fee_total_label: 'Tổng chi phí dự kiến',
+        acc_title: 'Bảng phí chi tiết & Ưu đãi khuyến khích theo cấp độ (Giảm 10% – 20%)', acc_desc: 'XanhMark áp dụng cơ chế khuyến khích đảo ngược: cam kết cấp độ bền vững càng cao, mức giảm phí càng lớn.',
+        tbl_col_tier: 'Cấp độ', tbl_col_disc: 'Ưu đãi giảm phí', tbl_col_benefits: 'Quyền lợi đi kèm',
+        tbl_b1: 'Chứng nhận điện tử & bộ nhận diện XanhMark', tbl_b2: 'Truy cập Toolbox đo lường GHG & Báo cáo chuẩn', tbl_b3: 'Thẩm định ưu tiên (Fast-track) & Miễn phí API GHG 1 năm',
+        btn_back_s1: '← Quay lại Bước 1', btn_next_s3: 'Tiếp tục: Liên hệ & Xác nhận →',
+        s3_heading: 'Thông tin liên hệ & Xác nhận hồ sơ', s3_desc: 'Điền thông tin người đại diện để nhận thông báo thẩm định, hóa đơn và tài khoản app.xanhmark.vn.',
+        lbl_contact_name: 'Họ và tên người đại diện', ph_contact_name: 'VD: Nguyễn Minh Anh', err_contact_name: 'Vui lòng nhập họ và tên.',
+        lbl_contact_role: 'Chức vụ', ph_contact_role: 'VD: Quản lý Bền vững / ESG', err_contact_role: 'Vui lòng nhập chức vụ.',
+        lbl_contact_email: 'Email công việc', err_contact_email: 'Vui lòng nhập email hợp lệ.',
+        lbl_contact_phone: 'Số điện thoại', err_contact_phone: 'Vui lòng nhập số điện thoại.',
+        sum_title: 'Tóm tắt hồ sơ & Chi phí dự kiến', sum_edit: 'Chỉnh sửa', sum_org: 'Đơn vị đăng ký', sum_tax: 'Mã số thuế', sum_sector: 'Phân ngành', sum_pilot: 'Thí điểm TP.HCM', sum_scale: 'Quy mô & Cơ sở', sum_tier: 'Cấp độ chứng nhận', sum_fee: 'Tổng chi phí dự kiến',
+        pilot_yes: 'Có tham gia', pilot_no: 'Đăng ký tiêu chuẩn',
+        chk_terms: 'Tôi xác nhận thông tin khai báo là chính xác và đồng ý với Quy chế thẩm định XanhMark.', err_terms: 'Vui lòng đồng ý với Quy chế thẩm định.',
+        btn_back_s2: '← Quay lại Bước 2', btn_submit: 'Xác nhận & Gửi hồ sơ đăng ký',
+        conf_title: 'Đăng ký hồ sơ XanhMark thành công!', conf_box_title: 'Thông tin gói đăng ký & Chi phí dự kiến', conf_next_title: 'Các bước tiếp theo',
+        conf_next_1: 'Trong 24 giờ làm việc: Chuyên viên XanhMark gửi thông báo phí chính thức và kích hoạt tài khoản.',
+        conf_next_2: 'Truy cập app.xanhmark.vn để thực hiện tự chấm điểm trực tuyến và tải lên hồ sơ minh chứng.',
+        conf_next_3: 'Trong 14 ngày: Hoàn tất thẩm định thực tế và nhận chứng nhận điện tử kèm mã QR XanhMark.',
+        btn_print: 'Tải tóm tắt (PDF)', btn_new_reg: 'Tạo hồ sơ mới', btn_goto_app: 'Đi tới app.xanhmark.vn →',
+        ft_col_platform: 'Nền tảng & Khung chuẩn', ft_assess: 'Hệ thống Tự đánh giá (/danh-gia/)', ft_col_services: 'Dịch vụ theo ngành', ft_col_connect: 'Tài nguyên & Kết nối',
+        qa_title: 'Đặt lịch tư vấn Q&A 1-1', qa_desc: 'Chọn ngày, khung giờ và chủ đề (30 phút trực tuyến) cùng chuyên gia XanhMark.', qa_date: 'Chọn ngày', qa_slot: 'Chọn khung giờ', qa_topic: 'Chủ đề cần tư vấn', ph_qa_topic: 'VD: Tiêu chí Level III & dữ liệu GHG', qa_confirm: 'Xác nhận đặt lịch',
+        chat_fab: 'Trợ lý AI XanhMark', chat_status: 'Hỗ trợ trực tuyến 24/7', chat_ph: 'Nhập câu hỏi của bạn...', chat_send: 'Gửi',
+        chat_greeting: 'Xin chào! Tôi là Trợ lý AI XanhMark. Bạn cần giải đáp về cách tính phí, chương trình Thí điểm TP.HCM hay các cấp độ chứng nhận?',
+        chat_chips: ['Cách tính phí & ưu đãi?', 'Thí điểm TP.HCM?', 'Khác biệt 3 cấp độ?'],
+        chat_reply_fee: 'Phí XanhMark gồm phí nền theo quy mô + 25%/chi nhánh mở rộng. Đăng ký Level II được giảm 10% và Level III được giảm 20% tổng phí.',
+        chat_reply_docs: 'Chương trình Thí điểm TP.HCM (/du-an/thi-diem-tphcm/) hỗ trợ chuyên gia đồng hành, đo lường phát thải và công bố Case Study chuẩn XanhMark.',
+        chat_reply_tiers: 'Level I (Cam kết) dành cho đơn vị mới bắt đầu; Level II (Thực hành) có hệ thống quản lý môi trường; Level III (Tiên phong) đạt chuẩn GSTC/ISO 14064.',
+        chat_reply_default: 'Cảm ơn câu hỏi của bạn! Hãy điều chỉnh quy mô ở Bước 2 để xem phí tự động hoặc đặt lịch Q&A 1-1 cùng chuyên gia XanhMark.',
+        toast_standards: 'Đang mở Khung tiêu chuẩn XanhMark (/khung-tieu-chuan/)...', toast_step_locked: 'Mục này mở sau khi hoàn tất Bước 1.', toast_s1_err: 'Vui lòng hoàn thiện các trường bắt buộc ở Bước 1.', toast_s3_err: 'Vui lòng kiểm tra thông tin liên hệ và xác nhận quy chế.', toast_qa_ok: 'Đã đặt lịch Q&A 1-1 với chuyên gia XanhMark thành công!',
+        sites_unit: 'cơ sở'
+      },
+
+      en: {
+        nav_framework: 'Standards Framework', nav_services: 'Services', nav_srv_travel: 'Travel & Tour Operators', nav_srv_hotel: 'Hotels & Resorts', nav_srv_events: 'Events & MICE', nav_pilot: 'HCMC Pilot', nav_resources: 'Resources', nav_contact: 'Contact', nav_cta: 'Self-Assessment ↗',
+        bc_home: 'Home', bc_assess: 'Assessment', bc_register: 'Green Certification Registration',
+        tagline: 'Sustainability Framework & Green Transition Assessment',
+        hero_h1: 'Sustainability Framework & Green Transition Assessment System for Travel, Hospitality & Events in Vietnam',
+        hero_subtitle: 'Complete your 3-step XanhMark certification registration with transparent live fee calculation and tier-based sustainability incentives.',
+        last_updated: 'Last updated:', view_standards: 'View Standards Framework (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Certification Lifecycle', side_step_1: '1. Registration', side_step_2: '2. Standards Framework', side_step_3: '3. Self-Assessment & Evidence', side_step_4: '4. On-site Audit', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'HCMC Pilot Results', pilot_kpi_1: 'Participating Units', pilot_kpi_2: 'Avg. Emissions Cut', pilot_kpi_3: 'Audit Turnaround', pilot_kpi_3_val: '14 days',
+        side_support_title: 'Need guidance?', side_support_desc: 'XanhMark specialists help review criteria and select the right package for your business.', side_hotline: 'Hotline:', side_qa_btn: 'Book 1-on-1 Q&A',
+        step_1_kicker: 'Step 1', step_1_label: 'Organization Info', step_2_kicker: 'Step 2', step_2_label: 'Scale & Package', step_3_kicker: 'Step 3', step_3_label: 'Contact & Confirm',
+        s1_heading: 'Organization Information', s1_desc: 'Provide your legal entity details to initialize your XanhMark certification dossier.',
+        lbl_org_name: 'Organization / Business Name', ph_org_name: 'e.g. Saigon Green Travel Co., Ltd.', err_org_name: 'Please enter your organization name.',
+        lbl_tax_id: 'Tax ID', ph_tax_id: 'e.g. 0301234567 or CHE-123.456.789', err_tax_id: 'Please enter a valid Tax ID.',
+        lbl_sector: 'Service Sector', opt_sector_placeholder: '-- Select sector --', opt_travel: 'Travel & Tour Operators', opt_hotel: 'Hotels & Resorts', opt_mice: 'Events & MICE', opt_destination: 'Destination / Other', err_sector: 'Please select a service sector.',
+        lbl_hq_addr: 'Headquarters Address', ph_hq_addr: 'e.g. 123 Nguyen Hue, District 1, HCMC', err_hq_addr: 'Please enter the headquarters address.',
+        chk_pilot_title: 'Join the HCMC Pilot Program (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Receive dedicated specialist support, pilot emissions tracking, and a published XanhMark Case Study.',
+        chk_diff_billing: 'Use a separate billing address', billing_title: 'Separate Billing Details', lbl_bill_org: 'Billing Legal Entity', ph_bill_org: 'Company name on invoice', lbl_bill_tax: 'Billing Tax ID', lbl_bill_addr: 'Billing Address / Email', ph_bill_addr: 'billing@company.com',
+        s1_security_hint: 'All data is protected under ISO 27001 standards.', btn_next_s2: 'Continue: Scale & Package →',
+        s2_heading: 'Organization Scale & Certification Package', s2_desc: 'We automatically recommend the optimal tier and convert fees & tax to your selected currency.',
+        s2_scale_title: '1. Select Workforce Scale', scale_small_title: 'Micro / Small', scale_small_sub: '< 50 employees', scale_medium_title: 'Medium', scale_medium_sub: '50 – 200 employees', scale_large_title: 'Large', scale_large_sub: '201 – 500 employees', scale_enterprise_title: 'Enterprise', scale_enterprise_sub: '> 500 employees',
+        s2_branch_title: '2. Number of branches / sites (1 – 20)', s2_branch_sub: 'Each additional site adds 25% of the scale base fee.',
+        s2_cert_title: '3. Existing Sustainability Certifications', cert_none: 'None yet',
+        rec_kicker: 'XanhMark Smart Recommendation', rec_apply_btn: 'Apply recommendation',
+        rec_msg_1: 'Based on your profile, <strong>Level I — Committed</strong> is ideal to kickstart your green roadmap.',
+        rec_msg_2: 'Your profile matches <strong>Level II — Engaged</strong> (includes a 10% sustainability incentive discount).',
+        rec_msg_3: 'With your existing certifications, you qualify for <strong>Level III — Leading</strong> (20% discount + fast-track audit).',
+        s2_tier_title: '4. Select Certification Tier',
+        lvl1_badge: 'Level I — Committed', lvl1_desc: 'For organizations starting their green journey and formalizing internal policies.', lvl1_incentive: 'Tier incentive: 0%',
+        lvl2_badge: 'Level II — Engaged', lvl2_desc: 'Established environmental management and active emissions reduction plan.', lvl2_incentive: '10% fee discount + GHG Toolbox',
+        lvl3_badge: 'Level III — Leading', lvl3_desc: 'International standards compliance & transparent GHG inventory disclosure.', lvl3_incentive: '20% fee discount + Fast-track audit',
+        fee_box_title: 'Live Fee Calculator', fee_base_prefix: 'Base fee by scale', fee_branch_prefix: 'Multi-site fee', fee_discount_prefix: 'Sustainability tier incentive', fee_subtotal: 'Subtotal (excl. tax)', fee_total_label: 'Estimated Total',
+        acc_title: 'Detailed Fee Schedule & Tier Incentives (10% – 20% Off)', acc_desc: 'XanhMark rewards higher ambition: the higher your sustainability tier, the larger your fee discount.',
+        tbl_col_tier: 'Certification Tier', tbl_col_disc: 'Incentive Discount', tbl_col_benefits: 'Included Benefits',
+        tbl_b1: 'Digital certificate & XanhMark trust badge', tbl_b2: 'GHG Measurement Toolbox & Standard Reporting', tbl_b3: 'Fast-track audit & 1-year free GHG API access',
+        btn_back_s1: '← Back to Step 1', btn_next_s3: 'Continue: Contact & Confirm →',
+        s3_heading: 'Contact Details & Confirmation', s3_desc: 'Provide your representative details to receive audit updates, invoices, and app.xanhmark.vn credentials.',
+        lbl_contact_name: 'Representative Full Name', ph_contact_name: 'e.g. Alex Morgan', err_contact_name: 'Please enter the full name.',
+        lbl_contact_role: 'Job Title / Role', ph_contact_role: 'e.g. Sustainability Manager', err_contact_role: 'Please enter the role.',
+        lbl_contact_email: 'Work Email', err_contact_email: 'Please enter a valid email address.',
+        lbl_contact_phone: 'Phone Number', err_contact_phone: 'Please enter a phone number.',
+        sum_title: 'Registration & Fee Summary', sum_edit: 'Edit', sum_org: 'Organization', sum_tax: 'Tax ID', sum_sector: 'Sector', sum_pilot: 'HCMC Pilot', sum_scale: 'Scale & Sites', sum_tier: 'Selected Tier', sum_fee: 'Estimated Total',
+        pilot_yes: 'Participating', pilot_no: 'Standard Registration',
+        chk_terms: 'I confirm all provided details are accurate and agree to the XanhMark Assessment Terms.', err_terms: 'Please accept the Assessment Terms.',
+        btn_back_s2: '← Back to Step 2', btn_submit: 'Confirm & Submit Application',
+        conf_title: 'XanhMark Application Submitted!', conf_box_title: 'Selected Package & Estimated Fee', conf_next_title: 'Next Steps',
+        conf_next_1: 'Within 24 business hours: XanhMark sends your official invoice and activates your account.',
+        conf_next_2: 'Visit app.xanhmark.vn to complete your online self-assessment and upload evidence.',
+        conf_next_3: 'Within 14 days: Complete on-site audit and receive your verifiable XanhMark QR certificate.',
+        btn_print: 'Download Summary (PDF)', btn_new_reg: 'New Registration', btn_goto_app: 'Go to app.xanhmark.vn →',
+        ft_col_platform: 'Platform & Standards', ft_assess: 'Self-Assessment System (/danh-gia/)', ft_col_services: 'Industry Services', ft_col_connect: 'Resources & Connect',
+        qa_title: 'Book 1-on-1 Q&A Session', qa_desc: 'Select a date, time slot, and topic (30-min online call) with a XanhMark specialist.', qa_date: 'Select Date', qa_slot: 'Select Time Slot', qa_topic: 'Discussion Topic', ph_qa_topic: 'e.g. Level III criteria & GHG data', qa_confirm: 'Confirm Booking',
+        chat_fab: 'XanhMark AI Assistant', chat_status: 'Online 24/7', chat_ph: 'Ask a question...', chat_send: 'Send',
+        chat_greeting: 'Hello! I am the XanhMark AI Assistant. Ask me about fee calculation, the HCMC Pilot, or certification tiers.',
+        chat_chips: ['Fee calculation?', 'HCMC Pilot?', 'Tier differences?'],
+        chat_reply_fee: 'XanhMark fees combine your scale base fee + 25% per extra site. Level II gets 10% off and Level III gets 20% off.',
+        chat_reply_docs: 'The HCMC Pilot (/du-an/thi-diem-tphcm/) provides dedicated specialist coaching, emissions tracking, and a published XanhMark Case Study.',
+        chat_reply_tiers: 'Level I (Committed) is for beginners; Level II (Engaged) requires active environmental management; Level III (Leading) aligns with GSTC & ISO 14064.',
+        chat_reply_default: 'Thanks for asking! Adjust your scale in Step 2 for live fee updates, or book a 1-on-1 Q&A with a XanhMark specialist.',
+        toast_standards: 'Opening XanhMark Standards Framework (/khung-tieu-chuan/)...', toast_step_locked: 'Unlocks after completing Step 1.', toast_s1_err: 'Please complete all required fields in Step 1.', toast_s3_err: 'Please check contact details and accept the terms.', toast_qa_ok: '1-on-1 Q&A session booked with XanhMark!',
+        sites_unit: 'sites'
+      },
+
+      fr: {
+        nav_framework: 'Référentiel', nav_services: 'Services', nav_srv_travel: 'Tourisme & Voyages', nav_srv_hotel: 'Hôtels & Resorts', nav_srv_events: 'Événements & MICE', nav_pilot: 'Pilote HCMC', nav_resources: 'Ressources', nav_contact: 'Contact', nav_cta: 'Auto-évaluation ↗',
+        bc_home: 'Accueil', bc_assess: 'Évaluation', bc_register: 'Inscription Certification Verte',
+        tagline: 'Cadre de Durabilité & Évaluation de la Transition Verte',
+        hero_h1: 'Cadre de développement durable & système d’évaluation de la transition verte pour le Tourisme, l’Hôtellerie et l’Événementiel',
+        hero_subtitle: 'Complétez votre inscription XanhMark en 3 étapes avec calcul automatique des frais en EUR et remises incitatives.',
+        last_updated: 'Dernière mise à jour :', view_standards: 'Voir le référentiel (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Cycle de certification', side_step_1: '1. Inscription', side_step_2: '2. Référentiel', side_step_3: '3. Auto-évaluation & Preuves', side_step_4: '4. Audit sur site', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Résultats Pilote HCMC', pilot_kpi_1: 'Organisations', pilot_kpi_2: 'Réduction GES', pilot_kpi_3: 'Délai d’audit', pilot_kpi_3_val: '14 jours',
+        side_support_title: 'Besoin de conseils ?', side_support_desc: 'Les experts XanhMark vous aident à préparer votre dossier et choisir le bon niveau.', side_hotline: 'Téléphone :', side_qa_btn: 'Réserver Q&A 1-à-1',
+        step_1_kicker: 'Étape 1', step_1_label: 'Organisation', step_2_kicker: 'Étape 2', step_2_label: 'Taille & Forfait', step_3_kicker: 'Étape 3', step_3_label: 'Contact & Validation',
+        s1_heading: 'Informations sur l’organisation', s1_desc: 'Renseignez les données légales pour créer votre dossier XanhMark.',
+        lbl_org_name: 'Nom de l’entreprise', ph_org_name: 'ex. Hôtel Horizon Vert SAS', err_org_name: 'Veuillez saisir le nom.',
+        lbl_tax_id: 'N° TVA / SIRET', ph_tax_id: 'ex. FR12345678901', err_tax_id: 'Identifiant fiscal requis.',
+        lbl_sector: 'Secteur de service', opt_sector_placeholder: '-- Choisir un secteur --', opt_travel: 'Tourisme & Voyages', opt_hotel: 'Hôtels & Resorts', opt_mice: 'Événements & MICE', opt_destination: 'Destination / Autre', err_sector: 'Veuillez choisir un secteur.',
+        lbl_hq_addr: 'Adresse du siège social', ph_hq_addr: 'ex. 10 Rue de la Paix, Paris', err_hq_addr: 'Veuillez saisir l’adresse.',
+        chk_pilot_title: 'Participer au programme Pilote HCMC (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Accompagnement expert, mesure pilote des émissions et étude de cas XanhMark.',
+        chk_diff_billing: 'Utiliser une adresse de facturation différente', billing_title: 'Coordonnées de facturation', lbl_bill_org: 'Raison sociale', ph_bill_org: 'Nom sur la facture', lbl_bill_tax: 'N° TVA facturation', lbl_bill_addr: 'Adresse / Email facturation', ph_bill_addr: 'facturation@entreprise.fr',
+        s1_security_hint: 'Données protégées selon ISO 27001.', btn_next_s2: 'Continuer : Taille & Forfait →',
+        s2_heading: 'Taille & Forfait de Certification', s2_desc: 'Recommandation automatique du niveau et calcul des frais en EUR (TVA 20%).',
+        s2_scale_title: '1. Effectif de l’organisation', scale_small_title: 'TPE / Petite', scale_small_sub: '< 50 employés', scale_medium_title: 'Moyenne (PME)', scale_medium_sub: '50 – 200 employés', scale_large_title: 'Grande (ETI)', scale_large_sub: '201 – 500 employés', scale_enterprise_title: 'Grand Groupe', scale_enterprise_sub: '> 500 employés',
+        s2_branch_title: '2. Nombre de sites / établissements (1 – 20)', s2_branch_sub: 'Chaque site supplémentaire ajoute 25 % du tarif de base.',
+        s2_cert_title: '3. Certifications durables existantes', cert_none: 'Aucune pour le moment',
+        rec_kicker: 'Recommandation XanhMark', rec_apply_btn: 'Appliquer',
+        rec_msg_1: 'Le <strong>Niveau I — Engagé</strong> est idéal pour démarrer votre feuille de route.',
+        rec_msg_2: 'Votre profil correspond au <strong>Niveau II — Actif</strong> (remise de 10 %).',
+        rec_msg_3: 'Vous êtes éligible au <strong>Niveau III — Leader</strong> (remise de 20 % + audit prioritaire).',
+        s2_tier_title: '4. Choisir le Niveau de Certification',
+        lvl1_badge: 'Niveau I — Engagé', lvl1_desc: 'Pour démarrer la transition verte et formaliser vos engagements.', lvl1_incentive: 'Remise : 0 %',
+        lvl2_badge: 'Niveau II — Actif', lvl2_desc: 'Gestion environnementale active et plan de réduction GES.', lvl2_incentive: '−10 % + Boîte à outils GES',
+        lvl3_badge: 'Niveau III — Leader', lvl3_desc: 'Normes internationales & publication du bilan GES.', lvl3_incentive: '−20 % + Audit prioritaire',
+        fee_box_title: 'Calculateur de frais en direct', fee_base_prefix: 'Tarif de base', fee_branch_prefix: 'Frais multi-sites', fee_discount_prefix: 'Remise incitative', fee_subtotal: 'Sous-total HT', fee_total_label: 'Total TTC estimé',
+        acc_title: 'Barème des frais & Remises incitatives (10 % – 20 %)', acc_desc: 'Plus votre niveau d’ambition est élevé, plus votre remise XanhMark est importante.',
+        tbl_col_tier: 'Niveau', tbl_col_disc: 'Remise', tbl_col_benefits: 'Avantages inclus',
+        tbl_b1: 'Certificat numérique & badge XanhMark', tbl_b2: 'Boîte à outils GES & Reporting standard', tbl_b3: 'Audit prioritaire & API GES gratuite 1 an',
+        btn_back_s1: '← Retour Étape 1', btn_next_s3: 'Continuer : Contact & Validation →',
+        s3_heading: 'Contact & Confirmation', s3_desc: 'Indiquez le représentant pour recevoir les accès app.xanhmark.vn et la facture.',
+        lbl_contact_name: 'Nom complet', ph_contact_name: 'ex. Camille Laurent', err_contact_name: 'Veuillez saisir votre nom.',
+        lbl_contact_role: 'Fonction', ph_contact_role: 'ex. Responsable RSE', err_contact_role: 'Veuillez saisir votre fonction.',
+        lbl_contact_email: 'Email professionnel', err_contact_email: 'Email valide requis.',
+        lbl_contact_phone: 'Téléphone', err_contact_phone: 'Téléphone requis.',
+        sum_title: 'Récapitulatif & Frais estimés', sum_edit: 'Modifier', sum_org: 'Organisation', sum_tax: 'N° TVA', sum_sector: 'Secteur', sum_pilot: 'Pilote HCMC', sum_scale: 'Taille & Sites', sum_tier: 'Niveau choisi', sum_fee: 'Total TTC estimé',
+        pilot_yes: 'Participant', pilot_no: 'Inscription standard',
+        chk_terms: 'Je confirme l’exactitude des informations et j’accepte le règlement XanhMark.', err_terms: 'Veuillez accepter le règlement.',
+        btn_back_s2: '← Retour Étape 2', btn_submit: 'Confirmer & Soumettre',
+        conf_title: 'Inscription XanhMark réussie !', conf_box_title: 'Forfait choisi & Coût estimé', conf_next_title: 'Prochaines étapes',
+        conf_next_1: 'Sous 24h ouvrées : Réception de la facture et activation du compte.',
+        conf_next_2: 'Accédez à app.xanhmark.vn pour l’auto-évaluation et le dépôt de preuves.',
+        conf_next_3: 'Sous 14 jours : Audit final et délivrance du certificat QR XanhMark.',
+        btn_print: 'Télécharger (PDF)', btn_new_reg: 'Nouvelle inscription', btn_goto_app: 'Aller sur app.xanhmark.vn →',
+        ft_col_platform: 'Plateforme & Normes', ft_assess: 'Auto-évaluation (/danh-gia/)', ft_col_services: 'Services par secteur', ft_col_connect: 'Ressources & Contact',
+        qa_title: 'Réserver un Q&A 1-à-1', qa_desc: 'Choisissez un créneau (30 min en ligne) avec un expert XanhMark.', qa_date: 'Date', qa_slot: 'Créneau', qa_topic: 'Sujet', ph_qa_topic: 'ex. Critères Niveau III', qa_confirm: 'Confirmer',
+        chat_fab: 'Assistant IA XanhMark', chat_status: 'En ligne 24/7', chat_ph: 'Votre question...', chat_send: 'Envoyer',
+        chat_greeting: 'Bonjour ! Je suis l’Assistant IA XanhMark. Comment puis-je vous aider ?',
+        chat_chips: ['Calcul des frais ?', 'Pilote HCMC ?', 'Différences niveaux ?'],
+        chat_reply_fee: 'Tarif de base + 25 % par site supplémentaire. Niveau II : −10 %, Niveau III : −20 %.',
+        chat_reply_docs: 'Le Pilote HCMC (/du-an/thi-diem-tphcm/) offre un accompagnement expert et une étude de cas XanhMark.',
+        chat_reply_tiers: 'Niveau I : démarrage ; Niveau II : gestion active ; Niveau III : normes GSTC / ISO 14064.',
+        chat_reply_default: 'Merci ! Ajustez votre taille à l’Étape 2 ou réservez un Q&A 1-à-1.',
+        toast_standards: 'Ouverture du référentiel XanhMark...', toast_step_locked: 'Disponible après l’Étape 1.', toast_s1_err: 'Veuillez remplir les champs obligatoires.', toast_s3_err: 'Vérifiez vos coordonnées et le règlement.', toast_qa_ok: 'Rendez-vous Q&A 1-à-1 confirmé !',
+        sites_unit: 'sites'
+      },
+
+      de: {
+        nav_framework: 'Standardrahmen', nav_services: 'Leistungen', nav_srv_travel: 'Tourismus & Reisen', nav_srv_hotel: 'Hotels & Resorts', nav_srv_events: 'Events & MICE', nav_pilot: 'Pilot HCMC', nav_resources: 'Ressourcen', nav_contact: 'Kontakt', nav_cta: 'Selbstbewertung ↗',
+        bc_home: 'Startseite', bc_assess: 'Bewertung', bc_register: 'Grün-Zertifizierung',
+        tagline: 'Nachhaltigkeitsrahmen & Bewertung der Grünen Transformation',
+        hero_h1: 'Nachhaltigkeitsrahmen & Bewertungssystem für die grüne Transformation in Tourismus, Hotellerie & Events',
+        hero_subtitle: 'Schließen Sie Ihre 3-stufige XanhMark-Anmeldung mit automatischer Gebührenberechnung (EUR) und Stufenrabatten ab.',
+        last_updated: 'Zuletzt aktualisiert:', view_standards: 'Standardrahmen ansehen (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Zertifizierungszyklus', side_step_1: '1. Anmeldung', side_step_2: '2. Standardrahmen', side_step_3: '3. Selbstbewertung & Nachweise', side_step_4: '4. Vor-Ort-Audit', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Pilot-Ergebnisse HCMC', pilot_kpi_1: 'Teilnehmer', pilot_kpi_2: 'Ø CO₂-Reduktion', pilot_kpi_3: 'Prüfdauer', pilot_kpi_3_val: '14 Tage',
+        side_support_title: 'Beratung gewünscht?', side_support_desc: 'XanhMark-Experten helfen bei der Kriterienprüfung und Paketwahl.', side_hotline: 'Hotline:', side_qa_btn: '1-zu-1 Q&A buchen',
+        step_1_kicker: 'Schritt 1', step_1_label: 'Unternehmen', step_2_kicker: 'Schritt 2', step_2_label: 'Größe & Paket', step_3_kicker: 'Schritt 3', step_3_label: 'Kontakt & Abschluss',
+        s1_heading: 'Unternehmensangaben', s1_desc: 'Geben Sie Ihre rechtlichen Basisdaten für Ihr XanhMark-Dossier ein.',
+        lbl_org_name: 'Firmenname', ph_org_name: 'z. B. Grüne Zukunft GmbH', err_org_name: 'Bitte Firmennamen eingeben.',
+        lbl_tax_id: 'USt-IdNr.', ph_tax_id: 'z. B. DE123456789', err_tax_id: 'Gültige USt-IdNr. erforderlich.',
+        lbl_sector: 'Dienstleistungsbranche', opt_sector_placeholder: '-- Branche wählen --', opt_travel: 'Tourismus & Reisen', opt_hotel: 'Hotels & Resorts', opt_mice: 'Events & MICE', opt_destination: 'Destination / Sonstiges', err_sector: 'Bitte Branche wählen.',
+        lbl_hq_addr: 'Hauptsitz-Adresse', ph_hq_addr: 'z. B. Maximilianstr. 12, München', err_hq_addr: 'Bitte Adresse eingeben.',
+        chk_pilot_title: 'Am Pilotprogramm HCMC teilnehmen (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Persönliche Expertenbegleitung, Pilot-Emissionsmessung und XanhMark-Fallstudie.',
+        chk_diff_billing: 'Abweichende Rechnungsadresse verwenden', billing_title: 'Abweichende Rechnungsdaten', lbl_bill_org: 'Rechnungsempfänger', ph_bill_org: 'Firmenname auf Rechnung', lbl_bill_tax: 'USt-IdNr. Rechnung', lbl_bill_addr: 'Rechnungsadresse / E-Mail', ph_bill_addr: 'buchhaltung@firma.de',
+        s1_security_hint: 'Datenschutz gemäß ISO 27001.', btn_next_s2: 'Weiter: Größe & Paket →',
+        s2_heading: 'Unternehmensgröße & Zertifizierungspaket', s2_desc: 'Automatische Stufenempfehlung und Kostenberechnung in EUR (inkl. 19 % MwSt.).',
+        s2_scale_title: '1. Mitarbeiterzahl wählen', scale_small_title: 'Kleinst / Klein', scale_small_sub: '< 50 Mitarbeitende', scale_medium_title: 'Mittel', scale_medium_sub: '50 – 200 Mitarbeitende', scale_large_title: 'Groß', scale_large_sub: '201 – 500 Mitarbeitende', scale_enterprise_title: 'Konzern', scale_enterprise_sub: '> 500 Mitarbeitende',
+        s2_branch_title: '2. Anzahl der Standorte (1 – 20)', s2_branch_sub: 'Jeder weitere Standort kostet 25 % der Grundgebühr.',
+        s2_cert_title: '3. Bestehende Nachhaltigkeitszertifikate', cert_none: 'Noch keine',
+        rec_kicker: 'XanhMark Empfehlung', rec_apply_btn: 'Übernehmen',
+        rec_msg_1: 'Für den Einstieg empfehlen wir <strong>Level I — Committed</strong>.',
+        rec_msg_2: 'Ihr Profil passt zu <strong>Level II — Engaged</strong> (10 % Rabatt).',
+        rec_msg_3: 'Sie qualifizieren sich für <strong>Level III — Leading</strong> (20 % Rabatt + Fast-Track).',
+        s2_tier_title: '4. Zertifizierungsstufe wählen',
+        lvl1_badge: 'Level I — Committed', lvl1_desc: 'Strukturierter Einstieg in die betriebliche Nachhaltigkeit.', lvl1_incentive: 'Stufenrabatt: 0 %',
+        lvl2_badge: 'Level II — Engaged', lvl2_desc: 'Aktives Umweltmanagement und Reduktionsplan.', lvl2_incentive: '10 % Rabatt + THG-Toolbox',
+        lvl3_badge: 'Level III — Leading', lvl3_desc: 'Internationale Standards & THG-Bilanzierung.', lvl3_incentive: '20 % Rabatt + Fast-Track-Audit',
+        fee_box_title: 'Live-Gebührenrechner', fee_base_prefix: 'Grundgebühr', fee_branch_prefix: 'Zusatzstandorte', fee_discount_prefix: 'Stufenrabatt', fee_subtotal: 'Zwischensumme (netto)', fee_total_label: 'Gesamtbetrag',
+        acc_title: 'Gebührenordnung & Stufenrabatte (10 % – 20 %)', acc_desc: 'Je höher Ihre Nachhaltigkeitsstufe, desto größer Ihr XanhMark-Rabatt.',
+        tbl_col_tier: 'Stufe', tbl_col_disc: 'Rabatt', tbl_col_benefits: 'Leistungen',
+        tbl_b1: 'Digitales Zertifikat & XanhMark-Siegel', tbl_b2: 'THG-Toolbox & Standardberichte', tbl_b3: 'Fast-Track-Audit & 1 Jahr gratis THG-API',
+        btn_back_s1: '← Zurück zu Schritt 1', btn_next_s3: 'Weiter: Kontakt & Abschluss →',
+        s3_heading: 'Kontakt & Bestätigung', s3_desc: 'Ansprechperson für Audit-Updates, Rechnung und app.xanhmark.vn-Zugang.',
+        lbl_contact_name: 'Vor- und Nachname', ph_contact_name: 'z. B. Lukas Weber', err_contact_name: 'Bitte Namen eingeben.',
+        lbl_contact_role: 'Position', ph_contact_role: 'z. B. Nachhaltigkeitsmanager', err_contact_role: 'Bitte Position eingeben.',
+        lbl_contact_email: 'Geschäftliche E-Mail', err_contact_email: 'Gültige E-Mail erforderlich.',
+        lbl_contact_phone: 'Telefonnummer', err_contact_phone: 'Telefonnummer erforderlich.',
+        sum_title: 'Zusammenfassung & Kosten', sum_edit: 'Bearbeiten', sum_org: 'Unternehmen', sum_tax: 'USt-IdNr.', sum_sector: 'Branche', sum_pilot: 'Pilot HCMC', sum_scale: 'Größe & Standorte', sum_tier: 'Stufe', sum_fee: 'Gesamtbetrag',
+        pilot_yes: 'Teilnahme', pilot_no: 'Standardanmeldung',
+        chk_terms: 'Ich bestätige die Angaben und akzeptiere die XanhMark-Prüfordnung.', err_terms: 'Bitte Prüfordnung akzeptieren.',
+        btn_back_s2: '← Zurück zu Schritt 2', btn_submit: 'Bestätigen & Absenden',
+        conf_title: 'XanhMark-Anmeldung erfolgreich!', conf_box_title: 'Gewähltes Paket & Kosten', conf_next_title: 'Nächste Schritte',
+        conf_next_1: 'Innerhalb von 24 Werkstunden: Rechnung und Kontoaktivierung.',
+        conf_next_2: 'Auf app.xanhmark.vn Selbstbewertung durchführen und Nachweise hochladen.',
+        conf_next_3: 'Innerhalb von 14 Tagen: Vor-Ort-Audit und digitales QR-Zertifikat.',
+        btn_print: 'Drucken (PDF)', btn_new_reg: 'Neue Anmeldung', btn_goto_app: 'Zu app.xanhmark.vn →',
+        ft_col_platform: 'Plattform & Standards', ft_assess: 'Selbstbewertung (/danh-gia/)', ft_col_services: 'Branchenlösungen', ft_col_connect: 'Ressourcen & Kontakt',
+        qa_title: '1-zu-1 Q&A buchen', qa_desc: 'Wählen Sie einen Termin (30 Min. Online) mit einem XanhMark-Experten.', qa_date: 'Datum', qa_slot: 'Zeitfenster', qa_topic: 'Thema', ph_qa_topic: 'z. B. Level-III-Kriterien', qa_confirm: 'Termin bestätigen',
+        chat_fab: 'XanhMark KI-Assistent', chat_status: '24/7 Online', chat_ph: 'Ihre Frage...', chat_send: 'Senden',
+        chat_greeting: 'Hallo! Ich bin der XanhMark KI-Assistent. Wie kann ich helfen?',
+        chat_chips: ['Gebührenrechner?', 'Pilot HCMC?', 'Stufenunterschiede?'],
+        chat_reply_fee: 'Grundgebühr + 25 % je Zusatzstandort. Level II spart 10 %, Level III spart 20 %.',
+        chat_reply_docs: 'Das Pilotprogramm HCMC (/du-an/thi-diem-tphcm/) bietet Expertenbegleitung und eine XanhMark-Fallstudie.',
+        chat_reply_tiers: 'Level I: Einstieg; Level II: Aktives Management; Level III: GSTC & ISO 14064.',
+        chat_reply_default: 'Vielen Dank! Nutzen Sie Schritt 2 für die Live-Berechnung oder buchen Sie ein 1-zu-1 Q&A.',
+        toast_standards: 'XanhMark-Standardrahmen wird geöffnet...', toast_step_locked: 'Nach Schritt 1 verfügbar.', toast_s1_err: 'Bitte Pflichtfelder in Schritt 1 ausfüllen.', toast_s3_err: 'Bitte Kontaktdaten und Bedingungen prüfen.', toast_qa_ok: '1-zu-1 Q&A erfolgreich gebucht!',
+        sites_unit: 'Standorte'
+      },
+
+      es: {
+        nav_framework: 'Marco Normativo', nav_services: 'Servicios', nav_srv_travel: 'Turismo y Viajes', nav_srv_hotel: 'Hoteles y Resorts', nav_srv_events: 'Eventos y MICE', nav_pilot: 'Piloto HCMC', nav_resources: 'Recursos', nav_contact: 'Contacto', nav_cta: 'Autoevaluación ↗',
+        bc_home: 'Inicio', bc_assess: 'Evaluación', bc_register: 'Registro Certificación Verde',
+        tagline: 'Marco de Sostenibilidad y Evaluación de Transición Verde',
+        hero_h1: 'Marco de desarrollo sostenible y sistema de evaluación de transición verde para Turismo, Hotelería y Eventos',
+        hero_subtitle: 'Complete su registro XanhMark en 3 pasos con cálculo automático en EUR e incentivos por nivel.',
+        last_updated: 'Última actualización:', view_standards: 'Ver marco normativo (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Ciclo de certificación', side_step_1: '1. Registro', side_step_2: '2. Marco normativo', side_step_3: '3. Autoevaluación y Evidencias', side_step_4: '4. Auditoría presencial', side_step_5: '5. Panel app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Resultados Piloto HCMC', pilot_kpi_1: 'Participantes', pilot_kpi_2: 'Reducción GEI', pilot_kpi_3: 'Plazo auditoría', pilot_kpi_3_val: '14 días',
+        side_support_title: '¿Necesita ayuda?', side_support_desc: 'Especialistas de XanhMark le ayudan a elegir el nivel ideal.', side_hotline: 'Teléfono:', side_qa_btn: 'Reservar Q&A 1-a-1',
+        step_1_kicker: 'Paso 1', step_1_label: 'Organización', step_2_kicker: 'Paso 2', step_2_label: 'Tamaño y Paquete', step_3_kicker: 'Paso 3', step_3_label: 'Contacto y Envío',
+        s1_heading: 'Datos de la organización', s1_desc: 'Ingrese los datos legales para abrir su expediente XanhMark.',
+        lbl_org_name: 'Nombre de la empresa', ph_org_name: 'ej. Hoteles Horizonte Verde S.L.', err_org_name: 'Introduzca el nombre.',
+        lbl_tax_id: 'NIF / CIF', ph_tax_id: 'ej. B12345678', err_tax_id: 'NIF/CIF válido requerido.',
+        lbl_sector: 'Sector de servicio', opt_sector_placeholder: '-- Seleccionar sector --', opt_travel: 'Turismo y Viajes', opt_hotel: 'Hoteles y Resorts', opt_mice: 'Eventos y MICE', opt_destination: 'Destino / Otro', err_sector: 'Seleccione un sector.',
+        lbl_hq_addr: 'Dirección sede principal', ph_hq_addr: 'ej. Gran Vía 45, Madrid', err_hq_addr: 'Introduzca la dirección.',
+        chk_pilot_title: 'Unirse al programa Piloto HCMC (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Acompañamiento experto, medición piloto de emisiones y caso de estudio XanhMark.',
+        chk_diff_billing: 'Usar dirección de facturación diferente', billing_title: 'Datos de facturación', lbl_bill_org: 'Razón social', ph_bill_org: 'Nombre en factura', lbl_bill_tax: 'NIF facturación', lbl_bill_addr: 'Dirección / Email', ph_bill_addr: 'facturacion@empresa.es',
+        s1_security_hint: 'Datos protegidos bajo ISO 27001.', btn_next_s2: 'Continuar: Tamaño y Paquete →',
+        s2_heading: 'Tamaño y Paquete de Certificación', s2_desc: 'Recomendación automática y cálculo en vivo en EUR (IVA 21%).',
+        s2_scale_title: '1. Tamaño de plantilla', scale_small_title: 'Micro / Pequeña', scale_small_sub: '< 50 empleados', scale_medium_title: 'Mediana', scale_medium_sub: '50 – 200 empleados', scale_large_title: 'Grande', scale_large_sub: '201 – 500 empleados', scale_enterprise_title: 'Corporación', scale_enterprise_sub: '> 500 empleados',
+        s2_branch_title: '2. Número de sedes (1 – 20)', s2_branch_sub: 'Cada sede adicional suma un 25% de la tarifa base.',
+        s2_cert_title: '3. Certificaciones actuales', cert_none: 'Ninguna por ahora',
+        rec_kicker: 'Recomendación XanhMark', rec_apply_btn: 'Aplicar',
+        rec_msg_1: 'El <strong>Nivel I — Comprometido</strong> es ideal para comenzar.',
+        rec_msg_2: 'Su perfil encaja con <strong>Nivel II — Activo</strong> (10% dto.).',
+        rec_msg_3: 'Califica para <strong>Nivel III — Líder</strong> (20% dto. + auditoría prioritaria).',
+        s2_tier_title: '4. Seleccionar Nivel',
+        lvl1_badge: 'Nivel I — Comprometido', lvl1_desc: 'Inicio de hoja de ruta verde y políticas internas.', lvl1_incentive: 'Incentivo: 0%',
+        lvl2_badge: 'Nivel II — Activo', lvl2_desc: 'Gestión ambiental activa y plan de reducción.', lvl2_incentive: '10% dto. + Toolbox GEI',
+        lvl3_badge: 'Nivel III — Líder', lvl3_desc: 'Estándares internacionales e inventario GEI.', lvl3_incentive: '20% dto. + Auditoría prioritaria',
+        fee_box_title: 'Calculadora de tarifas en vivo', fee_base_prefix: 'Tarifa base', fee_branch_prefix: 'Multi-sede', fee_discount_prefix: 'Descuento nivel', fee_subtotal: 'Subtotal (sin IVA)', fee_total_label: 'Total estimado',
+        acc_title: 'Tabla de tarifas e Incentivos por nivel (10% – 20% dto.)', acc_desc: 'A mayor compromiso sostenible, mayor descuento en XanhMark.',
+        tbl_col_tier: 'Nivel', tbl_col_disc: 'Descuento', tbl_col_benefits: 'Beneficios',
+        tbl_b1: 'Certificado digital y sello XanhMark', tbl_b2: 'Toolbox GEI y reportes estándar', tbl_b3: 'Auditoría prioritaria y API GEI gratis 1 año',
+        btn_back_s1: '← Volver al Paso 1', btn_next_s3: 'Continuar: Contacto y Envío →',
+        s3_heading: 'Contacto y Confirmación', s3_desc: 'Datos del representante para recibir factura y acceso a app.xanhmark.vn.',
+        lbl_contact_name: 'Nombre completo', ph_contact_name: 'ej. Elena Morales', err_contact_name: 'Introduzca el nombre.',
+        lbl_contact_role: 'Cargo', ph_contact_role: 'ej. Directora ESG', err_contact_role: 'Introduzca el cargo.',
+        lbl_contact_email: 'Email corporativo', err_contact_email: 'Email válido requerido.',
+        lbl_contact_phone: 'Teléfono', err_contact_phone: 'Teléfono requerido.',
+        sum_title: 'Resumen y Costo estimado', sum_edit: 'Editar', sum_org: 'Organización', sum_tax: 'NIF/CIF', sum_sector: 'Sector', sum_pilot: 'Piloto HCMC', sum_scale: 'Tamaño y Sedes', sum_tier: 'Nivel', sum_fee: 'Total estimado',
+        pilot_yes: 'Participante', pilot_no: 'Registro estándar',
+        chk_terms: 'Confirmo los datos y acepto el Reglamento XanhMark.', err_terms: 'Acepte el reglamento.',
+        btn_back_s2: '← Volver al Paso 2', btn_submit: 'Confirmar y Enviar',
+        conf_title: '¡Registro XanhMark exitoso!', conf_box_title: 'Paquete y costo estimado', conf_next_title: 'Próximos pasos',
+        conf_next_1: 'En 24h laborables: Factura oficial y activación de cuenta.',
+        conf_next_2: 'Acceda a app.xanhmark.vn para autoevaluación y carga de evidencias.',
+        conf_next_3: 'En 14 días: Auditoría final y certificado digital QR XanhMark.',
+        btn_print: 'Descargar (PDF)', btn_new_reg: 'Nuevo registro', btn_goto_app: 'Ir a app.xanhmark.vn →',
+        ft_col_platform: 'Plataforma y Normas', ft_assess: 'Autoevaluación (/danh-gia/)', ft_col_services: 'Servicios por sector', ft_col_connect: 'Recursos y Contacto',
+        qa_title: 'Reservar Q&A 1-a-1', qa_desc: 'Elija fecha y horario (30 min online) con un experto XanhMark.', qa_date: 'Fecha', qa_slot: 'Horario', qa_topic: 'Tema', ph_qa_topic: 'ej. Criterios Nivel III', qa_confirm: 'Confirmar',
+        chat_fab: 'Asistente IA XanhMark', chat_status: 'En línea 24/7', chat_ph: 'Su pregunta...', chat_send: 'Enviar',
+        chat_greeting: '¡Hola! Soy el Asistente IA de XanhMark. ¿En qué puedo ayudarle?',
+        chat_chips: ['¿Cálculo de tarifas?', '¿Piloto HCMC?', '¿Diferencias niveles?'],
+        chat_reply_fee: 'Tarifa base + 25% por sede extra. Nivel II: 10% dto., Nivel III: 20% dto.',
+        chat_reply_docs: 'El Piloto HCMC (/du-an/thi-diem-tphcm/) incluye acompañamiento experto y caso de estudio XanhMark.',
+        chat_reply_tiers: 'Nivel I: inicio; Nivel II: gestión activa; Nivel III: estándares GSTC e ISO 14064.',
+        chat_reply_default: '¡Gracias! Ajuste su tamaño en el Paso 2 o reserve un Q&A 1-a-1.',
+        toast_standards: 'Abriendo marco normativo XanhMark...', toast_step_locked: 'Disponible tras el Paso 1.', toast_s1_err: 'Complete los campos obligatorios.', toast_s3_err: 'Revise los datos y acepte los términos.', toast_qa_ok: '¡Q&A 1-a-1 reservado!',
+        sites_unit: 'sedes'
+      },
+
+      pt: {
+        nav_framework: 'Referencial', nav_services: 'Serviços', nav_srv_travel: 'Turismo e Viagens', nav_srv_hotel: 'Hotéis e Resorts', nav_srv_events: 'Eventos e MICE', nav_pilot: 'Piloto HCMC', nav_resources: 'Recursos', nav_contact: 'Contacto', nav_cta: 'Autoavaliação ↗',
+        bc_home: 'Início', bc_assess: 'Avaliação', bc_register: 'Registo Certificação Verde',
+        tagline: 'Quadro de Sustentabilidade e Avaliação de Transição Verde',
+        hero_h1: 'Quadro de desenvolvimento sustentável e sistema de avaliação de transição verde para Turismo, Hotelaria e Eventos',
+        hero_subtitle: 'Complete o seu registo XanhMark em 3 passos com cálculo automático em EUR e incentivos por nível.',
+        last_updated: 'Última atualização:', view_standards: 'Ver referencial (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Ciclo de certificação', side_step_1: '1. Registo', side_step_2: '2. Referencial', side_step_3: '3. Autoavaliação e Evidências', side_step_4: '4. Auditoria presencial', side_step_5: '5. Painel app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Resultados Piloto HCMC', pilot_kpi_1: 'Participantes', pilot_kpi_2: 'Redução GEE', pilot_kpi_3: 'Prazo auditoria', pilot_kpi_3_val: '14 dias',
+        side_support_title: 'Precisa de apoio?', side_support_desc: 'Especialistas XanhMark ajudam a escolher o pacote ideal.', side_hotline: 'Telefone:', side_qa_btn: 'Agendar Q&A 1-para-1',
+        step_1_kicker: 'Passo 1', step_1_label: 'Organização', step_2_kicker: 'Passo 2', step_2_label: 'Dimensão e Pacote', step_3_kicker: 'Passo 3', step_3_label: 'Contacto e Envio',
+        s1_heading: 'Dados da organização', s1_desc: 'Forneça os dados legais para iniciar o processo XanhMark.',
+        lbl_org_name: 'Nome da empresa', ph_org_name: 'ex. Horizonte Verde Lda.', err_org_name: 'Introduza o nome.',
+        lbl_tax_id: 'NIF / CNPJ', ph_tax_id: 'ex. PT501234567', err_tax_id: 'NIF/CNPJ válido obrigatório.',
+        lbl_sector: 'Setor de serviço', opt_sector_placeholder: '-- Selecionar setor --', opt_travel: 'Turismo e Viagens', opt_hotel: 'Hotéis e Resorts', opt_mice: 'Eventos e MICE', opt_destination: 'Destino / Outro', err_sector: 'Selecione um setor.',
+        lbl_hq_addr: 'Morada da sede', ph_hq_addr: 'ex. Av. da Liberdade 100, Lisboa', err_hq_addr: 'Introduza a morada.',
+        chk_pilot_title: 'Participar no programa Piloto HCMC (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Acompanhamento especializado, medição piloto de emissões e estudo de caso XanhMark.',
+        chk_diff_billing: 'Usar morada de faturação diferente', billing_title: 'Dados de faturação', lbl_bill_org: 'Entidade', ph_bill_org: 'Nome na fatura', lbl_bill_tax: 'NIF faturação', lbl_bill_addr: 'Morada / Email', ph_bill_addr: 'faturacao@empresa.pt',
+        s1_security_hint: 'Dados protegidos segundo ISO 27001.', btn_next_s2: 'Continuar: Dimensão e Pacote →',
+        s2_heading: 'Dimensão e Pacote de Certificação', s2_desc: 'Recomendação automática e cálculo em tempo real em EUR (IVA 23%).',
+        s2_scale_title: '1. Dimensão da equipa', scale_small_title: 'Micro / Pequena', scale_small_sub: '< 50 colaboradores', scale_medium_title: 'Média', scale_medium_sub: '50 – 200 colaboradores', scale_large_title: 'Grande', scale_large_sub: '201 – 500 colaboradores', scale_enterprise_title: 'Grupo', scale_enterprise_sub: '> 500 colaboradores',
+        s2_branch_title: '2. Número de unidades (1 – 20)', s2_branch_sub: 'Cada unidade adicional acrescenta 25% da taxa base.',
+        s2_cert_title: '3. Certificações atuais', cert_none: 'Nenhuma de momento',
+        rec_kicker: 'Recomendação XanhMark', rec_apply_btn: 'Aplicar',
+        rec_msg_1: 'O <strong>Nível I — Comprometido</strong> é ideal para iniciar.',
+        rec_msg_2: 'O seu perfil adequa-se ao <strong>Nível II — Envolvido</strong> (10% desc.).',
+        rec_msg_3: 'Qualifica-se para o <strong>Nível III — Líder</strong> (20% desc. + auditoria prioritária).',
+        s2_tier_title: '4. Selecionar Nível',
+        lvl1_badge: 'Nível I — Comprometido', lvl1_desc: 'Início do roteiro verde e políticas internas.', lvl1_incentive: 'Incentivo: 0%',
+        lvl2_badge: 'Nível II — Envolvido', lvl2_desc: 'Gestão ambiental ativa e plano de redução.', lvl2_incentive: '10% desc. + Toolbox GEE',
+        lvl3_badge: 'Nível III — Líder', lvl3_desc: 'Normas internacionais e inventário GEE.', lvl3_incentive: '20% desc. + Auditoria prioritária',
+        fee_box_title: 'Calculadora de taxas em tempo real', fee_base_prefix: 'Taxa base', fee_branch_prefix: 'Multi-unidade', fee_discount_prefix: 'Desconto nível', fee_subtotal: 'Subtotal (sem IVA)', fee_total_label: 'Total estimado',
+        acc_title: 'Tabela de taxas e Incentivos por nível (10% – 20% desc.)', acc_desc: 'Quanto maior o compromisso sustentável, maior o desconto XanhMark.',
+        tbl_col_tier: 'Nível', tbl_col_disc: 'Desconto', tbl_col_benefits: 'Benefícios',
+        tbl_b1: 'Certificado digital e selo XanhMark', tbl_b2: 'Toolbox GEE e relatórios padrão', tbl_b3: 'Auditoria prioritária e API GEE grátis 1 ano',
+        btn_back_s1: '← Voltar ao Passo 1', btn_next_s3: 'Continuar: Contacto e Envio →',
+        s3_heading: 'Contacto e Confirmação', s3_desc: 'Dados do representante para receber fatura e acesso a app.xanhmark.vn.',
+        lbl_contact_name: 'Nome completo', ph_contact_name: 'ex. Sofia Almeida', err_contact_name: 'Introduza o nome.',
+        lbl_contact_role: 'Cargo', ph_contact_role: 'ex. Gestora ESG', err_contact_role: 'Introduza o cargo.',
+        lbl_contact_email: 'Email profissional', err_contact_email: 'Email válido obrigatório.',
+        lbl_contact_phone: 'Telefone', err_contact_phone: 'Telefone obrigatório.',
+        sum_title: 'Resumo e Custo estimado', sum_edit: 'Editar', sum_org: 'Organização', sum_tax: 'NIF/CNPJ', sum_sector: 'Setor', sum_pilot: 'Piloto HCMC', sum_scale: 'Dimensão e Unidades', sum_tier: 'Nível', sum_fee: 'Total estimado',
+        pilot_yes: 'Participante', pilot_no: 'Registo padrão',
+        chk_terms: 'Confirmo os dados e aceito o Regulamento XanhMark.', err_terms: 'Aceite o regulamento.',
+        btn_back_s2: '← Voltar ao Passo 2', btn_submit: 'Confirmar e Submeter',
+        conf_title: 'Registo XanhMark concluído!', conf_box_title: 'Pacote e custo estimado', conf_next_title: 'Próximos passos',
+        conf_next_1: 'Em 24h úteis: Fatura oficial e ativação de conta.',
+        conf_next_2: 'Aceda a app.xanhmark.vn para autoavaliação e envio de evidências.',
+        conf_next_3: 'Em 14 dias: Auditoria final e certificado digital QR XanhMark.',
+        btn_print: 'Descarregar (PDF)', btn_new_reg: 'Novo registo', btn_goto_app: 'Ir para app.xanhmark.vn →',
+        ft_col_platform: 'Plataforma e Normas', ft_assess: 'Autoavaliação (/danh-gia/)', ft_col_services: 'Serviços por setor', ft_col_connect: 'Recursos e Contacto',
+        qa_title: 'Agendar Q&A 1-para-1', qa_desc: 'Escolha data e horário (30 min online) com um especialista XanhMark.', qa_date: 'Data', qa_slot: 'Horário', qa_topic: 'Tópico', ph_qa_topic: 'ex. Critérios Nível III', qa_confirm: 'Confirmar',
+        chat_fab: 'Assistente IA XanhMark', chat_status: 'Online 24/7', chat_ph: 'A sua questão...', chat_send: 'Enviar',
+        chat_greeting: 'Olá! Sou o Assistente IA XanhMark. Como posso ajudar?',
+        chat_chips: ['Cálculo de taxas?', 'Piloto HCMC?', 'Diferenças níveis?'],
+        chat_reply_fee: 'Taxa base + 25% por unidade extra. Nível II: 10% desc., Nível III: 20% desc.',
+        chat_reply_docs: 'O Piloto HCMC (/du-an/thi-diem-tphcm/) oferece acompanhamento especializado e estudo de caso XanhMark.',
+        chat_reply_tiers: 'Nível I: início; Nível II: gestão ativa; Nível III: normas GSTC e ISO 14064.',
+        chat_reply_default: 'Obrigado! Ajuste a dimensão no Passo 2 ou agende um Q&A 1-para-1.',
+        toast_standards: 'A abrir referencial XanhMark...', toast_step_locked: 'Disponível após o Passo 1.', toast_s1_err: 'Preencha os campos obrigatórios.', toast_s3_err: 'Verifique os dados e aceite os termos.', toast_qa_ok: 'Q&A 1-para-1 agendado!',
+        sites_unit: 'unidades'
+      },
+
+      'de-CH': {
+        nav_framework: 'Standardrahmen', nav_services: 'Leistungen', nav_srv_travel: 'Tourismus & Reisen', nav_srv_hotel: 'Hotellerie & Resorts', nav_srv_events: 'Events & MICE', nav_pilot: 'Pilot HCMC', nav_resources: 'Ressourcen', nav_contact: 'Kontakt', nav_cta: 'Selbstbewertung ↗',
+        bc_home: 'Startseite', bc_assess: 'Bewertung', bc_register: 'Grün-Zertifizierung (CH)',
+        tagline: 'Nachhaltigkeitsrahmen & Bewertung der Grünen Transformation (Schweiz)',
+        hero_h1: 'Nachhaltigkeitsrahmen & Bewertungssystem für die grüne Transformation in Tourismus, Hotellerie & Events',
+        hero_subtitle: 'Starten Sie Ihre 3-stufige XanhMark-Anmeldung mit automatischer CHF-Gebührenberechnung (inkl. 8.1 % MwSt.) und Stufenrabatten.',
+        last_updated: 'Letzte Aktualisierung:', view_standards: 'Standardrahmen ansehen (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Zertifizierungszyklus', side_step_1: '1. Anmeldung', side_step_2: '2. Standardrahmen', side_step_3: '3. Selbstbewertung & Nachweise', side_step_4: '4. Vor-Ort-Audit', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Pilot-Ergebnisse HCMC', pilot_kpi_1: 'Teilnehmer', pilot_kpi_2: 'Ø CO₂-Reduktion', pilot_kpi_3: 'Prüfdauer', pilot_kpi_3_val: '14 Tage',
+        side_support_title: 'Beratung gewünscht?', side_support_desc: 'Unser Schweizer XanhMark-Team unterstützt bei Kriterien und Swisstainable-Anrechnung.', side_hotline: 'Hotline CH:', side_qa_btn: '1-zu-1 Q&A buchen',
+        step_1_kicker: 'Schritt 1', step_1_label: 'Betriebsangaben', step_2_kicker: 'Schritt 2', step_2_label: 'Grösse & Paket', step_3_kicker: 'Schritt 3', step_3_label: 'Kontakt & Abschluss',
+        s1_heading: 'Betriebsangaben (Schweiz)', s1_desc: 'Erfassen Sie Ihre UID- und Basisdaten für Ihr XanhMark-Dossier.',
+        lbl_org_name: 'Firmenname / Betrieb', ph_org_name: 'z. B. Alpenblick Hotel AG', err_org_name: 'Bitte Betriebsnamen eingeben.',
+        lbl_tax_id: 'UID / MWST-Nummer', ph_tax_id: 'z. B. CHE-123.456.789 MWST', err_tax_id: 'Gültige UID erforderlich.',
+        lbl_sector: 'Dienstleistungsbranche', opt_sector_placeholder: '-- Branche wählen --', opt_travel: 'Tourismus & Reisen', opt_hotel: 'Hotellerie & Resorts', opt_mice: 'Events & MICE', opt_destination: 'Destination / Sonstiges', err_sector: 'Bitte Branche wählen.',
+        lbl_hq_addr: 'Adresse Hauptsitz', ph_hq_addr: 'z. B. Bahnhofstrasse 10, 8001 Zürich', err_hq_addr: 'Bitte Adresse eingeben.',
+        chk_pilot_title: 'Am Pilotprogramm HCMC teilnehmen (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Persönliche Fachbegleitung, Pilot-Emissionsmessung und XanhMark-Fallstudie.',
+        chk_diff_billing: 'Abweichende Rechnungsadresse verwenden', billing_title: 'Abweichende Rechnungsdaten', lbl_bill_org: 'Rechnungsempfänger', ph_bill_org: 'Firmenname auf Rechnung', lbl_bill_tax: 'UID Rechnung', lbl_bill_addr: 'Rechnungsadresse / E-Mail', ph_bill_addr: 'finanzen@betrieb.ch',
+        s1_security_hint: 'Datenschutz gemäss revDSG & ISO 27001.', btn_next_s2: 'Weiter: Grösse & Paket →',
+        s2_heading: 'Betriebsgrösse & Zertifizierungspaket', s2_desc: 'Automatische Stufenempfehlung und Berechnung in CHF (inkl. 8.1 % MwSt.).',
+        s2_scale_title: '1. Betriebsgrösse wählen', scale_small_title: 'Kleinst / Klein', scale_small_sub: '< 50 Mitarbeitende', scale_medium_title: 'Mittel (KMU)', scale_medium_sub: '50 – 200 Mitarbeitende', scale_large_title: 'Gross', scale_large_sub: '201 – 500 Mitarbeitende', scale_enterprise_title: 'Grossunternehmen', scale_enterprise_sub: '> 500 Mitarbeitende',
+        s2_branch_title: '2. Anzahl Standorte (1 – 20)', s2_branch_sub: 'Jeder weitere Standort kostet 25 % der Grundgebühr.',
+        s2_cert_title: '3. Bestehende Nachhaltigkeitslabels', cert_none: 'Noch keine',
+        rec_kicker: 'XanhMark Empfehlung (CH)', rec_apply_btn: 'Übernehmen',
+        rec_msg_1: 'Für den Einstieg empfehlen wir <strong>Level I — Committed</strong>.',
+        rec_msg_2: 'Ihr Betrieb passt zu <strong>Level II — Engaged</strong> (10 % Rabatt).',
+        rec_msg_3: 'Mit Ihrem bestehenden Label (z. B. Swisstainable) qualifizieren Sie sich für <strong>Level III — Leading</strong> (20 % Rabatt).',
+        s2_tier_title: '4. Zertifizierungsstufe wählen',
+        lvl1_badge: 'Level I — Committed', lvl1_desc: 'Strukturierter Einstieg in die betriebliche Nachhaltigkeit.', lvl1_incentive: 'Stufenrabatt: 0 %',
+        lvl2_badge: 'Level II — Engaged', lvl2_desc: 'Aktives Umweltmanagement und Absenkpfad.', lvl2_incentive: '10 % Rabatt + THG-Toolbox',
+        lvl3_badge: 'Level III — Leading', lvl3_desc: 'Internationale Standards & THG-Bilanzierung.', lvl3_incentive: '20 % Rabatt + Fast-Track-Audit',
+        fee_box_title: 'Live-Gebührenrechner (CHF)', fee_base_prefix: 'Grundgebühr', fee_branch_prefix: 'Zusatzstandorte', fee_discount_prefix: 'Stufenrabatt', fee_subtotal: 'Zwischensumme (exkl. MwSt.)', fee_total_label: 'Gesamtbetrag (CHF)',
+        acc_title: 'Gebührenordnung & Stufenrabatte (10 % – 20 %)', acc_desc: 'Je höher Ihre Nachhaltigkeitsstufe, desto grösser Ihr XanhMark-Rabatt.',
+        tbl_col_tier: 'Stufe', tbl_col_disc: 'Rabatt', tbl_col_benefits: 'Leistungen',
+        tbl_b1: 'Digitales Zertifikat & XanhMark-Signet', tbl_b2: 'THG-Toolbox & Standardberichte', tbl_b3: 'Fast-Track-Audit & 1 Jahr gratis THG-API',
+        btn_back_s1: '← Zurück zu Schritt 1', btn_next_s3: 'Weiter: Kontakt & Abschluss →',
+        s3_heading: 'Kontakt & Bestätigung', s3_desc: 'Ansprechperson für Audit-Updates, QR-Rechnung und app.xanhmark.vn.',
+        lbl_contact_name: 'Vor- und Nachname', ph_contact_name: 'z. B. Reto Keller', err_contact_name: 'Bitte Namen eingeben.',
+        lbl_contact_role: 'Funktion', ph_contact_role: 'z. B. Leiter Nachhaltigkeit', err_contact_role: 'Bitte Funktion eingeben.',
+        lbl_contact_email: 'Geschäftliche E-Mail', err_contact_email: 'Gültige E-Mail erforderlich.',
+        lbl_contact_phone: 'Telefonnummer', err_contact_phone: 'Telefonnummer erforderlich.',
+        sum_title: 'Zusammenfassung & Kosten (CHF)', sum_edit: 'Bearbeiten', sum_org: 'Betrieb', sum_tax: 'UID / MWST', sum_sector: 'Branche', sum_pilot: 'Pilot HCMC', sum_scale: 'Grösse & Standorte', sum_tier: 'Stufe', sum_fee: 'Gesamtbetrag',
+        pilot_yes: 'Teilnahme', pilot_no: 'Standardanmeldung',
+        chk_terms: 'Ich bestätige die Angaben und akzeptiere die XanhMark-Prüfordnung.', err_terms: 'Bitte Prüfordnung akzeptieren.',
+        btn_back_s2: '← Zurück zu Schritt 2', btn_submit: 'Bestätigen & Absenden',
+        conf_title: 'XanhMark-Anmeldung erfolgreich!', conf_box_title: 'Gewähltes Paket & Kosten', conf_next_title: 'Nächste Schritte',
+        conf_next_1: 'Innert 24 Werkstunden: QR-Rechnung und Kontoaktivierung.',
+        conf_next_2: 'Auf app.xanhmark.vn Selbstbewertung durchführen und Nachweise hochladen.',
+        conf_next_3: 'Innert 14 Tagen: Vor-Ort-Audit und digitales QR-Zertifikat.',
+        btn_print: 'Drucken (PDF)', btn_new_reg: 'Neue Anmeldung', btn_goto_app: 'Zu app.xanhmark.vn →',
+        ft_col_platform: 'Plattform & Standards', ft_assess: 'Selbstbewertung (/danh-gia/)', ft_col_services: 'Branchenlösungen', ft_col_connect: 'Ressourcen & Kontakt',
+        qa_title: '1-zu-1 Q&A buchen (CH)', qa_desc: 'Wählen Sie einen Termin (30 Min. Online) mit einer XanhMark-Fachperson.', qa_date: 'Datum', qa_slot: 'Zeitfenster', qa_topic: 'Thema', ph_qa_topic: 'z. B. Swisstainable-Anrechnung', qa_confirm: 'Termin bestätigen',
+        chat_fab: 'XanhMark KI-Assistent', chat_status: '24/7 Online', chat_ph: 'Ihre Frage...', chat_send: 'Senden',
+        chat_greeting: 'Grüezi! Ich bin der XanhMark KI-Assistent. Fragen Sie mich zu CHF-Gebühren oder Stufen.',
+        chat_chips: ['Gebühren in CHF?', 'Pilot HCMC?', 'Stufenunterschiede?'],
+        chat_reply_fee: 'Alle Gebühren werden automatisch in CHF (inkl. 8.1 % MwSt.) berechnet. Level II spart 10 %, Level III spart 20 %.',
+        chat_reply_docs: 'Das Pilotprogramm HCMC (/du-an/thi-diem-tphcm/) bietet Expertenbegleitung und eine XanhMark-Fallstudie.',
+        chat_reply_tiers: 'Level I: Einstieg; Level II: Aktives Management; Level III: GSTC & ISO 14064.',
+        chat_reply_default: 'Herzlichen Dank! Passen Sie in Schritt 2 Ihre Grösse an oder buchen Sie ein 1-zu-1 Q&A.',
+        toast_standards: 'XanhMark-Standardrahmen wird geöffnet...', toast_step_locked: 'Nach Schritt 1 verfügbar.', toast_s1_err: 'Bitte Pflichtfelder in Schritt 1 ausfüllen.', toast_s3_err: 'Bitte Kontaktdaten und Bedingungen prüfen.', toast_qa_ok: '1-zu-1 Q&A erfolgreich gebucht!',
+        sites_unit: 'Standorte'
+      },
+
+      'it-CH': {
+        nav_framework: 'Quadro Normativo', nav_services: 'Servizi', nav_srv_travel: 'Turismo e Viaggi', nav_srv_hotel: 'Hotel e Resort', nav_srv_events: 'Eventi e MICE', nav_pilot: 'Pilota HCMC', nav_resources: 'Risorse', nav_contact: 'Contatto', nav_cta: 'Autovalutazione ↗',
+        bc_home: 'Home', bc_assess: 'Valutazione', bc_register: 'Registrazione Verde (CH)',
+        tagline: 'Quadro di Sostenibilità e Valutazione della Transizione Verde (Svizzera)',
+        hero_h1: 'Quadro di sviluppo sostenibile e sistema di valutazione della transizione verde per Turismo, Alberghiero ed Eventi',
+        hero_subtitle: 'Completa la registrazione XanhMark in 3 passi con calcolo automatico in CHF (IVA 8.1% incl.) e incentivi di livello.',
+        last_updated: 'Ultimo aggiornamento:', view_standards: 'Vedi quadro normativo (/khung-tieu-chuan/) ↗',
+        side_lifecycle_title: 'Ciclo di certificazione', side_step_1: '1. Registrazione', side_step_2: '2. Quadro normativo', side_step_3: '3. Autovalutazione ed Evidenze', side_step_4: '4. Audit in loco', side_step_5: '5. Dashboard app.xanhmark.vn ↗',
+        pilot_kpi_title: 'Risultati Pilota HCMC', pilot_kpi_1: 'Partecipanti', pilot_kpi_2: 'Riduzione GHG', pilot_kpi_3: 'Tempi audit', pilot_kpi_3_val: '14 giorni',
+        side_support_title: 'Serve consulenza?', side_support_desc: 'Il team svizzero XanhMark ti aiuta a scegliere il pacchetto ideale.', side_hotline: 'Hotline CH:', side_qa_btn: 'Prenota Q&A 1-a-1',
+        step_1_kicker: 'Passo 1', step_1_label: 'Azienda', step_2_kicker: 'Passo 2', step_2_label: 'Dimensione e Pacchetto', step_3_kicker: 'Passo 3', step_3_label: 'Contatto e Invio',
+        s1_heading: 'Dati aziendali (Svizzera)', s1_desc: 'Inserisci i dati IDI per aprire il tuo dossier XanhMark.',
+        lbl_org_name: 'Ragione sociale', ph_org_name: 'es. Albergo Verde Ticino SA', err_org_name: 'Inserisci il nome.',
+        lbl_tax_id: 'Numero IDI / IVA', ph_tax_id: 'es. CHE-123.456.789 IVA', err_tax_id: 'Numero IDI valido richiesto.',
+        lbl_sector: 'Settore di servizio', opt_sector_placeholder: '-- Seleziona settore --', opt_travel: 'Turismo e Viaggi', opt_hotel: 'Hotel e Resort', opt_mice: 'Eventi e MICE', opt_destination: 'Destinazione / Altro', err_sector: 'Seleziona un settore.',
+        lbl_hq_addr: 'Indirizzo sede principale', ph_hq_addr: 'es. Via Nassa 20, 6900 Lugano', err_hq_addr: 'Inserisci l’indirizzo.',
+        chk_pilot_title: 'Partecipa al programma Pilota HCMC (/du-an/thi-diem-tphcm/)', chk_pilot_desc: 'Supporto esperto dedicato, misurazione pilota e caso studio XanhMark.',
+        chk_diff_billing: 'Usa indirizzo di fatturazione diverso', billing_title: 'Dati di fatturazione', lbl_bill_org: 'Intestatario', ph_bill_org: 'Nome in fattura', lbl_bill_tax: 'IDI fatturazione', lbl_bill_addr: 'Indirizzo / Email', ph_bill_addr: 'contabilita@azienda.ch',
+        s1_security_hint: 'Dati protetti secondo LPD e ISO 27001.', btn_next_s2: 'Continua: Dimensione e Pacchetto →',
+        s2_heading: 'Dimensione e Pacchetto di Certificazione', s2_desc: 'Raccomandazione automatica e calcolo in CHF (IVA 8.1% incl.).',
+        s2_scale_title: '1. Dimensione aziendale', scale_small_title: 'Micro / Piccola', scale_small_sub: '< 50 collaboratori', scale_medium_title: 'Media (PMI)', scale_medium_sub: '50 – 200 collaboratori', scale_large_title: 'Grande', scale_large_sub: '201 – 500 collaboratori', scale_enterprise_title: 'Gruppo', scale_enterprise_sub: '> 500 collaboratori',
+        s2_branch_title: '2. Numero di sedi (1 – 20)', s2_branch_sub: 'Ogni sede aggiuntiva aggiunge il 25% della tariffa base.',
+        s2_cert_title: '3. Certificazioni attuali', cert_none: 'Nessuna al momento',
+        rec_kicker: 'Raccomandazione XanhMark (CH)', rec_apply_btn: 'Applica',
+        rec_msg_1: 'Il <strong>Livello I — Impegnato</strong> è ideale per iniziare.',
+        rec_msg_2: 'Il profilo corrisponde al <strong>Livello II — Attivo</strong> (sconto 10%).',
+        rec_msg_3: 'Con le certificazioni attuali (es. Swisstainable) accedi al <strong>Livello III — Leader</strong> (sconto 20%).',
+        s2_tier_title: '4. Seleziona Livello',
+        lvl1_badge: 'Livello I — Impegnato', lvl1_desc: 'Avvio del percorso verde e politiche interne.', lvl1_incentive: 'Incentivo: 0%',
+        lvl2_badge: 'Livello II — Attivo', lvl2_desc: 'Gestione ambientale attiva e piano di riduzione.', lvl2_incentive: 'Sconto 10% + Toolbox GHG',
+        lvl3_badge: 'Livello III — Leader', lvl3_desc: 'Standard internazionali e inventario GHG.', lvl3_incentive: 'Sconto 20% + Audit prioritario',
+        fee_box_title: 'Calcolatore tariffe live (CHF)', fee_base_prefix: 'Tariffa base', fee_branch_prefix: 'Multi-sede', fee_discount_prefix: 'Sconto livello', fee_subtotal: 'Subtotale (IVA escl.)', fee_total_label: 'Totale stimato (CHF)',
+        acc_title: 'Tariffario e Incentivi di livello (10% – 20% sconto)', acc_desc: 'Maggiore è il livello di sostenibilità, maggiore è lo sconto XanhMark.',
+        tbl_col_tier: 'Livello', tbl_col_disc: 'Sconto', tbl_col_benefits: 'Vantaggi',
+        tbl_b1: 'Certificato digitale e marchio XanhMark', tbl_b2: 'Toolbox GHG e reportistica standard', tbl_b3: 'Audit prioritario e API GHG gratis 1 anno',
+        btn_back_s1: '← Torna al Passo 1', btn_next_s3: 'Continua: Contatto e Invio →',
+        s3_heading: 'Contatto e Conferma', s3_desc: 'Dati del referente per fattura QR e accesso a app.xanhmark.vn.',
+        lbl_contact_name: 'Nome e cognome', ph_contact_name: 'es. Marco Bernasconi', err_contact_name: 'Inserisci il nome.',
+        lbl_contact_role: 'Ruolo', ph_contact_role: 'es. Responsabile ESG', err_contact_role: 'Inserisci il ruolo.',
+        lbl_contact_email: 'Email aziendale', err_contact_email: 'Email valida richiesta.',
+        lbl_contact_phone: 'Telefono', err_contact_phone: 'Telefono richiesto.',
+        sum_title: 'Riepilogo e Costo stimato', sum_edit: 'Modifica', sum_org: 'Azienda', sum_tax: 'IDI / IVA', sum_sector: 'Settore', sum_pilot: 'Pilota HCMC', sum_scale: 'Dimensione e Sedi', sum_tier: 'Livello', sum_fee: 'Totale stimato',
+        pilot_yes: 'Partecipante', pilot_no: 'Registrazione standard',
+        chk_terms: 'Confermo i dati e accetto il Regolamento XanhMark.', err_terms: 'Accetta il regolamento.',
+        btn_back_s2: '← Torna al Passo 2', btn_submit: 'Conferma e Invia',
+        conf_title: 'Registrazione XanhMark completata!', conf_box_title: 'Pacchetto e costo stimato', conf_next_title: 'Prossimi passi',
+        conf_next_1: 'Entro 24 ore lavorative: Fattura QR e attivazione account.',
+        conf_next_2: 'Accedi a app.xanhmark.vn per autovalutazione e caricamento evidenze.',
+        conf_next_3: 'Entro 14 giorni: Audit finale e certificato digitale QR XanhMark.',
+        btn_print: 'Scarica (PDF)', btn_new_reg: 'Nuova registrazione', btn_goto_app: 'Vai su app.xanhmark.vn →',
+        ft_col_platform: 'Piattaforma e Standard', ft_assess: 'Autovalutazione (/danh-gia/)', ft_col_services: 'Servizi per settore', ft_col_connect: 'Risorse e Contatto',
+        qa_title: 'Prenota Q&A 1-a-1 (CH)', qa_desc: 'Scegli data e fascia oraria (30 min online) con un esperto XanhMark.', qa_date: 'Data', qa_slot: 'Fascia oraria', qa_topic: 'Argomento', ph_qa_topic: 'es. Compatibilità Swisstainable', qa_confirm: 'Conferma',
+        chat_fab: 'Assistente IA XanhMark', chat_status: 'Online 24/7', chat_ph: 'La tua domanda...', chat_send: 'Invia',
+        chat_greeting: 'Ciao! Sono l’Assistente IA XanhMark. Come posso aiutarti?',
+        chat_chips: ['Tariffe in CHF?', 'Pilota HCMC?', 'Differenze livelli?'],
+        chat_reply_fee: 'Tariffe calcolate in CHF (IVA 8.1% incl.). Livello II: −10%, Livello III: −20%.',
+        chat_reply_docs: 'Il Pilota HCMC (/du-an/thi-diem-tphcm/) offre supporto esperto e caso studio XanhMark.',
+        chat_reply_tiers: 'Livello I: avvio; Livello II: gestione attiva; Livello III: standard GSTC e ISO 14064.',
+        chat_reply_default: 'Grazie! Regola la dimensione al Passo 2 o prenota un Q&A 1-a-1.',
+        toast_standards: 'Apertura quadro normativo XanhMark...', toast_step_locked: 'Disponibile dopo il Passo 1.', toast_s1_err: 'Compila i campi obbligatori.', toast_s3_err: 'Verifica i dati e accetta i termini.', toast_qa_ok: 'Q&A 1-a-1 prenotato!',
+        sites_unit: 'sedi'
+      }
+    };
+
+    /* ========================================================================
+       3. State & Pricing Base (VND)
+       ======================================================================== */
+    const state = {
+      lang: 'vi',
+      currentStep: 1,
+      maxReachedStep: 1,
+      size: 'small',
+      branches: 1,
+      certs: new Set(['none']),
+      level: 1,
+      recommendedLevel: 1,
+      totalFeeVND: 0
+    };
+
+    const BASE_FEES_VND = { small: 4000000, medium: 8000000, large: 14000000, enterprise: 22000000 };
+    const LEVEL_DISCOUNTS = { 1: 0, 2: 0.10, 3: 0.20 };
+
+    function getLocaleMeta() {
+      return LOCALES.find(l => l.code === state.lang) || LOCALES[0];
+    }
+
+    function t(key) {
+      return (I18N[state.lang] && I18N[state.lang][key]) || I18N.vi[key] || key;
+    }
+
+    function formatMoney(vndAmount) {
+      const meta = getLocaleMeta();
+      const converted = vndAmount * meta.rate;
+      if (meta.currency === 'VND') return Math.round(converted).toLocaleString('vi-VN') + ' ₫';
+      const rounded = Math.round(converted);
+      if (meta.currency === 'USD') return '$' + rounded.toLocaleString('en-US');
+      if (meta.currency === 'CHF') return 'CHF ' + rounded.toLocaleString(meta.numLocale);
+      return rounded.toLocaleString(meta.numLocale) + ' €';
+    }
+
+    /* ========================================================================
+       4. Flag-Only Country Dropdown Builder & Language Switcher
+       ======================================================================== */
+    const flagDropdown = document.getElementById('flagDropdown');
+    const flagBtn = document.getElementById('flagBtn');
+    const flagMenu = document.getElementById('flagMenu');
+
+    function buildFlagMenu() {
+      flagMenu.innerHTML = '';
+      LOCALES.forEach(loc => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'flag-option' + (loc.code === state.lang ? ' active' : '');
+        btn.setAttribute('role', 'option');
+        btn.setAttribute('aria-selected', loc.code === state.lang ? 'true' : 'false');
+        btn.innerHTML = `
+          <span class="flag-opt-left">${FLAGS[loc.code]}<span>${loc.native}</span></span>
+          <span class="flag-opt-curr">${loc.currency}</span>
+        `;
+        btn.addEventListener('click', () => {
+          applyLanguage(loc.code);
+          flagDropdown.classList.remove('open');
+          flagBtn.setAttribute('aria-expanded', 'false');
+        });
+        flagMenu.appendChild(btn);
+      });
+    }
+
+    flagBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const isOpen = flagDropdown.classList.toggle('open');
+      flagBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    document.addEventListener('click', (e) => {
+      if (!flagDropdown.contains(e.target)) {
+        flagDropdown.classList.remove('open');
+        flagBtn.setAttribute('aria-expanded', 'false');
+      }
+    });
+
+    function applyLanguage(lang) {
+      state.lang = lang;
+      document.documentElement.lang = lang;
+      document.getElementById('currentFlagWrap').innerHTML = FLAGS[lang];
+      buildFlagMenu();
+
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        el.textContent = t(el.getAttribute('data-i18n'));
+      });
+      document.querySelectorAll('[data-i18n-ph]').forEach(el => {
+        el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph')));
+      });
+
+      ['small', 'medium', 'large', 'enterprise'].forEach(sz => {
+        const el = document.getElementById('price-' + sz);
+        if (el) el.textContent = formatMoney(BASE_FEES_VND[sz]);
+      });
+
+      updateRecommendation();
+      calculateFees();
+      if (state.currentStep === 3) populateSummary();
+      renderChatbotLocalized();
+    }
+
+    /* ========================================================================
+       5. Toast, Mobile Menu & Services Dropdown
+       ======================================================================== */
+    let toastTimer;
+    function showToast(message) {
+      const el = document.getElementById('toast');
+      el.textContent = message;
+      el.classList.add('show');
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => el.classList.remove('show'), 3200);
+    }
+
+    document.getElementById('mobileMenuBtn').addEventListener('click', () => {
+      document.getElementById('navLinks').classList.toggle('open');
+    });
+
+    document.querySelector('#servicesDropdown .nav-dropdown-trigger').addEventListener('click', () => {
+      document.getElementById('servicesDropdown').classList.toggle('open');
+    });
+
+    /* ========================================================================
+       6. Stepper Navigation & Validation
+       ======================================================================== */
+    function updateStepperUI() {
+      document.querySelectorAll('.step-item').forEach(btn => {
+        const s = Number(btn.dataset.step);
+        btn.classList.toggle('active', s === state.currentStep);
+        btn.classList.toggle('completed', s < state.currentStep);
+        btn.disabled = s > state.maxReachedStep;
+        btn.querySelector('.step-num').textContent = s < state.currentStep ? '✓' : s;
+      });
+      document.querySelectorAll('.step-panel').forEach((panel, idx) => {
+        panel.classList.toggle('active', idx + 1 === state.currentStep);
+      });
+      if (state.currentStep === 3) populateSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goToStep(step) {
+      if (step <= state.maxReachedStep) {
+        state.currentStep = step;
+        updateStepperUI();
+      }
+    }
+
+    function setFieldError(id, hasError) {
+      const input = document.getElementById(id);
+      const err = document.getElementById('err-' + id);
+      if (input) input.classList.toggle('invalid', hasError);
+      if (err) err.classList.toggle('visible', hasError);
+      return !hasError;
+    }
+
+    function validateStep1() {
+      let ok = true;
+      ok = setFieldError('orgName', document.getElementById('orgName').value.trim().length < 2) && ok;
+      ok = setFieldError('taxId', document.getElementById('taxId').value.trim().length < 5) && ok;
+      ok = setFieldError('sector', !document.getElementById('sector').value) && ok;
+      ok = setFieldError('hqAddress', document.getElementById('hqAddress').value.trim().length < 4) && ok;
+      return ok;
+    }
+
+    function validateStep3() {
+      let ok = true;
+      ok = setFieldError('contactName', document.getElementById('contactName').value.trim().length < 2) && ok;
+      ok = setFieldError('contactRole', document.getElementById('contactRole').value.trim().length < 2) && ok;
+      ok = setFieldError('contactEmail', !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(document.getElementById('contactEmail').value.trim())) && ok;
+      ok = setFieldError('contactPhone', document.getElementById('contactPhone').value.trim().length < 7) && ok;
+      ok = setFieldError('termsCheck', !document.getElementById('termsCheck').checked) && ok;
+      return ok;
+    }
+
+    function nextStep(fromStep) {
+      if (fromStep === 1 && !validateStep1()) {
+        showToast(t('toast_s1_err'));
+        return;
+      }
+      state.currentStep = fromStep + 1;
+      if (state.currentStep > state.maxReachedStep) state.maxReachedStep = state.currentStep;
+      updateStepperUI();
+    }
+
+    document.getElementById('diffBillingCheck').addEventListener('change', (e) => {
+      document.getElementById('billingBox').classList.toggle('visible', e.target.checked);
+    });
+
+    /* ========================================================================
+       7. Step 2: Scale, Branches, Certs, Smart Recommendation & Live Fee Calc
+       ======================================================================== */
+    function updateRecommendation() {
+      let rec = 1;
+      if (state.certs.has('travelife') || state.certs.has('greenglobe') || state.certs.has('swisstainable')) rec = 3;
+      else if (state.certs.has('iso14001') || state.size === 'large' || state.size === 'enterprise') rec = 2;
+      state.recommendedLevel = rec;
+      document.getElementById('recommendMsg').innerHTML = t('rec_msg_' + rec);
+    }
+
+    function calculateFees() {
+      const meta = getLocaleMeta();
+      const baseVND = BASE_FEES_VND[state.size];
+      const extraSites = Math.max(0, state.branches - 1);
+      const branchVND = extraSites * (baseVND * 0.25);
+
+      const grossVND = baseVND + branchVND;
+      const discountRate = LEVEL_DISCOUNTS[state.level];
+      const discountVND = grossVND * discountRate;
+      const subtotalVND = grossVND - discountVND;
+      const taxVND = subtotalVND * meta.taxRate;
+      const totalVND = subtotalVND + taxVND;
+      state.totalFeeVND = totalVND;
+
+      document.getElementById('feeBadgeLevel').textContent = t(`lvl${state.level}_badge`);
+      document.getElementById('feeBaseLabel').textContent = `${t('fee_base_prefix')} (${t('scale_' + state.size + '_title')})`;
+      document.getElementById('feeBaseVal').textContent = formatMoney(baseVND);
+
+      const branchRow = document.getElementById('feeBranchRow');
+      if (extraSites > 0) {
+        branchRow.style.display = 'flex';
+        document.getElementById('feeBranchLabel').textContent = `${t('fee_branch_prefix')} (+${extraSites} × 25%)`;
+        document.getElementById('feeBranchVal').textContent = formatMoney(branchVND);
+      } else {
+        branchRow.style.display = 'none';
+      }
+
+      const discRow = document.getElementById('feeDiscountRow');
+      if (discountVND > 0) {
+        discRow.style.display = 'flex';
+        document.getElementById('feeDiscountLabel').textContent = `${t('fee_discount_prefix')} (−${discountRate * 100}%)`;
+        document.getElementById('feeDiscountVal').textContent = '−' + formatMoney(discountVND);
+      } else {
+        discRow.style.display = 'none';
+      }
+
+      document.getElementById('feeSubtotalVal').textContent = formatMoney(subtotalVND);
+      document.getElementById('feeTaxLabel').textContent = meta.taxLabel;
+      document.getElementById('feeVatVal').textContent = formatMoney(taxVND);
+      document.getElementById('feeTotalVal').textContent = formatMoney(totalVND);
+    }
+
+    document.querySelectorAll('#sizeGroup .radio-card').forEach(card => {
+      card.addEventListener('click', () => {
+        document.querySelectorAll('#sizeGroup .radio-card').forEach(c => c.classList.remove('selected'));
+        card.classList.add('selected');
+        card.querySelector('input').checked = true;
+        state.size = card.dataset.size;
+        updateRecommendation();
+        calculateFees();
+      });
+    });
+
+    function setBranches(val) {
+      state.branches = Math.min(20, Math.max(1, Number(val)));
+      document.getElementById('branchCount').textContent = state.branches;
+      document.getElementById('branchSlider').value = state.branches;
+      calculateFees();
+    }
+    document.getElementById('branchMinus').addEventListener('click', () => setBranches(state.branches - 1));
+    document.getElementById('branchPlus').addEventListener('click', () => setBranches(state.branches + 1));
+    document.getElementById('branchSlider').addEventListener('input', (e) => setBranches(e.target.value));
+
+    document.querySelectorAll('#certPills .cert-pill').forEach(pill => {
+      pill.addEventListener('click', () => {
+        const val = pill.dataset.cert;
+        if (val === 'none') {
+          state.certs.clear(); state.certs.add('none');
+        } else {
+          state.certs.delete('none');
+          if (state.certs.has(val)) state.certs.delete(val);
+          else state.certs.add(val);
+          if (state.certs.size === 0) state.certs.add('none');
+        }
+        document.querySelectorAll('#certPills .cert-pill').forEach(p => {
+          p.classList.toggle('active', state.certs.has(p.dataset.cert));
+        });
+        updateRecommendation();
+      });
+    });
+
+    function selectLevel(lvl) {
+      state.level = Number(lvl);
+      document.querySelectorAll('#levelGrid .level-card').forEach(card => {
+        const isSel = Number(card.dataset.level) === state.level;
+        card.classList.toggle('selected', isSel);
+        card.setAttribute('aria-checked', isSel ? 'true' : 'false');
+      });
+      calculateFees();
+    }
+    document.querySelectorAll('#levelGrid .level-card').forEach(card => {
+      card.addEventListener('click', () => selectLevel(card.dataset.level));
+      card.addEventListener('keydown', e => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); selectLevel(card.dataset.level); }
+      });
+    });
+    document.getElementById('applyRecommendBtn').addEventListener('click', () => selectLevel(state.recommendedLevel));
+
+    document.getElementById('feeAccordionBtn').addEventListener('click', () => {
+      const acc = document.getElementById('feeAccordion');
+      const isOpen = acc.classList.toggle('open');
+      document.getElementById('feeAccordionBtn').setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    });
+
+    /* ========================================================================
+       8. Step 3: Summary & Confirmation
+       ======================================================================== */
+    function populateSummary() {
+      const sectorEl = document.getElementById('sector');
+      const sectorText = sectorEl.selectedIndex > 0 ? sectorEl.options[sectorEl.selectedIndex].textContent : '—';
+      document.getElementById('sumOrgName').textContent = document.getElementById('orgName').value.trim() || '—';
+      document.getElementById('sumTaxId').textContent = document.getElementById('taxId').value.trim() || '—';
+      document.getElementById('sumSector').textContent = sectorText;
+      document.getElementById('sumPilot').textContent = document.getElementById('hcmcPilotCheck').checked ? t('pilot_yes') : t('pilot_no');
+      document.getElementById('sumSize').textContent = `${t('scale_' + state.size + '_title')} (${state.branches} ${t('sites_unit')})`;
+      document.getElementById('sumLevel').textContent = t(`lvl${state.level}_badge`);
+      document.getElementById('sumTotalFee').textContent = formatMoney(state.totalFeeVND);
+    }
+
+    document.getElementById('registrationForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!validateStep3()) {
+        showToast(t('toast_s3_err'));
+        return;
+      }
+      const code = 'XM-2026-' + Math.floor(1000 + Math.random() * 9000);
+      document.getElementById('confSubtitle').textContent = `${document.getElementById('orgName').value.trim()} — ${document.getElementById('contactEmail').value.trim()}`;
+      document.getElementById('confAppCode').textContent = code;
+      document.getElementById('confLevel').textContent = t(`lvl${state.level}_badge`);
+      document.getElementById('confFee').textContent = formatMoney(state.totalFeeVND);
+
+      document.getElementById('registrationForm').style.display = 'none';
+      document.getElementById('stepper').style.display = 'none';
+      document.getElementById('successPanel').classList.add('active');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+
+    function resetApplication() {
+      document.getElementById('registrationForm').reset();
+      document.getElementById('registrationForm').style.display = 'block';
+      document.getElementById('stepper').style.display = 'grid';
+      document.getElementById('successPanel').classList.remove('active');
+      document.getElementById('billingBox').classList.remove('visible');
+      state.currentStep = 1;
+      state.maxReachedStep = 1;
+      state.size = 'small';
+      state.certs = new Set(['none']);
+      setBranches(1);
+      selectLevel(1);
+      updateRecommendation();
+      updateStepperUI();
+    }
+
+    /* ========================================================================
+       9. Modal: 1-on-1 Q&A Booking
+       ======================================================================== */
+    const qaModal = document.getElementById('qaModal');
+    document.getElementById('openQaModalBtn').addEventListener('click', () => qaModal.classList.add('open'));
+    document.getElementById('closeQaModalBtn').addEventListener('click', () => qaModal.classList.remove('open'));
+    qaModal.addEventListener('click', (e) => { if (e.target === qaModal) qaModal.classList.remove('open'); });
+    document.querySelectorAll('#qaSlots .slot-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#qaSlots .slot-btn').forEach(b => b.classList.remove('selected'));
+        btn.classList.add('selected');
+      });
+    });
+    document.getElementById('confirmQaBtn').addEventListener('click', () => {
+      qaModal.classList.remove('open');
+      showToast(t('toast_qa_ok'));
+    });
+
+    /* ========================================================================
+       10. Floating AI Chatbot (Multilingual)
+       ======================================================================== */
+    const chatDrawer = document.getElementById('chatDrawer');
+    const chatMessages = document.getElementById('chatMessages');
+    const chatChips = document.getElementById('chatChips');
+    document.getElementById('chatFab').addEventListener('click', () => chatDrawer.classList.toggle('open'));
+    document.getElementById('closeChatBtn').addEventListener('click', () => chatDrawer.classList.remove('open'));
+
+    function appendMsg(text, sender) {
+      const div = document.createElement('div');
+      div.className = 'msg ' + sender;
+      div.textContent = text;
+      chatMessages.appendChild(div);
+      chatMessages.scrollTop = chatMessages.scrollHeight;
+    }
+
+    function renderChatbotLocalized() {
+      chatMessages.innerHTML = '';
+      appendMsg(t('chat_greeting'), 'bot');
+      chatChips.innerHTML = '';
+      const chips = I18N[state.lang].chat_chips || I18N.vi.chat_chips;
+      const keys = ['fee', 'docs', 'tiers'];
+      chips.forEach((label, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'chip-btn';
+        btn.textContent = label;
+        btn.addEventListener('click', () => {
+          appendMsg(label, 'user');
+          setTimeout(() => appendMsg(t('chat_reply_' + keys[idx]), 'bot'), 260);
+        });
+        chatChips.appendChild(btn);
+      });
+    }
+
+    document.getElementById('chatForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const input = document.getElementById('chatInput');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      appendMsg(val, 'user');
+      const lower = val.toLowerCase();
+      let key = 'chat_reply_default';
+      if (lower.includes('phí') || lower.includes('fee') || lower.includes('frais') || lower.includes('gebühr') || lower.includes('tarif') || lower.includes('taxa') || lower.includes('chf')) key = 'chat_reply_fee';
+      else if (lower.includes('thí điểm') || lower.includes('pilot') || lower.includes('hcmc')) key = 'chat_reply_docs';
+      else if (lower.includes('cấp') || lower.includes('tier') || lower.includes('level') || lower.includes('niveau') || lower.includes('stufe') || lower.includes('nivel') || lower.includes('livello')) key = 'chat_reply_tiers';
+      setTimeout(() => appendMsg(t(key), 'bot'), 280);
+    });
+
+    // Initialize
+    applyLanguage('vi');
+    updateStepperUI();
+  </script>
+</body>
+</html>
