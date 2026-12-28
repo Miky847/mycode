@@ -3,117 +3,166 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#072E22">
 <title>XanhMark — Chứng nhận Du lịch Bền vững & Kiểm kê KNK</title>
+<!-- Bespoke Inline SVG Favicon (works 100% offline & across all embeds) -->
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g1' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%23072E22'/%3E%3Cstop offset='100%25' stop-color='%230B4A35'/%3E%3C/linearGradient%3E%3ClinearGradient id='g2' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236EE7B7'/%3E%3Cstop offset='100%25' stop-color='%2310B981'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g1)'/%3E%3Ccircle cx='32' cy='32' r='22' fill='none' stroke='%23D4A853' stroke-width='1.5' stroke-opacity='0.55' stroke-dasharray='4 3'/%3E%3Cpath d='M18 42C18 27 28 18 46 18C46 33 36 42 18 42Z' fill='url(%23g2)' fill-opacity='0.92'/%3E%3Cpath d='M22 21C32 23 39 30 43 43' stroke='%23072E22' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M23 37L30 43L45 24' fill='none' stroke='%23FFFFFF' stroke-width='3.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+<!-- Google Font: Be Vietnam Pro with crisp system fallback for offline use -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
+  /* ==================== DESIGN TOKENS ==================== */
   :root {
-    --emerald: #10B981;
-    --emerald-dark: #059669;
-    --forest: #0A4833;
-    --forest-deep: #073324;
-    --bg: #F5F9F7;
-    --surface: #FFFFFF;
-    --tint: #ECF5F0;
-    --tint-2: #E2EFE8;
-    --border: #D3E4DC;
-    --border-strong: #B4CEC2;
-    --text: #0B251B;
-    --muted: #3D5B4E;
-    --danger: #B91C1C;
-    --danger-bg: #FEE2E2;
-    --warning: #92400E;
-    --warning-bg: #FEF3C7;
-    --info: #075985;
-    --info-bg: #E0F2FE;
+    --forest-950: #06291E;
+    --forest-900: #072E22;
+    --forest-800: #0A4833;
+    --forest-700: #0F5C42;
+    --emerald-600: #0F9D6E;
+    --emerald-500: #10B981;
+    --emerald-300: #6EE7B7;
+    --gold-500: #D4A853;
 
-    /* Rank Badge Colors (muted, high contrast WCAG AA+) */
-    --lv1-bg: #E6F4EF; --lv1-fg: #0F5132; --lv1-bd: #A7DFCA;
+    --bg: #F6FAF7;
+    --surface: #FFFFFF;
+    --wash: #EBF4EF;
+    --wash-2: #E1EFE7;
+    --border: rgba(10, 72, 51, 0.12);
+    --border-strong: rgba(10, 72, 51, 0.24);
+    --text: #0B2118;
+    --muted: #3F5C50;
+
+    --danger: #B91C1C;
+    --danger-bg: #FEF2F2;
+    --danger-bd: #FECACA;
+    --warning: #92400E;
+    --warning-bg: #FFFBEB;
+    --warning-bd: #FDE68A;
+    --info: #075985;
+    --info-bg: #F0F9FF;
+
+    /* Rank Badge Colors (WCAG AA+) */
+    --lv1-bg: #E6F6EF; --lv1-fg: #0D5436; --lv1-bd: #A7DFCA;
     --lv2-bg: #E0F2FE; --lv2-fg: #075985; --lv2-bd: #BAE6FD;
     --lv3-bg: #FEF3C7; --lv3-fg: #92400E; --lv3-bd: #FDE68A;
-    --lv4-bg: #0A4833; --lv4-fg: #FFFFFF; --lv4-bd: #0A4833;
+    --lv4-bg: #072E22; --lv4-fg: #FFFFFF; --lv4-bd: #072E22;
 
     --radius-sm: 8px;
-    --radius: 12px;
-    --radius-lg: 16px;
-    --shadow-sm: 0 1px 2px rgba(10, 72, 51, 0.05);
-    --shadow: 0 4px 14px rgba(10, 72, 51, 0.07);
-    --shadow-lg: 0 12px 32px rgba(10, 72, 51, 0.12);
-    --font: 'Be Vietnam Pro', 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+    --radius: 14px;
+    --radius-lg: 20px;
+    --shadow-xs: 0 1px 2px rgba(7, 46, 34, 0.04);
+    --shadow-sm: 0 2px 8px rgba(7, 46, 34, 0.05), 0 1px 2px rgba(7, 46, 34, 0.04);
+    --shadow-md: 0 8px 24px rgba(7, 46, 34, 0.08), 0 2px 6px rgba(7, 46, 34, 0.04);
+    --shadow-lg: 0 18px 44px rgba(7, 46, 34, 0.14), 0 4px 12px rgba(7, 46, 34, 0.06);
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --font: 'Be Vietnam Pro', system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
   }
 
+  /* ==================== BASE & TYPOGRAPHY ==================== */
   *, *::before, *::after { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
     font-family: var(--font);
-    font-size: 14.5px;
-    line-height: 1.55;
+    font-size: 15px;
+    line-height: 1.6;
     color: var(--text);
-    background: var(--bg);
+    background-color: var(--bg);
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    overflow-x: clip;
   }
   .tabular { font-variant-numeric: tabular-nums; }
   button, input, select, textarea { font-family: inherit; font-size: inherit; color: inherit; }
-  a { color: var(--forest); text-decoration: none; }
+  a { color: var(--forest-800); text-decoration: none; }
   h1, h2, h3, h4, p { margin: 0; }
-  h1 { font-size: clamp(1.65rem, 3vw, 2.35rem); line-height: 1.2; letter-spacing: -0.02em; font-weight: 700; }
-  h2 { font-size: clamp(1.25rem, 2vw, 1.55rem); line-height: 1.28; letter-spacing: -0.015em; font-weight: 700; }
-  h3 { font-size: 1.05rem; line-height: 1.35; font-weight: 700; }
-  h4 { font-size: 0.94rem; line-height: 1.4; font-weight: 600; }
+  h1 {
+    font-size: clamp(1.85rem, 3.4vw, 2.75rem);
+    line-height: 1.15;
+    letter-spacing: -0.03em;
+    font-weight: 800;
+  }
+  h2 {
+    font-size: clamp(1.35rem, 2.2vw, 1.7rem);
+    line-height: 1.26;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+    color: var(--text);
+  }
+  h3 { font-size: 1.05rem; line-height: 1.38; font-weight: 700; color: var(--text); }
+  h4 { font-size: 0.95rem; line-height: 1.4; font-weight: 700; color: var(--text); }
 
-  /* Reduced motion */
+  :focus-visible {
+    outline: 2px solid var(--emerald-500);
+    outline-offset: 2px;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after {
       transition-duration: 0.01ms !important;
       animation-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+    .reveal { opacity: 1 !important; transform: none !important; }
   }
 
-  /* Accessibility Focus */
-  :focus-visible {
-    outline: 2px solid var(--emerald);
-    outline-offset: 2px;
-  }
-
-  /* Container */
   .container {
     width: 100%;
     max-width: 1280px;
     margin: 0 auto;
-    padding: 0 20px;
+    padding: 0 22px;
   }
+  @media (max-width: 640px) { .container { padding: 0 14px; } }
 
-  /* Header / Topbar */
+  /* ==================== STICKY GLASS HEADER ==================== */
   .topbar {
     position: sticky;
     top: 0;
     z-index: 100;
-    background: rgba(255, 255, 255, 0.96);
-    backdrop-filter: blur(8px);
+    background: rgba(246, 250, 247, 0.84);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
     border-bottom: 1px solid var(--border);
+    transition: background-color 0.22s var(--ease), box-shadow 0.22s var(--ease);
+  }
+  .topbar.scrolled {
+    background: rgba(255, 255, 255, 0.94);
+    box-shadow: 0 4px 20px rgba(7, 46, 34, 0.07);
   }
   .topbar-inner {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 12px;
-    height: 62px;
+    gap: 14px;
+    height: 68px;
   }
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 9px;
-    font-weight: 800;
-    font-size: 1.15rem;
-    color: var(--forest);
-    letter-spacing: -0.02em;
-    flex-shrink: 0;
-    cursor: pointer;
+    gap: 11px;
     border: none;
     background: transparent;
-    padding: 4px 0;
+    padding: 4px 2px;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: transform 0.2s var(--ease);
   }
-  .brand svg { width: 28px; height: 28px; flex-shrink: 0; }
+  .brand:hover { transform: translateY(-1px); }
+  .brand-emblem {
+    width: 38px;
+    height: 38px;
+    flex-shrink: 0;
+    filter: drop-shadow(0 2px 6px rgba(7, 46, 34, 0.18));
+  }
+  .brand-wordmark {
+    font-size: 1.38rem;
+    font-weight: 800;
+    letter-spacing: -0.03em;
+    color: var(--forest-900);
+    line-height: 1;
+  }
+  .brand-wordmark span { color: var(--emerald-600); }
+
   .nav-links {
     display: flex;
     align-items: center;
@@ -125,96 +174,144 @@
   .nav-btn {
     background: transparent;
     border: none;
-    padding: 8px 12px;
-    border-radius: var(--radius-sm);
-    font-size: 0.87rem;
+    padding: 8px 13px;
+    border-radius: 999px;
+    font-size: 13.5px;
     font-weight: 600;
     color: var(--muted);
     cursor: pointer;
     white-space: nowrap;
-    transition: background-color 0.16s ease, color 0.16s ease;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease);
   }
-  .nav-btn:hover { background: var(--tint); color: var(--forest); }
-  .nav-btn.active { background: var(--forest); color: #FFFFFF; }
+  .nav-btn:hover { background: var(--wash); color: var(--forest-900); }
+  .nav-btn.active {
+    background: var(--forest-900);
+    color: #FFFFFF;
+    box-shadow: 0 2px 8px rgba(7, 46, 34, 0.2);
+  }
+
   .topbar-actions {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: 10px;
     flex-shrink: 0;
   }
   .lang-switch {
     display: inline-flex;
-    background: var(--tint);
+    align-items: center;
+    background: var(--wash);
     border: 1px solid var(--border);
     border-radius: 999px;
-    padding: 2px;
+    padding: 3px;
   }
   .lang-btn {
     border: none;
     background: transparent;
-    padding: 4px 10px;
-    font-size: 0.78rem;
+    padding: 5px 11px;
+    font-size: 13px;
     font-weight: 700;
     border-radius: 999px;
     cursor: pointer;
     color: var(--muted);
-    transition: background-color 0.15s ease, color 0.15s ease;
+    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
   }
-  .lang-btn.active { background: var(--forest); color: #FFFFFF; }
+  .lang-btn.active {
+    background: var(--forest-900);
+    color: #FFFFFF;
+    box-shadow: 0 1px 4px rgba(7, 46, 34, 0.2);
+  }
+
   .mobile-menu-btn {
     display: none;
     align-items: center;
     justify-content: center;
-    width: 38px;
-    height: 38px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
+    width: 40px;
+    height: 40px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
     background: var(--surface);
-    color: var(--forest);
+    color: var(--forest-900);
     cursor: pointer;
+    transition: background-color 0.18s var(--ease);
   }
+  .mobile-menu-btn:hover { background: var(--wash); }
   .mobile-nav-drawer {
     display: none;
     border-top: 1px solid var(--border);
-    background: var(--surface);
-    padding: 10px 16px 14px;
+    background: rgba(255, 255, 255, 0.98);
+    padding: 12px 16px 16px;
+    box-shadow: var(--shadow-md);
   }
-  .mobile-nav-drawer.open { display: flex; flex-direction: column; gap: 4px; }
-  .mobile-nav-drawer .nav-btn { width: 100%; text-align: left; padding: 11px 14px; }
+  .mobile-nav-drawer.open {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    animation: viewFadeIn 0.2s var(--ease) both;
+  }
+  .mobile-nav-drawer .nav-btn { width: 100%; text-align: left; padding: 11px 14px; border-radius: 10px; }
 
-  @media (max-width: 1020px) {
+  @media (max-width: 1024px) {
     .nav-links { display: none; }
     .mobile-menu-btn { display: inline-flex; }
   }
 
-  /* Views */
-  main { padding: 24px 0 80px; }
+  /* ==================== VIEWS & ANIMATIONS ==================== */
+  main { padding: 26px 0 88px; }
   .view-section { display: none; }
-  .view-section.active { display: block; }
+  .view-section.active {
+    display: block;
+    animation: viewFadeIn 0.22s var(--ease) both;
+  }
+  @keyframes viewFadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
 
-  /* Common Components */
+  .reveal {
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.45s var(--ease), transform 0.45s var(--ease);
+  }
+  .reveal.in-view { opacity: 1; transform: translateY(0); }
+
+  /* ==================== SURFACES & COMPONENTS ==================== */
   .card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow-sm);
+    padding: 22px;
+    box-shadow: var(--shadow-xs);
   }
-  .card-tint {
-    background: var(--tint);
-    border: 1px solid var(--border);
+  .card-hover {
+    transition: transform 0.22s var(--ease), box-shadow 0.22s var(--ease), border-color 0.22s var(--ease);
+  }
+  .card-hover:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-md);
+    border-color: rgba(16, 185, 129, 0.42);
+  }
+  .band-wash {
+    background: var(--wash);
     border-radius: var(--radius);
-    padding: 18px;
+    padding: 16px 18px;
   }
+  .divider {
+    height: 1px;
+    background: var(--border);
+    margin: 18px 0;
+    border: none;
+  }
+
+  /* Badges (reserved for ranks, controls, and [CẦN KIỂM TRA]) */
   .badge {
     display: inline-flex;
     align-items: center;
     gap: 5px;
-    padding: 3px 10px;
+    padding: 4px 11px;
     border-radius: 999px;
-    font-size: 0.76rem;
+    font-size: 13px;
     font-weight: 700;
-    line-height: 1.4;
+    line-height: 1.35;
     border: 1px solid transparent;
     white-space: nowrap;
   }
@@ -223,74 +320,85 @@
   .badge-lv3 { background: var(--lv3-bg); color: var(--lv3-fg); border-color: var(--lv3-bd); }
   .badge-lv4 { background: var(--lv4-bg); color: var(--lv4-fg); border-color: var(--lv4-bd); }
   .badge-verify {
-    background: #FFF8E6;
+    display: inline-flex;
+    align-items: center;
+    background: #FFF9EB;
     color: #8A5300;
     border: 1px solid #F2D388;
-    font-size: 0.72rem;
-    padding: 2px 7px;
+    font-size: 13px;
+    padding: 2px 8px;
     border-radius: 6px;
     font-weight: 600;
     white-space: nowrap;
   }
-  .badge-soft {
-    background: var(--tint);
-    color: var(--forest);
-    border: 1px solid var(--border);
+  .tag-text {
+    display: inline-block;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--forest-800);
+    background: var(--wash);
+    padding: 3px 9px;
+    border-radius: 6px;
   }
 
+  /* Buttons */
   .btn {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 7px;
+    gap: 8px;
     padding: 9px 16px;
-    border-radius: var(--radius-sm);
-    font-size: 0.88rem;
+    border-radius: 10px;
+    font-size: 14px;
     font-weight: 600;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
     cursor: pointer;
-    transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease), color 0.18s var(--ease), transform 0.18s var(--ease), box-shadow 0.18s var(--ease);
   }
-  .btn:hover { background: var(--tint); border-color: var(--forest); }
+  .btn:hover { background: var(--wash); border-color: var(--forest-800); transform: translateY(-1px); }
+  .btn:active { transform: translateY(0); }
   .btn-primary {
-    background: var(--forest);
+    background: var(--forest-900);
     color: #FFFFFF;
-    border-color: var(--forest);
+    border-color: var(--forest-900);
+    box-shadow: 0 2px 8px rgba(7, 46, 34, 0.18);
   }
-  .btn-primary:hover { background: var(--forest-deep); border-color: var(--forest-deep); color: #FFFFFF; }
+  .btn-primary:hover { background: var(--forest-800); border-color: var(--forest-800); color: #FFFFFF; box-shadow: 0 4px 14px rgba(7, 46, 34, 0.24); }
   .btn-emerald {
-    background: var(--emerald);
-    color: #05291C;
-    border-color: var(--emerald);
+    background: var(--emerald-500);
+    color: #05261B;
+    border-color: var(--emerald-500);
     font-weight: 700;
+    box-shadow: 0 4px 16px rgba(16, 185, 129, 0.34);
   }
-  .btn-emerald:hover { background: var(--emerald-dark); color: #FFFFFF; border-color: var(--emerald-dark); }
+  .btn-emerald:hover { background: #34D399; border-color: #34D399; color: #05261B; box-shadow: 0 6px 22px rgba(16, 185, 129, 0.44); }
   .btn-danger {
     background: var(--danger-bg);
     color: var(--danger);
-    border-color: #FCA5A5;
+    border-color: var(--danger-bd);
   }
-  .btn-danger:hover { background: #FECACA; }
-  .btn-sm { padding: 6px 11px; font-size: 0.81rem; }
-  .btn-lg { padding: 12px 22px; font-size: 0.96rem; }
+  .btn-danger:hover { background: #FEE2E2; border-color: var(--danger); }
+  .btn-sm { padding: 6px 12px; font-size: 13px; border-radius: 8px; }
+  .btn-lg { padding: 13px 24px; font-size: 15px; border-radius: 12px; }
 
+  /* Utilities */
   .muted { color: var(--muted); }
-  .text-sm { font-size: 0.84rem; }
-  .text-xs { font-size: 0.78rem; }
+  .text-sm { font-size: 14px; }
+  .text-xs { font-size: 13px; }
   .mt-1 { margin-top: 4px; } .mt-2 { margin-top: 8px; } .mt-3 { margin-top: 12px; }
-  .mt-4 { margin-top: 16px; } .mt-5 { margin-top: 24px; } .mt-6 { margin-top: 32px; }
-  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 16px; }
-  .flex { display: flex; } .flex-wrap { flex-wrap: wrap; } .items-center { align-items: center; }
-  .justify-between { justify-content: space-between; } .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 16px; }
+  .mt-4 { margin-top: 18px; } .mt-5 { margin-top: 26px; } .mt-6 { margin-top: 38px; }
+  .mb-2 { margin-bottom: 8px; } .mb-3 { margin-bottom: 12px; } .mb-4 { margin-bottom: 18px; }
+  .flex { display: flex; } .flex-col { flex-direction: column; } .flex-wrap { flex-wrap: wrap; }
+  .items-center { align-items: center; } .justify-between { justify-content: space-between; }
+  .gap-2 { gap: 8px; } .gap-3 { gap: 12px; } .gap-4 { gap: 18px; }
 
-  /* Grid Helpers */
-  .grid { display: grid; gap: 16px; }
+  .grid { display: grid; gap: 18px; }
   .grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  @media (max-width: 960px) {
+  @media (max-width: 980px) {
     .grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     .grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   }
@@ -299,34 +407,44 @@
   }
 
   /* Forms */
-  .field { display: flex; flex-direction: column; gap: 5px; }
-  .field label { font-size: 0.82rem; font-weight: 600; color: var(--text); }
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label { font-size: 13.5px; font-weight: 600; color: var(--text); }
   .input, .select, .textarea {
     width: 100%;
-    padding: 9px 11px;
-    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    border-radius: 10px;
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--text);
-    font-size: 0.9rem;
-    transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    font-size: 14.5px;
+    transition: border-color 0.16s var(--ease), box-shadow 0.16s var(--ease);
   }
   .input:focus, .select:focus, .textarea:focus {
     outline: none;
-    border-color: var(--emerald);
+    border-color: var(--emerald-600);
     box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
   }
-  .textarea { min-height: 76px; resize: vertical; }
+  .textarea { min-height: 80px; resize: vertical; }
 
-  /* Hero View 1 */
+  /* ==================== HERO (VIEW 1) ==================== */
   .hero {
     position: relative;
     overflow: hidden;
-    background: linear-gradient(135deg, #0A4833 0%, #073324 100%);
+    background: linear-gradient(135deg, #06291E 0%, #093C2B 55%, #0B4A35 100%);
     color: #FFFFFF;
     border-radius: var(--radius-lg);
-    padding: 40px 36px;
+    padding: clamp(36px, 5vw, 60px) clamp(24px, 4.5vw, 52px);
     box-shadow: var(--shadow-lg);
+  }
+  .hero::before {
+    content: "";
+    position: absolute;
+    top: -35%;
+    right: -12%;
+    width: 520px;
+    height: 520px;
+    background: radial-gradient(circle, rgba(16, 185, 129, 0.24) 0%, rgba(16, 185, 129, 0) 68%);
+    pointer-events: none;
   }
   .hero-svg-bg {
     position: absolute;
@@ -334,81 +452,69 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
-    opacity: 0.22;
+    opacity: 0.24;
   }
   .hero-content { position: relative; z-index: 1; max-width: 720px; }
-  .hero-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    background: rgba(255,255,255,0.12);
-    border: 1px solid rgba(255,255,255,0.2);
-    border-radius: 999px;
-    padding: 4px 12px;
-    font-size: 0.78rem;
-    margin-bottom: 16px;
-  }
   .hero p {
-    color: #D9EFE6;
-    font-size: 1.02rem;
-    margin-top: 12px;
-    max-width: 640px;
+    color: #D5EFE4;
+    font-size: clamp(1rem, 1.4vw, 1.12rem);
+    line-height: 1.58;
+    margin-top: 16px;
+    max-width: 600px;
   }
-  @media (max-width: 640px) { .hero { padding: 28px 20px; } }
 
-  /* Timeline */
+  /* ==================== TIMELINE ==================== */
   .timeline {
     display: grid;
     grid-template-columns: repeat(5, minmax(0, 1fr));
-    gap: 12px;
+    gap: 14px;
     margin-top: 16px;
   }
   .timeline-step {
-    position: relative;
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 18px;
+    box-shadow: var(--shadow-xs);
   }
   .step-num {
-    width: 30px;
-    height: 30px;
+    width: 32px;
+    height: 32px;
     border-radius: 50%;
-    background: var(--forest);
+    background: var(--forest-900);
     color: #FFFFFF;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    font-weight: 700;
-    font-size: 0.85rem;
-    margin-bottom: 10px;
+    font-weight: 800;
+    font-size: 14px;
+    margin-bottom: 12px;
   }
-  @media (max-width: 860px) { .timeline { grid-template-columns: 1fr; } }
+  @media (max-width: 920px) { .timeline { grid-template-columns: 1fr; } }
 
-  /* Tabs */
+  /* ==================== TABS & ACCORDION ==================== */
   .tabs-bar {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px;
+    gap: 8px;
     border-bottom: 1px solid var(--border);
-    padding-bottom: 10px;
-    margin-bottom: 16px;
+    padding-bottom: 12px;
+    margin-bottom: 18px;
   }
   .tab-btn {
     border: 1px solid var(--border);
     background: var(--surface);
     color: var(--muted);
-    padding: 7px 14px;
+    padding: 8px 15px;
     border-radius: 999px;
-    font-size: 0.84rem;
+    font-size: 13.5px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    transition: background-color 0.16s var(--ease), color 0.16s var(--ease), border-color 0.16s var(--ease);
   }
-  .tab-btn:hover { background: var(--tint); color: var(--forest); }
-  .tab-btn.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+  .tab-btn:hover { background: var(--wash); color: var(--forest-900); }
+  .tab-btn.active { background: var(--forest-900); color: #FFFFFF; border-color: var(--forest-900); }
 
-  /* Accordion */
   details.accordion {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -416,46 +522,49 @@
     overflow: hidden;
   }
   details.accordion summary {
-    padding: 14px 18px;
+    padding: 15px 20px;
     font-weight: 700;
     cursor: pointer;
     list-style: none;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    background: var(--tint);
-    color: var(--forest);
+    gap: 10px;
+    background: var(--wash);
+    color: var(--forest-900);
+    transition: background-color 0.16s var(--ease);
   }
+  details.accordion summary:hover { background: var(--wash-2); }
   details.accordion summary::-webkit-details-marker { display: none; }
-  details.accordion .acc-body { padding: 16px 18px; }
+  details.accordion .acc-body { padding: 18px 20px; }
 
-  /* Tables */
+  /* ==================== TABLES ==================== */
   .table-wrap { width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
-  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 13.5px; }
   th, td {
-    padding: 10px 12px;
+    padding: 11px 13px;
     text-align: left;
     border-bottom: 1px solid var(--border);
-    vertical-align: top;
+    vertical-align: middle;
   }
   th {
-    background: var(--tint);
-    color: var(--forest);
+    background: var(--wash);
+    color: var(--forest-900);
     font-weight: 700;
     white-space: nowrap;
   }
   tr:last-child td { border-bottom: none; }
 
-  /* View 2 Two-Column Layout */
+  /* ==================== VIEW 2 LAYOUT & ESTIMATOR ==================== */
   .two-col-layout {
     display: grid;
-    grid-template-columns: 270px minmax(0, 1fr);
-    gap: 20px;
+    grid-template-columns: 276px minmax(0, 1fr);
+    gap: 22px;
     align-items: start;
   }
   .sticky-sidebar {
     position: sticky;
-    top: 82px;
+    top: 88px;
     display: flex;
     flex-direction: column;
     gap: 10px;
@@ -463,90 +572,89 @@
   .step-nav-item {
     display: flex;
     align-items: flex-start;
-    gap: 11px;
+    gap: 12px;
     width: 100%;
     text-align: left;
-    padding: 12px 14px;
+    padding: 13px 15px;
     border-radius: var(--radius);
     border: 1px solid var(--border);
     background: var(--surface);
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.18s var(--ease), background-color 0.18s var(--ease), transform 0.18s var(--ease);
   }
-  .step-nav-item:hover { background: var(--tint); }
+  .step-nav-item:hover { background: var(--wash); }
   .step-nav-item.active {
-    border-color: var(--forest);
-    background: var(--tint);
-    box-shadow: inset 3px 0 0 var(--forest);
+    border-color: var(--forest-900);
+    background: var(--wash);
+    box-shadow: inset 3.5px 0 0 var(--forest-900);
   }
   .step-nav-num {
-    width: 26px;
-    height: 26px;
+    width: 28px;
+    height: 28px;
     border-radius: 50%;
-    background: var(--tint-2);
-    color: var(--forest);
-    font-weight: 700;
-    font-size: 0.82rem;
+    background: var(--wash-2);
+    color: var(--forest-900);
+    font-weight: 800;
+    font-size: 13px;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     flex-shrink: 0;
   }
-  .step-nav-item.active .step-nav-num { background: var(--forest); color: #FFFFFF; }
-  @media (max-width: 900px) {
+  .step-nav-item.active .step-nav-num { background: var(--forest-900); color: #FFFFFF; }
+  @media (max-width: 920px) {
     .two-col-layout { grid-template-columns: 1fr; }
     .sticky-sidebar { position: static; flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
-    .step-nav-item { min-width: 210px; }
+    .step-nav-item { min-width: 220px; }
   }
 
-  /* Estimator Feature A */
   .estimator-grid {
     display: grid;
     grid-template-columns: minmax(0, 1.25fr) minmax(0, 0.9fr);
-    gap: 18px;
+    gap: 20px;
     align-items: start;
   }
-  @media (max-width: 960px) { .estimator-grid { grid-template-columns: 1fr; } }
-  .seg-group { display: flex; gap: 8px; flex-wrap: wrap; }
+  @media (max-width: 980px) { .estimator-grid { grid-template-columns: 1fr; } }
+
+  .seg-group { display: flex; gap: 10px; flex-wrap: wrap; }
   .seg-card {
     flex: 1;
-    min-width: 140px;
-    padding: 12px 14px;
-    border-radius: var(--radius-sm);
-    border: 1.5px solid var(--border);
+    min-width: 145px;
+    padding: 13px 15px;
+    border-radius: 12px;
+    border: 1.5px solid var(--border-strong);
     background: var(--surface);
     cursor: pointer;
     text-align: left;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
   }
-  .seg-card.active {
-    border-color: var(--forest);
-    background: var(--tint);
-  }
+  .seg-card:hover { background: var(--wash); }
+  .seg-card.active { border-color: var(--forest-900); background: var(--wash); }
+
   .check-chip {
     display: inline-flex;
     align-items: center;
-    gap: 7px;
-    padding: 7px 11px;
-    border-radius: var(--radius-sm);
-    border: 1px solid var(--border);
+    gap: 8px;
+    padding: 8px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-strong);
     background: var(--surface);
-    font-size: 0.83rem;
+    font-size: 13.5px;
     font-weight: 500;
     cursor: pointer;
-    transition: border-color 0.15s ease, background-color 0.15s ease;
+    transition: border-color 0.16s var(--ease), background-color 0.16s var(--ease);
   }
-  .check-chip input { accent-color: var(--forest); margin: 0; }
-  .check-chip.checked { border-color: var(--forest); background: var(--tint); font-weight: 600; color: var(--forest); }
+  .check-chip input { accent-color: var(--forest-900); margin: 0; }
+  .check-chip.checked { border-color: var(--forest-900); background: var(--wash); font-weight: 600; color: var(--forest-900); }
+
   .toggle-row {
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 12px;
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    background: var(--surface);
+    padding: 11px 14px;
+    border-radius: 10px;
+    background: var(--wash);
   }
   .switch {
     position: relative;
@@ -559,10 +667,10 @@
   .slider {
     position: absolute;
     inset: 0;
-    background: #CBD5E1;
+    background: #C4D5CD;
     border-radius: 999px;
     cursor: pointer;
-    transition: background-color 0.18s ease;
+    transition: background-color 0.18s var(--ease);
   }
   .slider::before {
     content: "";
@@ -573,254 +681,300 @@
     top: 3px;
     background: #FFFFFF;
     border-radius: 50%;
-    transition: transform 0.18s ease;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.18);
+    transition: transform 0.18s var(--ease);
   }
-  .switch input:checked + .slider { background: var(--emerald); }
+  .switch input:checked + .slider { background: var(--emerald-500); }
   .switch input:checked + .slider::before { transform: translateX(20px); }
 
   /* Tooltip */
   .tooltip-wrap { position: relative; display: inline-flex; align-items: center; }
   .tooltip-icon {
-    width: 18px; height: 18px; border-radius: 50%;
-    background: var(--tint-2); color: var(--forest);
+    width: 20px; height: 20px; border-radius: 50%;
+    background: var(--wash-2); color: var(--forest-900);
     border: 1px solid var(--border-strong);
-    font-size: 0.72rem; font-weight: 700;
+    font-size: 13px; font-weight: 700;
     display: inline-flex; align-items: center; justify-content: center;
     cursor: help;
   }
   .tooltip-box {
     display: none;
     position: absolute;
-    bottom: 125%;
+    bottom: 130%;
     left: 50%;
     transform: translateX(-50%);
-    width: 260px;
-    background: var(--forest);
+    width: 270px;
+    background: var(--forest-900);
     color: #FFFFFF;
-    font-size: 0.78rem;
+    font-size: 13px;
     font-weight: 400;
-    line-height: 1.45;
-    padding: 9px 11px;
-    border-radius: var(--radius-sm);
+    line-height: 1.48;
+    padding: 10px 12px;
+    border-radius: 10px;
     box-shadow: var(--shadow-lg);
     z-index: 40;
   }
   .tooltip-wrap:hover .tooltip-box,
   .tooltip-wrap:focus-within .tooltip-box { display: block; }
 
-  /* Result Panel */
+  /* Sticky Result Panel */
   .result-panel {
     position: sticky;
-    top: 82px;
+    top: 88px;
     background: var(--surface);
-    border: 2px solid var(--forest);
+    border: 2px solid var(--forest-900);
     border-radius: var(--radius);
-    padding: 20px;
-    box-shadow: var(--shadow);
+    padding: 22px;
+    box-shadow: var(--shadow-md);
   }
   .fee-line {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    padding: 7px 0;
-    border-bottom: 1px dashed var(--border);
-    font-size: 0.86rem;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px dashed var(--border-strong);
+    font-size: 14px;
   }
   .fee-line:last-child { border-bottom: none; }
-  .fee-total {
-    font-size: 1.15rem;
-    font-weight: 800;
-    color: var(--forest);
-  }
+  .fee-total { font-size: 1.25rem; font-weight: 800; color: var(--forest-900); }
 
   /* 3-Level Screening Pills */
-  .q-card {
-    border: 1px solid var(--border);
-    border-radius: var(--radius-sm);
-    padding: 12px 14px;
-    background: var(--surface);
+  .q-row {
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
     display: flex;
     align-items: center;
     justify-content: space-between;
     gap: 14px;
     flex-wrap: wrap;
   }
-  .pill-group { display: inline-flex; gap: 5px; flex-wrap: wrap; }
+  .q-row:last-child { border-bottom: none; }
+  .pill-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
   .pill-btn {
     border: 1px solid var(--border-strong);
     background: var(--surface);
-    padding: 6px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 0.79rem;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
     color: var(--muted);
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
   }
-  .pill-btn.active-good { background: #E6F4EF; color: #0F5132; border-color: #10B981; }
+  .pill-btn:hover { background: var(--wash); }
+  .pill-btn.active-good { background: #E6F6EF; color: #0D5436; border-color: #10B981; }
   .pill-btn.active-warn { background: #FEF3C7; color: #92400E; border-color: #F59E0B; }
   .pill-btn.active-none { background: #FEE2E2; color: #991B1B; border-color: #EF4444; }
 
-  /* GHG Month Grid (responsive desktop row -> mobile card grid) */
-  .month-row-card {
+  /* ==================== VIEW 3: GHG & ENERGY ==================== */
+  .utility-bar {
+    position: sticky;
+    top: 68px;
+    z-index: 50;
+    background: rgba(246, 250, 247, 0.94);
+    backdrop-filter: blur(10px);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 14px;
-    background: var(--surface);
-    margin-bottom: 14px;
-  }
-  .months-grid {
-    display: grid;
-    grid-template-columns: repeat(6, minmax(0, 1fr));
-    gap: 8px;
-    margin-top: 10px;
-  }
-  @media (max-width: 767px) {
-    .months-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  }
-  @media (max-width: 440px) {
-    .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  }
-  .month-cell {
-    display: flex;
-    flex-direction: column;
-    gap: 3px;
-  }
-  .month-cell label {
-    font-size: 0.73rem;
-    font-weight: 700;
-    color: var(--muted);
-  }
-  .month-cell input {
-    width: 100%;
-    padding: 6px 8px;
-    border: 1px solid var(--border-strong);
-    border-radius: 6px;
-    font-size: 0.84rem;
-    font-variant-numeric: tabular-nums;
-    text-align: right;
-  }
-
-  /* Floating summary strip in View 3 */
-  .floating-strip {
-    position: sticky;
-    bottom: 12px;
-    z-index: 60;
-    background: var(--forest);
-    color: #FFFFFF;
-    border-radius: var(--radius);
-    padding: 12px 18px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 12px;
-    box-shadow: var(--shadow-lg);
-    margin-top: 20px;
-  }
-  .strip-item { display: flex; flex-direction: column; }
-  .strip-label { font-size: 0.72rem; color: #C2E5D7; }
-  .strip-val { font-size: 1rem; font-weight: 700; font-variant-numeric: tabular-nums; }
-
-  /* Demo Banner */
-  .demo-banner {
+    padding: 12px 16px;
+    margin-bottom: 18px;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 10px;
-    background: #FFFBEB;
-    border: 1px solid #FDE68A;
+    box-shadow: var(--shadow-xs);
+  }
+  .month-row-card {
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px 18px;
+    background: var(--surface);
+    margin-bottom: 16px;
+    box-shadow: var(--shadow-xs);
+  }
+  .months-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 767px) { .months-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+  @media (max-width: 440px) { .months-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  .month-cell { display: flex; flex-direction: column; gap: 4px; }
+  .month-cell label { font-size: 13px; font-weight: 600; color: var(--muted); }
+  .month-cell input {
+    width: 100%;
+    padding: 7px 9px;
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    font-size: 14px;
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+    transition: border-color 0.15s var(--ease), box-shadow 0.15s var(--ease);
+  }
+  .month-cell input:focus {
+    outline: none;
+    border-color: var(--emerald-600);
+    box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+  }
+
+  .floating-strip {
+    position: sticky;
+    bottom: 14px;
+    z-index: 60;
+    background: linear-gradient(135deg, #06291E 0%, #0A4833 100%);
+    color: #FFFFFF;
+    border-radius: var(--radius);
+    padding: 14px 20px;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 14px;
+    box-shadow: var(--shadow-lg);
+    margin-top: 22px;
+  }
+  .strip-item { display: flex; flex-direction: column; }
+  .strip-label { font-size: 13px; color: #BEE6D6; }
+  .strip-val { font-size: 1.05rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .demo-banner {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    background: var(--warning-bg);
+    border: 1px solid var(--warning-bd);
     color: #78350F;
-    border-radius: var(--radius-sm);
-    padding: 10px 14px;
-    font-size: 0.84rem;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 14px;
     margin-bottom: 16px;
   }
 
-  /* KPI Cards */
+  /* ==================== VIEW 4: DASHBOARD & SVG CHARTS ==================== */
   .kpi-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 18px;
+    padding: 20px;
     display: flex;
     flex-direction: column;
     gap: 6px;
-    box-shadow: var(--shadow-sm);
+    box-shadow: var(--shadow-xs);
   }
-  .kpi-label { font-size: 0.82rem; font-weight: 600; color: var(--muted); }
-  .kpi-value { font-size: 1.55rem; font-weight: 800; color: var(--forest); font-variant-numeric: tabular-nums; line-height: 1.2; }
-  .kpi-sub { font-size: 0.79rem; color: var(--muted); }
+  .kpi-label { font-size: 13.5px; font-weight: 600; color: var(--muted); }
+  .kpi-value { font-size: 1.65rem; font-weight: 800; color: var(--forest-900); font-variant-numeric: tabular-nums; line-height: 1.2; }
+  .kpi-sub { font-size: 13px; color: var(--muted); }
 
-  /* MRV Bar */
   .mrv-bar {
     display: flex;
     height: 16px;
     width: 100%;
     border-radius: 999px;
     overflow: hidden;
-    background: var(--tint-2);
-    border: 1px solid var(--border);
+    background: var(--wash-2);
   }
-  .mrv-seg { height: 100%; transition: width 0.25s ease; }
+  .mrv-seg { height: 100%; transition: width 0.45s var(--ease); }
 
-  /* Directory Cards (Feature B) */
+  .chart-wrap { width: 100%; position: relative; }
+  .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+  .chart-bar-anim {
+    transform-origin: bottom;
+    animation: barGrow 0.55s var(--ease) both;
+    cursor: pointer;
+    transition: opacity 0.15s ease;
+  }
+  .chart-bar-anim:hover { opacity: 0.82; }
+  @keyframes barGrow {
+    from { transform: scaleY(0); }
+    to { transform: scaleY(1); }
+  }
+  .svg-tooltip {
+    position: fixed;
+    pointer-events: none;
+    z-index: 300;
+    background: var(--forest-900);
+    color: #FFFFFF;
+    font-size: 13px;
+    font-weight: 600;
+    padding: 7px 11px;
+    border-radius: 8px;
+    box-shadow: var(--shadow-md);
+    opacity: 0;
+    transform: translate(-50%, -115%);
+    transition: opacity 0.14s ease;
+    white-space: nowrap;
+  }
+  .svg-tooltip.visible { opacity: 1; }
+
+  /* ==================== VIEW 5: DIRECTORY ==================== */
   .supplier-card {
     background: var(--surface);
     border: 1px solid var(--border);
     border-radius: var(--radius);
-    padding: 16px;
+    padding: 18px;
     display: flex;
     flex-direction: column;
     gap: 10px;
-    transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    box-shadow: var(--shadow-xs);
+    transition: transform 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
   }
-  .supplier-card:hover { border-color: var(--emerald); box-shadow: var(--shadow); }
+  .supplier-card:hover { transform: translateY(-2px); border-color: rgba(16, 185, 129, 0.45); box-shadow: var(--shadow-md); }
   .filter-chip {
     border: 1px solid var(--border-strong);
     background: var(--surface);
     color: var(--muted);
-    padding: 5px 11px;
+    padding: 6px 12px;
     border-radius: 999px;
-    font-size: 0.79rem;
+    font-size: 13px;
     font-weight: 600;
     cursor: pointer;
-    transition: background-color 0.14s ease, color 0.14s ease, border-color 0.14s ease;
+    transition: background-color 0.15s var(--ease), color 0.15s var(--ease), border-color 0.15s var(--ease);
   }
-  .filter-chip.active { background: var(--forest); color: #FFFFFF; border-color: var(--forest); }
+  .filter-chip:hover { background: var(--wash); color: var(--forest-900); }
+  .filter-chip.active { background: var(--forest-900); color: #FFFFFF; border-color: var(--forest-900); }
 
-  /* Toast & Modal */
+  /* ==================== TOAST & MODAL ==================== */
   .toast-container {
     position: fixed;
-    bottom: 20px;
-    right: 20px;
-    z-index: 250;
+    bottom: 22px;
+    right: 22px;
+    z-index: 260;
     display: flex;
     flex-direction: column;
     gap: 8px;
   }
   .toast {
-    background: var(--forest);
+    background: var(--forest-900);
     color: #FFFFFF;
-    padding: 11px 16px;
-    border-radius: var(--radius-sm);
-    font-size: 0.85rem;
+    padding: 12px 18px;
+    border-radius: 12px;
+    font-size: 14px;
     font-weight: 600;
     box-shadow: var(--shadow-lg);
-    max-width: 340px;
+    max-width: 350px;
+    animation: toastIn 0.25s var(--ease) both;
   }
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateY(12px) scale(0.96); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
   .modal-backdrop {
     display: none;
     position: fixed;
     inset: 0;
-    z-index: 200;
-    background: rgba(7, 51, 36, 0.52);
+    z-index: 220;
+    background: rgba(6, 41, 30, 0.56);
+    backdrop-filter: blur(4px);
     align-items: center;
     justify-content: center;
     padding: 16px;
   }
-  .modal-backdrop.open { display: flex; }
+  .modal-backdrop.open { display: flex; animation: fadeInBackdrop 0.18s ease both; }
+  @keyframes fadeInBackdrop { from { opacity: 0; } to { opacity: 1; } }
   .modal-box {
     background: var(--surface);
     border-radius: var(--radius-lg);
@@ -828,64 +982,68 @@
     width: 100%;
     max-height: 90vh;
     overflow-y: auto;
-    padding: 24px;
+    padding: 26px;
     box-shadow: var(--shadow-lg);
+    animation: modalScaleIn 0.22s var(--ease) both;
+  }
+  @keyframes modalScaleIn {
+    from { opacity: 0; transform: scale(0.95) translateY(8px); }
+    to { opacity: 1; transform: scale(1) translateY(0); }
   }
 
-  /* Utility bar */
-  .utility-bar {
-    position: sticky;
-    top: 62px;
-    z-index: 50;
-    background: rgba(245, 249, 247, 0.96);
-    backdrop-filter: blur(6px);
-    border: 1px solid var(--border);
-    border-radius: var(--radius);
-    padding: 10px 14px;
-    margin-bottom: 16px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-  }
-
-  /* Chart containers */
-  .chart-wrap { width: 100%; position: relative; }
-  .chart-wrap svg { width: 100%; height: auto; display: block; }
-
-  /* Footer */
   footer {
     border-top: 1px solid var(--border);
     background: var(--surface);
-    padding: 20px 0;
+    padding: 22px 0;
     color: var(--muted);
-    font-size: 0.82rem;
+    font-size: 13.5px;
   }
 
-  /* Print Styles for Dashboard PDF */
+  /* ==================== PRINT STYLES (PDF EXPORT) ==================== */
+  .print-header { display: none; }
   @media print {
-    body { background: #FFFFFF; font-size: 12pt; }
+    body { background: #FFFFFF; font-size: 11.5pt; }
     .topbar, .mobile-nav-drawer, .no-print, .floating-strip, .toast-container, footer { display: none !important; }
     main { padding: 0; }
     .view-section { display: none !important; }
-    #view-dashboard { display: block !important; }
-    .card, .kpi-card { break-inside: avoid; box-shadow: none; border-color: #CCC; }
+    #view-dashboard { display: block !important; animation: none !important; }
+    .print-header {
+      display: flex !important;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 2px solid #072E22;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+    .card, .kpi-card { break-inside: avoid; box-shadow: none; border-color: #CBD5E1; }
   }
 </style>
 </head>
 <body>
 
-<!-- Header / Topbar -->
-<header class="topbar">
+<!-- ==================== STICKY GLASS HEADER ==================== -->
+<header class="topbar" id="topbar">
   <div class="container topbar-inner">
     <button class="brand" id="brandBtn" type="button" aria-label="XanhMark Home">
-      <svg viewBox="0 0 32 32" fill="none" aria-hidden="true">
-        <rect width="32" height="32" rx="8" fill="#0A4833"/>
-        <path d="M8.5 20.5C8.5 13 15 8.5 23.5 8.5C23.5 17 19 23.5 11.5 23.5C10.2 23.5 9.2 22.4 8.5 20.5Z" fill="#10B981"/>
-        <path d="M11.5 19.2L15.2 22.2L21.5 13.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <!-- Bespoke Architectural Botanical-Verification Emblem -->
+      <svg class="brand-emblem" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="xmBg" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#072E22"/>
+            <stop offset="100%" stop-color="#0C5039"/>
+          </linearGradient>
+          <linearGradient id="xmLeaf" x1="16" y1="16" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop offset="0%" stop-color="#6EE7B7"/>
+            <stop offset="100%" stop-color="#10B981"/>
+          </linearGradient>
+        </defs>
+        <rect width="64" height="64" rx="16" fill="url(#xmBg)"/>
+        <circle cx="32" cy="32" r="22.5" stroke="#D4A853" stroke-width="1.4" stroke-opacity="0.6" stroke-dasharray="4 3"/>
+        <path d="M18 42.5C18 27.5 28.5 18 46 18C46 33 35.5 42.5 18 42.5Z" fill="url(#xmLeaf)" fill-opacity="0.94"/>
+        <path d="M22.5 21C32 23.5 39 30.5 43 43" stroke="#072E22" stroke-width="3.2" stroke-linecap="round"/>
+        <path d="M23 37.5L30.2 43.5L45 24" stroke="#FFFFFF" stroke-width="3.8" stroke-linecap="round" stroke-linejoin="round"/>
       </svg>
-      <span>XanhMark</span>
+      <span class="brand-wordmark">Xanh<span>Mark</span></span>
     </button>
 
     <ul class="nav-links" role="navigation" aria-label="Main navigation">
@@ -918,28 +1076,17 @@
 </header>
 
 <main class="container">
-  <!-- ==================== VIEW 1: OVERVIEW & STANDARDS ==================== -->
   <section id="view-overview" class="view-section active" aria-labelledby="hero-title"></section>
-
-  <!-- ==================== VIEW 2: REGISTRATION & SELF-ASSESSMENT (FEATURE A) ==================== -->
   <section id="view-registration" class="view-section" aria-label="Registration and Self-Assessment"></section>
-
-  <!-- ==================== VIEW 3: GHG INVENTORY & ENERGY ==================== -->
   <section id="view-ghg" class="view-section" aria-label="GHG Inventory and Energy"></section>
-
-  <!-- ==================== VIEW 4: ENTERPRISE DASHBOARD ==================== -->
   <section id="view-dashboard" class="view-section" aria-label="Enterprise Sustainability Dashboard"></section>
-
-  <!-- ==================== VIEW 5: DIRECTORY & LIBRARY (FEATURE B) ==================== -->
   <section id="view-directory" class="view-section" aria-label="Directory and Library"></section>
 </main>
 
 <footer>
   <div class="container flex flex-wrap items-center justify-between gap-2">
     <div id="footerText"></div>
-    <div class="flex items-center gap-2">
-      <span class="badge-verify" id="footerVerifyBadge"></span>
-    </div>
+    <span class="badge-verify" id="footerVerifyBadge"></span>
   </div>
 </footer>
 
@@ -948,14 +1095,15 @@
   <div class="modal-box" id="modalBox">
     <div class="flex items-center justify-between gap-3 mb-3">
       <h3 id="modalTitle"></h3>
-      <button class="btn btn-sm" type="button" id="modalCloseBtn">✕</button>
+      <button class="btn btn-sm" type="button" id="modalCloseBtn" aria-label="Close">✕</button>
     </div>
     <div id="modalContent"></div>
   </div>
 </div>
 
-<!-- Toast Container -->
+<!-- Toast & Interactive Chart Tooltip -->
 <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+<div class="svg-tooltip" id="svgTooltip" role="status"></div>
 
 <!-- Hidden File Input for CSV Import -->
 <input type="file" id="csvFileInput" accept=".csv,text/csv" style="display:none">
@@ -963,6 +1111,16 @@
 <script>
 (function() {
   'use strict';
+
+  /* ==================== SAFE STORAGE (IFRAME & OFFLINE RESILIENT) ==================== */
+  let memoryFallback = null;
+  function storageGet(key) {
+    try { return window.localStorage.getItem(key); } catch (e) { return memoryFallback; }
+  }
+  function storageSet(key, val) {
+    memoryFallback = val;
+    try { window.localStorage.setItem(key, val); } catch (e) { /* sandboxed iframe fallback */ }
+  }
 
   /* ==================== SAFE MATH & FORMAT HELPERS ==================== */
   function safeNum(v) {
@@ -1025,7 +1183,6 @@
     { id: 4, key: 'lv4', vi: 'Cấp 4 – Dẫn đầu', en: 'Level 4 – Leader', durVi: '16–24 tuần', durEn: '16–24 weeks', baseSme: 68000000, baseLarge: 115000000, addSector: 14000000 }
   ];
 
-  /* 19 Refrigerants with illustrative GWP [CẦN KIỂM TRA] */
   const DEFAULT_REFRIGERANTS = [
     { code: 'R22', gwp: 1810 }, { code: 'R32', gwp: 675 }, { code: 'R410A', gwp: 2088 },
     { code: 'R134a', gwp: 1430 }, { code: 'R404A', gwp: 3922 }, { code: 'R407C', gwp: 1774 },
@@ -1038,26 +1195,15 @@
 
   function createDefaultEF() {
     const ef = {
-      grid_kwh: 0.7221,     // kgCO2e / kWh [CẦN KIỂM TRA]
-      solar_kwh: 0,         // kgCO2e / kWh
-      diesel_l: 2.68,       // kgCO2e / L
-      fo_l: 3.11,           // kgCO2e / L
-      gasoline_l: 2.31,     // kgCO2e / L
-      lpg_kg: 2.98,         // kgCO2e / kg
-      water_m3: 0.344,      // kgCO2e / m3
-      wastewater_m3: 0.708, // kgCO2e / m3
-      wwtp_bod_factor: 0.6, // illustrative factor
-      scope3_vehicle_km: 0.19, // kgCO2e / km
-      scope3_catering_meal: 2.1, // kgCO2e / meal
-      scope3_waste_kg: 0.58 // kgCO2e / kg
+      grid_kwh: 0.7221, solar_kwh: 0, diesel_l: 2.68, fo_l: 3.11,
+      gasoline_l: 2.31, lpg_kg: 2.98, water_m3: 0.344, wastewater_m3: 0.708,
+      wwtp_bod_factor: 0.6, scope3_vehicle_km: 0.19, scope3_catering_meal: 2.1, scope3_waste_kg: 0.58
     };
     DEFAULT_REFRIGERANTS.forEach(r => { ef['ref_' + r.code] = r.gwp; });
     return ef;
   }
 
-  /* 17 Energy Screening Questions (9 Energy Mgmt + 5 Lighting + 3 HVAC/AC) */
   const SCREENING_QUESTIONS = [
-    // Energy Management (9)
     { id: 'em1', cat: 'em', w: 1.0, vi: 'Có người phụ trách theo dõi điện – nước hàng tháng không?', en: 'Is there a designated person tracking monthly electricity & water?' },
     { id: 'em2', cat: 'em', w: 1.0, vi: 'Đã lưu hóa đơn điện – nước liên tục tối thiểu 12 tháng gần nhất?', en: 'Have electricity & water bills been archived for at least 12 months?' },
     { id: 'em3', cat: 'em', w: 1.2, vi: 'Có lắp đồng hồ phụ tách riêng khu vực tiêu thụ lớn (bếp, hồ bơi, hội trường)?', en: 'Are sub-meters installed for major areas (kitchen, pool, halls)?' },
@@ -1067,19 +1213,16 @@
     { id: 'em7', cat: 'em', w: 0.9, vi: 'Có lịch bảo trì định kỳ hệ thống điện, bơm nước và thiết bị nhiệt?', en: 'Is there a preventive maintenance schedule for electrical & pump systems?' },
     { id: 'em8', cat: 'em', w: 1.1, vi: 'Có kiểm tra rò rỉ đường ống nước nóng và van hơi/gas hàng quý?', en: 'Are hot water pipes and gas/steam valves checked quarterly for leaks?' },
     { id: 'em9', cat: 'em', w: 1.0, vi: 'Có ưu tiên mua thiết bị dán nhãn năng lượng 4–5 sao khi thay thế mới?', en: 'Are 4–5 star energy-rated appliances prioritized during replacement?' },
-    // Lighting (5)
     { id: 'lt1', cat: 'lt', w: 1.4, vi: 'Đã chuyển đổi trên 80% đèn sang bóng LED hiệu suất cao chưa?', en: 'Has over 80% of lighting been upgraded to high-efficiency LEDs?' },
     { id: 'lt2', cat: 'lt', w: 1.1, vi: 'Có cảm biến chuyển động tại hành lang, kho, nhà vệ sinh ít người qua lại?', en: 'Are motion sensors installed in corridors, storage, and low-traffic restrooms?' },
     { id: 'lt3', cat: 'lt', w: 1.0, vi: 'Có tận dụng ánh sáng tự nhiên tại sảnh, phòng họp, khu ăn sáng?', en: 'Is natural daylight maximized in lobbies, meeting rooms, and dining areas?' },
     { id: 'lt4', cat: 'lt', w: 0.8, vi: 'Đèn biển hiệu, sân vườn có bộ hẹn giờ bật/tắt tự động theo mùa?', en: 'Are outdoor & signage lights on seasonal automatic timers?' },
     { id: 'lt5', cat: 'lt', w: 0.9, vi: 'Có công tắc tách nhóm đèn để chỉ bật khu vực thực tế có khách?', en: 'Are lights zoned so only occupied areas are illuminated?' },
-    // HVAC / AC (3)
     { id: 'ac1', cat: 'ac', w: 1.8, vi: 'Có duy trì nhiệt độ điều hòa khu chung từ 25–26°C thay vì dưới 22°C?', en: 'Are common area AC setpoints kept at 25–26°C instead of below 22°C?' },
     { id: 'ac2', cat: 'ac', w: 1.5, vi: 'Có vệ sinh lưới lọc dàn lạnh & dàn nóng ít nhất 3 tháng/lần?', en: 'Are AC filters and outdoor coils cleaned at least every 3 months?' },
     { id: 'ac3', cat: 'ac', w: 1.7, vi: 'Có công tắc thẻ từ (keycard) hoặc khóa liên động cửa ban công tự ngắt điều hòa?', en: 'Are keycard switches or balcony door interlocks used to cut off AC?' }
   ];
 
-  /* Directory Sample Data (12 realistic Vietnamese tourism/MICE records [CẦN KIỂM TRA]) */
   const DIRECTORY_RECORDS = [
     { id: 1, name: 'Khách sạn Lam Sơn Eco Hà Nội', province: 'Hà Nội', sectors: ['hotel', 'mice_venue'], level: 3, code: 'XM-DEMO-001', issued: '12/02/2026', expires: '12/02/2029', noteVi: 'Đã thay 95% LED, thu hồi nước xám tưới cây, báo cáo KNK Scope 1–2.', noteEn: '95% LED retrofit, greywater reuse for landscaping, Scope 1–2 GHG report.' },
     { id: 2, name: 'Trung tâm Hội nghị Sông Hàn', province: 'Đà Nẵng', sectors: ['mice_venue', 'fnb'], level: 4, code: 'XM-DEMO-002', issued: '05/01/2026', expires: '05/01/2029', noteVi: 'Điện mặt trời mái 420 kWp, không sử dụng chai nhựa dùng 1 lần.', noteEn: '420 kWp rooftop solar, zero single-use plastic water bottles.' },
@@ -1111,24 +1254,22 @@
   /* ==================== I18N DICTIONARY ==================== */
   const I18N = {
     vi: {
-      nav: { overview: '1. Tổng quan & Tiêu chuẩn', registration: '2. Đăng ký & Tự đánh giá', ghg: '3. Kiểm kê KNK & Năng lượng', dashboard: '4. Dashboard Doanh nghiệp', directory: '5. Danh bạ & Thư viện' },
+      nav: { overview: 'Tổng quan', registration: 'Đăng ký & Đánh giá', ghg: 'Kiểm kê KNK', dashboard: 'Dashboard', directory: 'Danh bạ & Thư viện' },
       footer: 'XanhMark — Nền tảng chứng nhận & kiểm kê KNK ngành Du lịch, Khách sạn & MICE (chạy ngoại tuyến 100%).',
       verifyNote: 'Mọi hệ số & mức phí minh họa cần kiểm tra [CẦN KIỂM TRA]',
       sources: { bill: 'Hóa đơn', meter: 'Cân-đo', estimate: 'Ước tính' },
-      months: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12'],
-      common: { close: 'Đóng', reset: 'Đặt lại', save: 'Lưu', delete: 'Xóa', add: 'Thêm', copy: 'Sao chép', verify: '[CẦN KIỂM TRA]' }
+      months: ['T1','T2','T3','T4','T5','T6','T7','T8','T9','T10','T11','T12']
     },
     en: {
-      nav: { overview: '1. Overview & Standards', registration: '2. Registration & Assessment', ghg: '3. GHG & Energy', dashboard: '4. Enterprise Dashboard', directory: '5. Directory & Library' },
+      nav: { overview: 'Overview', registration: 'Register & Assess', ghg: 'GHG Inventory', dashboard: 'Dashboard', directory: 'Directory & Library' },
       footer: 'XanhMark — Sustainable Tourism, Hospitality & MICE Certification & GHG Platform (100% offline).',
       verifyNote: 'All illustrative factors & fees require verification [VERIFY]',
       sources: { bill: 'Utility bill', meter: 'Metered', estimate: 'Estimated' },
-      months: ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12'],
-      common: { close: 'Close', reset: 'Reset', save: 'Save', delete: 'Delete', add: 'Add', copy: 'Copy', verify: '[VERIFY]' }
+      months: ['M1','M2','M3','M4','M5','M6','M7','M8','M9','M10','M11','M12']
     }
   };
 
-  /* ==================== DEFAULT STATE & DEMO DATA ==================== */
+  /* ==================== STATE & DEMO DATA ==================== */
   const STORAGE_KEY = 'xanhmark_state_v1';
 
   function emptyYearData() {
@@ -1137,24 +1278,13 @@
       isDemo: false,
       scale: { rooms: 0, roomNights: 0, guests: 0, eventPersonDays: 0, floorArea: 0, staff: 0, greenArea: 0 },
       scope1: {
-        diesel: { m: z12(), src: 'bill' },
-        fo: { m: z12(), src: 'bill' },
-        gasoline: { m: z12(), src: 'bill' },
-        lpg: { m: z12(), src: 'bill' },
-        water: { m: z12(), src: 'bill' },
-        wastewater: { m: z12(), src: 'estimate' },
-        wwtp: { has: false, type: 'septic', bod: 0 },
-        refrigerants: []
+        diesel: { m: z12(), src: 'bill' }, fo: { m: z12(), src: 'bill' },
+        gasoline: { m: z12(), src: 'bill' }, lpg: { m: z12(), src: 'bill' },
+        water: { m: z12(), src: 'bill' }, wastewater: { m: z12(), src: 'estimate' },
+        wwtp: { has: false, type: 'septic', bod: 0 }, refrigerants: []
       },
-      scope2: {
-        grid: { m: z12(), src: 'bill' },
-        solar: { m: z12(), src: 'meter' }
-      },
-      scope3: {
-        vehicleKm: { m: z12(), src: 'estimate' },
-        cateringMeals: { m: z12(), src: 'estimate' },
-        wasteKg: { m: z12(), src: 'meter' }
-      },
+      scope2: { grid: { m: z12(), src: 'bill' }, solar: { m: z12(), src: 'meter' } },
+      scope3: { vehicleKm: { m: z12(), src: 'estimate' }, cateringMeals: { m: z12(), src: 'estimate' }, wasteKg: { m: z12(), src: 'meter' } },
       solarRoof: { total: 0, installed: 0, unusable: 0 }
     };
   }
@@ -1192,43 +1322,18 @@
 
   function defaultState() {
     return {
-      lang: 'vi',
-      activeView: 'overview',
-      overviewSectorTab: 'hotel',
-      regStep: 1,
-      ghgSubTab: 'scale',
-      dirSubTab: 'directory',
-      sector: 'hotel',
-      year: 2026,
-      tariffVnd: 2500,
-      estimator: {
-        size: 'sme',
-        sectors: ['hotel', 'fnb'],
-        member: true,
-        grant: false,
-        mode: 'quiz', // 'direct' | 'quiz'
-        directLevel: 2,
-        quiz: [true, true, true, false, false]
-      },
+      lang: 'vi', activeView: 'overview', overviewSectorTab: 'hotel',
+      regStep: 1, ghgSubTab: 'scale', dirSubTab: 'directory',
+      sector: 'hotel', year: 2026, tariffVnd: 2500,
+      estimator: { size: 'sme', sectors: ['hotel', 'fnb'], member: true, grant: false, mode: 'quiz', directLevel: 2, quiz: [true, true, true, false, false] },
       registration: {
-        companyName: 'Khách sạn Xanh Mẫu (Demo)',
-        taxCode: '0109998887',
-        province: 'Hà Nội',
-        size: 'sme',
-        sectors: ['hotel', 'fnb'],
-        targetLevel: 2,
-        member: true,
-        grant: false,
-        contactName: 'Nguyễn Minh An',
-        role: 'Quản lý Vận hành',
-        email: 'an.nguyen@example.vn',
-        phone: '0901234567',
-        notes: ''
+        companyName: 'Khách sạn Xanh Mẫu (Demo)', taxCode: '0109998887', province: 'Hà Nội',
+        size: 'sme', sectors: ['hotel', 'fnb'], targetLevel: 2, member: true, grant: false,
+        contactName: 'Nguyễn Minh An', role: 'Quản lý Vận hành', email: 'an.nguyen@example.vn', phone: '0901234567', notes: ''
       },
       screening: {
         em1:'good', em2:'good', em3:'warn', em4:'warn', em5:'good', em6:'warn', em7:'good', em8:'none', em9:'good',
-        lt1:'good', lt2:'warn', lt3:'good', lt4:'none', lt5:'good',
-        ac1:'good', ac2:'warn', ac3:'none'
+        lt1:'good', lt2:'warn', lt3:'good', lt4:'none', lt5:'good', ac1:'good', ac2:'warn', ac3:'none'
       },
       checklist: { c1: true, c2: true, c3: true, c4: false, c5: false, c6: false, c7: false, c8: false, c9: false, c10: false },
       years: { 2026: demo2026Data() },
@@ -1239,17 +1344,14 @@
     };
   }
 
-  let state = loadState();
-
   function loadState() {
     try {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      const raw = storageGet(STORAGE_KEY);
       if (!raw) return defaultState();
       const parsed = JSON.parse(raw);
       const base = defaultState();
       return {
-        ...base,
-        ...parsed,
+        ...base, ...parsed,
         estimator: { ...base.estimator, ...(parsed.estimator || {}) },
         registration: { ...base.registration, ...(parsed.registration || {}) },
         screening: { ...base.screening, ...(parsed.screening || {}) },
@@ -1259,19 +1361,13 @@
         dirFilters: { ...base.dirFilters, ...(parsed.dirFilters || {}) },
         shortlist: Array.isArray(parsed.shortlist) ? parsed.shortlist : []
       };
-    } catch (e) {
-      return defaultState();
-    }
+    } catch (e) { return defaultState(); }
   }
 
+  let state = loadState();
   function saveState() {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    } catch (e) {
-      /* ignore quota errors */
-    }
+    try { storageSet(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
   }
-
   function getYearData(y = state.year) {
     if (!state.years[y]) state.years[y] = emptyYearData();
     return state.years[y];
@@ -1283,19 +1379,16 @@
     let recLevel = est.directLevel;
     if (est.mode === 'quiz') {
       const yes = est.quiz.filter(Boolean).length;
-      if (yes <= 1) recLevel = 1;
-      else if (yes <= 3) recLevel = 2;
-      else if (yes === 4) recLevel = 3;
-      else recLevel = 4;
+      recLevel = yes <= 1 ? 1 : yes <= 3 ? 2 : yes === 4 ? 3 : 4;
     }
     const lvObj = LEVELS.find(l => l.id === recLevel) || LEVELS[1];
     const sectorCount = Math.max(1, est.sectors.length);
     const baseFee = est.size === 'large' ? lvObj.baseLarge : lvObj.baseSme;
     const extraFee = Math.max(0, sectorCount - 1) * lvObj.addSector;
     const subTotal = baseFee + extraFee;
-    const memberDisc = est.member ? Math.round(subTotal * 0.15) : 0; // 15% illustrative [CẦN KIỂM TRA]
+    const memberDisc = est.member ? Math.round(subTotal * 0.15) : 0;
     const afterDisc = subTotal - memberDisc;
-    const grantEst = est.grant ? Math.round(afterDisc * 0.30) : 0; // 30% indicative [CẦN KIỂM TRA]
+    const grantEst = est.grant ? Math.round(afterDisc * 0.30) : 0;
     const finalEst = Math.max(0, afterDisc - grantEst);
     const docs = CHECKLIST_BASE.filter(c => c.minLv <= recLevel);
     return { recLevel, lvObj, sectorCount, baseFee, extraFee, subTotal, memberDisc, grantEst, finalEst, docs };
@@ -1303,20 +1396,17 @@
 
   function calcScreening() {
     let answered = 0, totalW = 0, potentialW = 0;
-    const cats = { em: { good: 0, warn: 0, none: 0, total: 9 }, lt: { good: 0, warn: 0, none: 0, total: 5 }, ac: { good: 0, warn: 0, none: 0, total: 3 } };
     SCREENING_QUESTIONS.forEach(q => {
       const ans = state.screening[q.id];
       totalW += q.w;
       if (ans === 'good' || ans === 'warn' || ans === 'none') {
         answered++;
-        cats[q.cat][ans]++;
         if (ans === 'warn') potentialW += q.w * 0.55;
         if (ans === 'none') potentialW += q.w * 1.0;
       }
     });
-    // Weighted heuristic: max realistic savings potential ~22% [CẦN KIỂM TRA]
     const savingsPct = totalW > 0 ? Math.min(25, (potentialW / totalW) * 22) : 0;
-    return { answered, totalQ: SCREENING_QUESTIONS.length, cats, savingsPct };
+    return { answered, totalQ: SCREENING_QUESTIONS.length, savingsPct };
   }
 
   function calcChecklistProgress() {
@@ -1330,23 +1420,24 @@
   function calcYearEmissions(y = state.year) {
     const d = getYearData(y);
     const ef = state.ef;
-    const dieselKg = sumArr(d.scope1.diesel.m) * safeNum(ef.diesel_l);
-    const foKg = sumArr(d.scope1.fo.m) * safeNum(ef.fo_l);
-    const gasKg = sumArr(d.scope1.gasoline.m) * safeNum(ef.gasoline_l);
-    const lpgKg = sumArr(d.scope1.lpg.m) * safeNum(ef.lpg_kg);
-    const fuelT = (dieselKg + foKg + gasKg + lpgKg) / 1000;
+    const fuelT = (
+      sumArr(d.scope1.diesel.m) * safeNum(ef.diesel_l) +
+      sumArr(d.scope1.fo.m) * safeNum(ef.fo_l) +
+      sumArr(d.scope1.gasoline.m) * safeNum(ef.gasoline_l) +
+      sumArr(d.scope1.lpg.m) * safeNum(ef.lpg_kg)
+    ) / 1000;
 
-    const waterKg = sumArr(d.scope1.water.m) * safeNum(ef.water_m3);
-    const wwKg = sumArr(d.scope1.wastewater.m) * safeNum(ef.wastewater_m3);
     const wwtpExtraKg = (d.scope1.wwtp.has && d.scope1.wwtp.type === 'anaerobic')
       ? (sumArr(d.scope1.wastewater.m) * safeNum(d.scope1.wwtp.bod) * safeNum(ef.wwtp_bod_factor)) / 1000
       : 0;
-    const waterT = (waterKg + wwKg + wwtpExtraKg) / 1000;
+    const waterT = (
+      sumArr(d.scope1.water.m) * safeNum(ef.water_m3) +
+      sumArr(d.scope1.wastewater.m) * safeNum(ef.wastewater_m3) +
+      wwtpExtraKg
+    ) / 1000;
 
     let refKg = 0;
-    (d.scope1.refrigerants || []).forEach(r => {
-      refKg += safeNum(r.kg) * safeNum(ef['ref_' + r.type]);
-    });
+    (d.scope1.refrigerants || []).forEach(r => { refKg += safeNum(r.kg) * safeNum(ef['ref_' + r.type]); });
     const refT = refKg / 1000;
     const scope1T = fuelT + waterT + refT;
 
@@ -1354,29 +1445,24 @@
     const solarKwh = sumArr(d.scope2.solar.m);
     const scope2T = (gridKwh * safeNum(ef.grid_kwh) + solarKwh * safeNum(ef.solar_kwh)) / 1000;
 
-    const s3VehKg = sumArr(d.scope3.vehicleKm.m) * safeNum(ef.scope3_vehicle_km);
-    const s3CatKg = sumArr(d.scope3.cateringMeals.m) * safeNum(ef.scope3_catering_meal);
-    const s3WasteKg = sumArr(d.scope3.wasteKg.m) * safeNum(ef.scope3_waste_kg);
-    const scope3T = (s3VehKg + s3CatKg + s3WasteKg) / 1000;
+    const scope3T = (
+      sumArr(d.scope3.vehicleKm.m) * safeNum(ef.scope3_vehicle_km) +
+      sumArr(d.scope3.cateringMeals.m) * safeNum(ef.scope3_catering_meal) +
+      sumArr(d.scope3.wasteKg.m) * safeNum(ef.scope3_waste_kg)
+    ) / 1000;
 
     const totalT = scope1T + scope2T + scope3T;
 
-    // Intensity KPI by sector (kgCO2e per unit)
     let denom = 0, unitVi = 'đêm phòng', unitEn = 'room-night';
     if (state.sector === 'hotel') { denom = safeNum(d.scale.roomNights); unitVi = 'đêm phòng'; unitEn = 'room-night'; }
     else if (state.sector === 'travel') { denom = safeNum(d.scale.guests); unitVi = 'lượt khách'; unitEn = 'guest'; }
     else { denom = safeNum(d.scale.eventPersonDays); unitVi = 'người-ngày'; unitEn = 'person-day'; }
     const intensityKg = safeDiv(totalT * 1000, denom);
 
-    // MRV reliability counts
     const srcCounts = { bill: 0, meter: 0, estimate: 0 };
-    const trackSrc = (obj) => {
-      if (sumArr(obj.m) > 0) srcCounts[obj.src || 'estimate']++;
-    };
-    trackSrc(d.scope1.diesel); trackSrc(d.scope1.fo); trackSrc(d.scope1.gasoline); trackSrc(d.scope1.lpg);
-    trackSrc(d.scope1.water); trackSrc(d.scope1.wastewater);
-    trackSrc(d.scope2.grid); trackSrc(d.scope2.solar);
-    trackSrc(d.scope3.vehicleKm); trackSrc(d.scope3.cateringMeals); trackSrc(d.scope3.wasteKg);
+    const trackSrc = (obj) => { if (sumArr(obj.m) > 0) srcCounts[obj.src || 'estimate']++; };
+    [d.scope1.diesel, d.scope1.fo, d.scope1.gasoline, d.scope1.lpg, d.scope1.water, d.scope1.wastewater,
+     d.scope2.grid, d.scope2.solar, d.scope3.vehicleKm, d.scope3.cateringMeals, d.scope3.wasteKg].forEach(trackSrc);
     (d.scope1.refrigerants || []).forEach(r => { if (safeNum(r.kg) > 0) srcCounts[r.src || 'estimate']++; });
     const srcTotal = srcCounts.bill + srcCounts.meter + srcCounts.estimate;
     const mrvPct = {
@@ -1387,12 +1473,7 @@
 
     const screening = calcScreening();
     const annualSavingsVnd = gridKwh * (screening.savingsPct / 100) * safeNum(state.tariffVnd);
-
-    return {
-      fuelT, waterT, refT, scope1T, scope2T, scope3T, totalT,
-      gridKwh, solarKwh, intensityKg, unitVi, unitEn, denom,
-      mrvPct, srcCounts, srcTotal, annualSavingsVnd, savingsPct: screening.savingsPct
-    };
+    return { fuelT, waterT, refT, scope1T, scope2T, scope3T, totalT, gridKwh, solarKwh, intensityKg, unitVi, unitEn, mrvPct, annualSavingsVnd, savingsPct: screening.savingsPct };
   }
 
   /* ==================== UI HELPERS ==================== */
@@ -1405,14 +1486,33 @@
     setTimeout(() => { el.remove(); }, 3200);
   }
 
+  function copyToClipboard(text, successMsg) {
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(text).then(() => showToast(successMsg)).catch(() => fallbackCopy(text, successMsg));
+    } else {
+      fallbackCopy(text, successMsg);
+    }
+  }
+  function fallbackCopy(text, successMsg) {
+    try {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      ta.remove();
+      showToast(successMsg);
+    } catch (e) {}
+  }
+
   function openModal(title, htmlContent) {
     document.getElementById('modalTitle').textContent = title;
     document.getElementById('modalContent').innerHTML = htmlContent;
     document.getElementById('modalBackdrop').classList.add('open');
   }
-  function closeModal() {
-    document.getElementById('modalBackdrop').classList.remove('open');
-  }
+  function closeModal() { document.getElementById('modalBackdrop').classList.remove('open'); }
 
   function levelBadge(lvId) {
     const l = LEVELS.find(x => x.id === lvId) || LEVELS[0];
@@ -1421,6 +1521,52 @@
   function sectorLabel(id) {
     const s = SECTORS_LIST.find(x => x.id === id);
     return s ? (state.lang === 'vi' ? s.vi : s.en) : id;
+  }
+
+  /* Scroll-reveal observer for below-the-fold sections */
+  let revealObserver = null;
+  function initReveals() {
+    const els = document.querySelectorAll('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(el => el.classList.add('in-view'));
+      return;
+    }
+    if (revealObserver) revealObserver.disconnect();
+    revealObserver = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('in-view');
+          revealObserver.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.08 });
+    els.forEach(el => revealObserver.observe(el));
+  }
+
+  /* Interactive SVG Tooltip */
+  const svgTooltip = document.getElementById('svgTooltip');
+  function bindSvgTooltips(root) {
+    root.querySelectorAll('[data-tip]').forEach(el => {
+      el.addEventListener('mouseenter', (e) => {
+        svgTooltip.textContent = el.dataset.tip;
+        svgTooltip.classList.add('visible');
+        moveTooltip(e);
+      });
+      el.addEventListener('mousemove', moveTooltip);
+      el.addEventListener('mouseleave', () => svgTooltip.classList.remove('visible'));
+      el.addEventListener('focus', () => {
+        const rect = el.getBoundingClientRect();
+        svgTooltip.textContent = el.dataset.tip;
+        svgTooltip.style.left = (rect.left + rect.width / 2) + 'px';
+        svgTooltip.style.top = rect.top + 'px';
+        svgTooltip.classList.add('visible');
+      });
+      el.addEventListener('blur', () => svgTooltip.classList.remove('visible'));
+    });
+  }
+  function moveTooltip(e) {
+    svgTooltip.style.left = e.clientX + 'px';
+    svgTooltip.style.top = e.clientY + 'px';
   }
 
   function setView(viewName) {
@@ -1453,7 +1599,7 @@
     document.documentElement.lang = state.lang;
   }
 
-  /* ==================== RENDER VIEW 1: OVERVIEW ==================== */
+  /* ==================== VIEW 1: OVERVIEW & STANDARDS ==================== */
   function renderOverview() {
     const vi = state.lang === 'vi';
     const secTab = state.overviewSectorTab;
@@ -1490,19 +1636,15 @@
 
     document.getElementById('view-overview').innerHTML = `
       <div class="hero">
-        <svg class="hero-svg-bg" viewBox="0 0 800 320" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
-          <path d="M-40 260 C180 120, 320 300, 560 150 C680 75, 760 120, 860 60" stroke="#10B981" stroke-width="2" fill="none"/>
-          <path d="M-40 290 C200 160, 360 320, 600 180 C710 110, 770 150, 860 95" stroke="#A7F3D0" stroke-width="1.5" fill="none"/>
-          <path d="M-40 220 C160 80, 290 250, 520 110 C640 40, 740 80, 860 25" stroke="#34D399" stroke-width="1.2" fill="none"/>
+        <svg class="hero-svg-bg" viewBox="0 0 900 360" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+          <path d="M-40 280 C180 130, 340 310, 580 160 C700 85, 800 130, 940 50" stroke="#6EE7B7" stroke-width="1.8" fill="none"/>
+          <path d="M-40 315 C200 175, 370 335, 620 195 C740 125, 830 165, 940 95" stroke="#10B981" stroke-width="1.4" fill="none"/>
+          <path d="M-40 235 C160 85, 310 265, 540 120 C670 45, 780 90, 940 15" stroke="#A7F3D0" stroke-width="1.1" fill="none"/>
+          <path d="M120 380 C280 240, 480 350, 740 210 C820 170, 880 190, 960 150" stroke="#D4A853" stroke-width="1" stroke-opacity="0.7" fill="none"/>
         </svg>
         <div class="hero-content">
-          <div class="hero-meta">
-            <span>Last updated: 28/12/2026</span>
-            <span>•</span>
-            <span>${vi ? 'Chạy ngoại tuyến 100%' : '100% Offline Ready'}</span>
-          </div>
           <h1 id="hero-title">${vi ? 'Chứng nhận Du lịch Bền vững & Kiểm kê KNK cho Khách sạn, Lữ hành và MICE' : 'Sustainable Tourism Certification & GHG Inventory for Hotels, Travel & MICE'}</h1>
-          <p>${vi ? 'Từ ước tính cấp độ, đăng ký hồ sơ đến kiểm kê khí nhà kính Scope 1–2–3 và kết nối nhà cung cấp xanh ngay trên một nền tảng tự phục vụ duy nhất.' : 'Go from tier estimation and registration to Scope 1–2–3 GHG inventory and green supplier discovery in one self-service platform.'}</p>
+          <p>${vi ? 'Ước tính cấp độ, đăng ký hồ sơ, kiểm kê khí nhà kính Scope 1–2–3 và kết nối nhà cung cấp xanh trên một nền tảng tự phục vụ.' : 'Estimate your tier, register, track Scope 1–2–3 GHG emissions, and connect with certified green suppliers in one self-service platform.'}</p>
           <div class="mt-5">
             <button class="btn btn-emerald btn-lg" type="button" id="heroCtaBtn">
               ${vi ? 'Ước tính cấp độ & chi phí →' : 'Estimate level & cost →'}
@@ -1511,14 +1653,14 @@
         </div>
       </div>
 
-      <div class="mt-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="mt-6 reveal">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h2>${vi ? '4 Cấp độ Chứng nhận XanhMark' : '4 XanhMark Certification Levels'}</h2>
           <span class="badge-verify">${vi ? 'Quy đổi chuẩn quốc tế: ' : 'Formal accreditation equivalence: '}${vTag()}</span>
         </div>
         <div class="grid grid-4">
           ${LEVELS.map((l, idx) => `
-            <div class="card">
+            <div class="card card-hover">
               ${levelBadge(l.id)}
               <p class="text-sm muted mt-3">${vi
                 ? ['Khởi tạo chính sách xanh, lưu hóa đơn 12 tháng, chỉ định đầu mối.', 'Triển khai LED, tiết kiệm nước, phân loại rác và bảo trì điều hòa.', 'Kiểm kê KNK Scope 1–2 hoàn chỉnh, theo dõi rác theo khối lượng.', 'Kiểm kê Scope 3 chuỗi cung ứng & kiểm chứng độc lập bên thứ 3.'][idx]
@@ -1530,11 +1672,11 @@
         </div>
       </div>
 
-      <div class="mt-6">
+      <div class="mt-6 reveal">
         <h2>${vi ? 'Quy trình Chứng nhận 5 Bước' : '5-Step Certification Process'}</h2>
         <div class="timeline">
           ${steps.map((s, i) => `
-            <div class="timeline-step">
+            <div class="timeline-step card-hover">
               <div class="step-num">${i + 1}</div>
               <h4>${s}</h4>
               <p class="text-xs muted mt-1">${stepDesc[i]}</p>
@@ -1543,10 +1685,8 @@
         </div>
       </div>
 
-      <div class="mt-6 card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2>${vi ? 'Tiêu điểm theo Phân ngành' : 'Sector Focus Areas'}</h2>
-        </div>
+      <div class="mt-6 card reveal">
+        <h2 class="mb-3">${vi ? 'Tiêu điểm theo Phân ngành' : 'Sector Focus Areas'}</h2>
         <div class="tabs-bar">
           <button class="tab-btn ${secTab==='hotel'?'active':''}" data-ovtab="hotel">${vi ? 'Khách sạn' : 'Hotel'}</button>
           <button class="tab-btn ${secTab==='travel'?'active':''}" data-ovtab="travel">${vi ? 'Lữ hành' : 'Tour Operator'}</button>
@@ -1555,13 +1695,13 @@
         <div>
           <h3>${vi ? sectorDetails.viTitle : sectorDetails.enTitle}</h3>
           <p class="muted mt-2">${vi ? sectorDetails.viBody : sectorDetails.enBody}</p>
-          <div class="card-tint mt-3 text-sm">
+          <div class="band-wash mt-4 text-sm">
             <strong>${vi ? 'Minh chứng mẫu: ' : 'Sample evidence: '}</strong>${vi ? sectorDetails.evVi : sectorDetails.evEn}
           </div>
         </div>
       </div>
 
-      <div class="mt-6">
+      <div class="mt-6 reveal">
         <details class="accordion">
           <summary>
             <span>${vi ? 'Bảng phí tham khảo gốc (5 cột) ' : 'Original Reference Fee Schedule (5 columns) '}<span class="badge-verify">${vTag()}</span></span>
@@ -1569,7 +1709,7 @@
           </summary>
           <div class="acc-body">
             ${renderStaticFeeTable()}
-            <div class="mt-3">
+            <div class="mt-4">
               <button class="btn btn-primary btn-sm" type="button" id="jumpEstimatorBtn">${vi ? 'Mở Bộ ước tính tương tác →' : 'Open Interactive Estimator →'}</button>
             </div>
           </div>
@@ -1582,6 +1722,7 @@
     document.querySelectorAll('[data-ovtab]').forEach(btn => {
       btn.onclick = () => { state.overviewSectorTab = btn.dataset.ovtab; saveState(); renderOverview(); };
     });
+    initReveals();
   }
 
   function renderStaticFeeTable() {
@@ -1614,7 +1755,7 @@
     `;
   }
 
-  /* ==================== RENDER VIEW 2: REGISTRATION & SELF-ASSESSMENT ==================== */
+  /* ==================== VIEW 2: REGISTRATION & SELF-ASSESSMENT ==================== */
   function renderRegistration() {
     const vi = state.lang === 'vi';
     const step = state.regStep || 1;
@@ -1622,7 +1763,7 @@
     const scr = calcScreening();
 
     const sidebarSteps = [
-      { id: 1, title: vi ? 'Ước tính cấp độ & chi phí' : 'Level & Cost Estimator', sub: vi ? 'Tính năng A (SACEOS)' : 'Feature A (SACEOS)' },
+      { id: 1, title: vi ? 'Ước tính cấp độ & chi phí' : 'Level & Cost Estimator', sub: vi ? 'Bộ tính tự động' : 'Interactive Estimator' },
       { id: 2, title: vi ? 'Hồ sơ đăng ký' : 'Registration Profile', sub: vi ? 'Tự động điền sẵn' : 'Auto-populated' },
       { id: 3, title: vi ? 'Sàng lọc 17 câu & Checklist' : '17-Item Screen & Checklist', sub: `${scr.answered}/17 • ${chk.pct}%` }
     ];
@@ -1630,7 +1771,7 @@
     document.getElementById('view-registration').innerHTML = `
       <div class="mb-4">
         <h2>${vi ? 'Đăng ký & Tự đánh giá XanhMark' : 'XanhMark Registration & Self-Assessment'}</h2>
-        <p class="muted text-sm mt-1">${vi ? 'Quy trình 3 bước ngay trên trình duyệt, tự động lưu dữ liệu và đồng bộ trực tiếp sang Kiểm kê KNK & Dashboard.' : '3 native browser steps with auto-save and direct sync to GHG Inventory & Dashboard.'}</p>
+        <p class="muted text-sm mt-1">${vi ? 'Quy trình 3 bước ngay trên trình duyệt, tự động lưu và đồng bộ trực tiếp sang Kiểm kê KNK & Dashboard.' : '3 browser-native steps with auto-save and direct sync to GHG Inventory & Dashboard.'}</p>
       </div>
       <div class="two-col-layout">
         <aside class="sticky-sidebar">
@@ -1638,7 +1779,7 @@
             <button type="button" class="step-nav-item ${step === s.id ? 'active' : ''}" data-regstep="${s.id}">
               <span class="step-nav-num">${s.id}</span>
               <div>
-                <div style="font-weight:700;font-size:0.88rem">${s.title}</div>
+                <div style="font-weight:700;font-size:14px">${s.title}</div>
                 <div class="text-xs muted">${s.sub}</div>
               </div>
             </button>
@@ -1678,12 +1819,11 @@
     document.getElementById('regStepBody').innerHTML = `
       <div class="estimator-grid">
         <div class="card">
-          <div class="flex items-center justify-between gap-2 mb-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <h3>${vi ? 'Bộ ước tính Cấp độ & Chi phí tự động' : 'Interactive Level & Cost Estimator'}</h3>
             <span class="badge-verify">${vTag()}</span>
           </div>
 
-          <!-- 1. Company Scale -->
           <div class="mb-4">
             <div class="flex items-center gap-2 mb-2">
               <h4>1. ${vi ? 'Quy mô doanh nghiệp' : 'Company Scale'}</h4>
@@ -1695,20 +1835,21 @@
             <div class="seg-group">
               <button type="button" class="seg-card ${est.size==='sme'?'active':''}" data-estsize="sme">
                 <div style="font-weight:700">SME</div>
-                <div class="text-xs muted">${vi ? 'Khách sạn vừa & nhỏ, lữ hành, NCC' : 'Small/mid hotel, tour, vendor'}</div>
+                <div class="text-xs muted mt-1">${vi ? 'Khách sạn vừa & nhỏ, lữ hành, NCC' : 'Small/mid hotel, tour, vendor'}</div>
               </button>
               <button type="button" class="seg-card ${est.size==='large'?'active':''}" data-estsize="large">
                 <div style="font-weight:700">${vi ? 'Doanh nghiệp lớn' : 'Large Enterprise'}</div>
-                <div class="text-xs muted">${vi ? 'Resort, chuỗi khách sạn, trung tâm MICE' : 'Resorts, chains, MICE centers'}</div>
+                <div class="text-xs muted mt-1">${vi ? 'Resort, chuỗi khách sạn, trung tâm MICE' : 'Resorts, chains, MICE centers'}</div>
               </button>
             </div>
           </div>
 
-          <!-- 2. Multi-select Sectors + Toggles -->
+          <hr class="divider">
+
           <div class="mb-4">
             <div class="flex items-center justify-between gap-2 mb-2">
               <h4>2. ${vi ? 'Loại hình & số phân ngành tham gia' : 'Participating Sectors'}</h4>
-              <span class="badge badge-soft tabular">${est.sectors.length} ${vi ? 'lĩnh vực đã chọn' : 'selected'}</span>
+              <span class="tag-text tabular">${est.sectors.length} ${vi ? 'lĩnh vực đã chọn' : 'selected'}</span>
             </div>
             <div class="flex flex-wrap gap-2 mb-3">
               ${SECTORS_LIST.map(s => {
@@ -1719,17 +1860,17 @@
                 </label>`;
               }).join('')}
             </div>
-            <div class="grid grid-2 gap-2">
+            <div class="grid grid-2 gap-3">
               <div class="toggle-row">
                 <div>
-                  <div style="font-weight:600;font-size:0.84rem">${vi ? 'Hội viên hiệp hội' : 'Association member'}</div>
+                  <div style="font-weight:600;font-size:14px">${vi ? 'Hội viên hiệp hội' : 'Association member'}</div>
                   <div class="text-xs muted">${vi ? 'Ưu đãi dự kiến -15% ' : 'Est. -15% discount '}${vTag()}</div>
                 </div>
                 <label class="switch"><input type="checkbox" id="estMemberChk" ${est.member?'checked':''}><span class="slider"></span></label>
               </div>
               <div class="toggle-row">
                 <div>
-                  <div style="font-weight:600;font-size:0.84rem">${vi ? 'Nhu cầu tư vấn tài trợ' : 'Grant advisory needed'}</div>
+                  <div style="font-weight:600;font-size:14px">${vi ? 'Nhu cầu tư vấn tài trợ' : 'Grant advisory needed'}</div>
                   <div class="text-xs muted">${vi ? 'Ước tính hỗ trợ 30% ' : 'Indicative 30% support '}${vTag()}</div>
                 </div>
                 <label class="switch"><input type="checkbox" id="estGrantChk" ${est.grant?'checked':''}><span class="slider"></span></label>
@@ -1737,28 +1878,29 @@
             </div>
           </div>
 
-          <!-- 3. Target Level or Quick 5-Question Quiz -->
+          <hr class="divider">
+
           <div>
-            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
               <h4>3. ${vi ? 'Cấp độ mục tiêu hoặc Tự chấm nhanh 5 câu' : 'Target Level or 5-Question Quiz'}</h4>
-              <div class="seg-group" style="gap:4px">
+              <div class="seg-group" style="gap:6px">
                 <button type="button" class="btn btn-sm ${est.mode==='quiz'?'btn-primary':''}" id="modeQuizBtn">${vi ? 'Tự chấm 5 câu' : '5-Q Quiz'}</button>
                 <button type="button" class="btn btn-sm ${est.mode==='direct'?'btn-primary':''}" id="modeDirectBtn">${vi ? 'Chọn trực tiếp' : 'Direct'}</button>
               </div>
             </div>
             ${est.mode === 'direct' ? `
-              <div class="grid grid-2 gap-2">
+              <div class="grid grid-2 gap-3">
                 ${LEVELS.map(l => `
                   <button type="button" class="seg-card ${est.directLevel===l.id?'active':''}" data-directlv="${l.id}">
                     ${levelBadge(l.id)}
-                    <div class="text-xs muted mt-1">${vi ? l.durVi : l.durEn}</div>
+                    <div class="text-xs muted mt-2">${vi ? l.durVi : l.durEn}</div>
                   </button>
                 `).join('')}
               </div>
             ` : `
-              <div class="flex" style="flex-direction:column;gap:8px">
+              <div>
                 ${quizQs.map((q, i) => `
-                  <div class="q-card" style="padding:9px 12px">
+                  <div class="q-row">
                     <span class="text-sm">${i+1}. ${q}</span>
                     <div class="pill-group">
                       <button type="button" class="pill-btn ${est.quiz[i]?'active-good':''}" data-quiz="${i}" data-val="1">${vi ? 'Có' : 'Yes'}</button>
@@ -1771,9 +1913,8 @@
           </div>
         </div>
 
-        <!-- 4. Instant Live Result Card -->
         <div class="result-panel">
-          <div class="text-xs muted" style="font-weight:700;text-transform:uppercase">${vi ? 'Kết quả ước tính tức thì' : 'Instant Estimate'}</div>
+          <div class="text-xs muted" style="font-weight:700">${vi ? 'Kết quả ước tính tức thì' : 'Instant Estimate'}</div>
           <div class="mt-2 flex items-center justify-between gap-2 flex-wrap">
             ${levelBadge(calc.recLevel)}
             <span class="text-sm muted tabular">${vi ? calc.lvObj.durVi : calc.lvObj.durEn}</span>
@@ -1781,20 +1922,22 @@
           <div class="mt-4">
             <div class="fee-line"><span>${vi ? 'Phí cơ bản (' + (est.size==='large'?'DN lớn':'SME') + ')' : 'Base fee'}</span><span class="tabular">${fmtVnd(calc.baseFee)}</span></div>
             <div class="fee-line"><span>${vi ? 'Cộng thêm (' + Math.max(0, calc.sectorCount-1) + ' phân ngành)' : 'Extra sectors (' + Math.max(0, calc.sectorCount-1) + ')'}</span><span class="tabular">${fmtVnd(calc.extraFee)}</span></div>
-            ${calc.memberDisc > 0 ? `<div class="fee-line" style="color:var(--emerald-dark)"><span>${vi ? 'Ưu đãi hội viên (-15%)' : 'Member discount (-15%)'}</span><span class="tabular">-${fmtVnd(calc.memberDisc)}</span></div>` : ''}
+            ${calc.memberDisc > 0 ? `<div class="fee-line" style="color:var(--emerald-600)"><span>${vi ? 'Ưu đãi hội viên (-15%)' : 'Member discount (-15%)'}</span><span class="tabular">-${fmtVnd(calc.memberDisc)}</span></div>` : ''}
             ${calc.grantEst > 0 ? `<div class="fee-line" style="color:var(--info)"><span>${vi ? 'Hỗ trợ tài trợ dự kiến (-30%)' : 'Est. grant support (-30%)'}</span><span class="tabular">-${fmtVnd(calc.grantEst)}</span></div>` : ''}
             <div class="fee-line mt-1"><span style="font-weight:700">${vi ? 'Tổng ước tính' : 'Estimated total'}</span><span class="fee-total tabular">${fmtVnd(calc.finalEst)}</span></div>
           </div>
-          <div class="text-xs muted mt-1">${vi ? '* Phí minh họa chưa gồm VAT ' : '* Illustrative fee excl. VAT '}${vTag()}</div>
+          <div class="text-xs muted mt-2">${vi ? '* Phí minh họa chưa gồm VAT ' : '* Illustrative fee excl. VAT '}${vTag()}</div>
 
-          <div class="mt-4">
+          <hr class="divider">
+
+          <div>
             <h4 class="mb-2">${vi ? 'Hồ sơ cần chuẩn bị (' + calc.docs.length + ')' : 'Required Documents (' + calc.docs.length + ')'}</h4>
-            <ul class="text-xs muted" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:4px">
+            <ul class="text-xs muted" style="padding-left:18px;margin:0;display:flex;flex-direction:column;gap:5px">
               ${calc.docs.map(d => `<li>${vi ? d.vi : d.en}</li>`).join('')}
             </ul>
           </div>
 
-          <div class="mt-5 flex" style="flex-direction:column;gap:8px">
+          <div class="mt-5 flex flex-col gap-2">
             <button type="button" class="btn btn-primary" id="handoffStep2Btn">${vi ? 'Tiếp tục đăng ký →' : 'Continue to Registration →'}</button>
             <button type="button" class="btn" id="handoffGhgBtn">${vi ? 'Mở phiếu nhập KNK →' : 'Open GHG Form →'}</button>
           </div>
@@ -1809,9 +1952,7 @@
       </div>
     `;
 
-    document.querySelectorAll('[data-estsize]').forEach(b => b.onclick = () => {
-      est.size = b.dataset.estsize; saveState(); renderRegStep1();
-    });
+    document.querySelectorAll('[data-estsize]').forEach(b => b.onclick = () => { est.size = b.dataset.estsize; saveState(); renderRegStep1(); });
     document.querySelectorAll('[data-estsec]').forEach(cb => cb.onchange = () => {
       const id = cb.dataset.estsec;
       if (cb.checked && !est.sectors.includes(id)) est.sectors.push(id);
@@ -1822,12 +1963,8 @@
     document.getElementById('estGrantChk').onchange = (e) => { est.grant = e.target.checked; saveState(); renderRegStep1(); };
     document.getElementById('modeQuizBtn').onclick = () => { est.mode = 'quiz'; saveState(); renderRegStep1(); };
     document.getElementById('modeDirectBtn').onclick = () => { est.mode = 'direct'; saveState(); renderRegStep1(); };
-    document.querySelectorAll('[data-directlv]').forEach(b => b.onclick = () => {
-      est.directLevel = Number(b.dataset.directlv); saveState(); renderRegStep1();
-    });
-    document.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => {
-      est.quiz[Number(b.dataset.quiz)] = b.dataset.val === '1'; saveState(); renderRegStep1();
-    });
+    document.querySelectorAll('[data-directlv]').forEach(b => b.onclick = () => { est.directLevel = Number(b.dataset.directlv); saveState(); renderRegStep1(); });
+    document.querySelectorAll('[data-quiz]').forEach(b => b.onclick = () => { est.quiz[Number(b.dataset.quiz)] = b.dataset.val === '1'; saveState(); renderRegStep1(); });
     document.getElementById('handoffStep2Btn').onclick = () => {
       state.registration.size = est.size;
       state.registration.sectors = [...est.sectors];
@@ -1840,9 +1977,7 @@
       renderRegistration();
     };
     document.getElementById('handoffGhgBtn').onclick = () => {
-      if (est.sectors.includes('hotel')) state.sector = 'hotel';
-      else if (est.sectors.includes('travel')) state.sector = 'travel';
-      else state.sector = 'mice';
+      state.sector = est.sectors.includes('hotel') ? 'hotel' : est.sectors.includes('travel') ? 'travel' : 'mice';
       saveState();
       setView('ghg');
     };
@@ -1904,19 +2039,13 @@
     };
     document.getElementById('exportRegCsvBtn').onclick = () => {
       syncFields();
-      const rows = [
+      downloadCsv([
         [vi?'Trường':'Field', vi?'Giá trị':'Value'],
-        [vi?'Tên doanh nghiệp':'Company', r.companyName],
-        [vi?'Mã số thuế':'Tax code', r.taxCode],
-        [vi?'Tỉnh/Thành':'Province', r.province],
-        [vi?'Quy mô':'Scale', r.size],
-        [vi?'Cấp độ mục tiêu':'Target level', r.targetLevel],
-        [vi?'Phân ngành':'Sectors', (r.sectors||[]).map(sectorLabel).join('; ')],
-        [vi?'Người liên hệ':'Contact', r.contactName],
-        ['Email', r.email],
-        [vi?'Điện thoại':'Phone', r.phone]
-      ];
-      downloadCsv(rows, `xanhmark_profile_${state.year}.csv`);
+        [vi?'Tên doanh nghiệp':'Company', r.companyName], [vi?'Mã số thuế':'Tax code', r.taxCode],
+        [vi?'Tỉnh/Thành':'Province', r.province], [vi?'Quy mô':'Scale', r.size],
+        [vi?'Cấp độ mục tiêu':'Target level', r.targetLevel], [vi?'Phân ngành':'Sectors', (r.sectors||[]).map(sectorLabel).join('; ')],
+        [vi?'Người liên hệ':'Contact', r.contactName], ['Email', r.email], [vi?'Điện thoại':'Phone', r.phone]
+      ], `xanhmark_profile_${state.year}.csv`);
     };
     document.getElementById('toStep3Btn').onclick = () => { syncFields(); state.regStep = 3; saveState(); renderRegistration(); };
   }
@@ -1933,31 +2062,31 @@
 
     document.getElementById('regStepBody').innerHTML = `
       <div class="card mb-4">
-        <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
           <div>
             <h3>${vi ? 'Sàng lọc 17 tiêu chí tiết kiệm điện' : '17-Item Energy Saving Screening'}</h3>
             <p class="text-xs muted mt-1">${vi ? 'Bấm chọn 3 mức để tự động gợi ý % tiềm năng tiết kiệm điện ' : 'Select 3 levels to auto-estimate electricity savings potential '}${vTag()}</p>
           </div>
           <div class="flex gap-3">
-            <div class="card-tint" style="padding:8px 14px;text-align:center">
+            <div class="band-wash" style="padding:10px 16px;text-align:center">
               <div class="text-xs muted">${vi ? 'Đã trả lời' : 'Answered'}</div>
-              <div style="font-weight:800;color:var(--forest)" class="tabular">${scr.answered} / 17</div>
+              <div style="font-weight:800;color:var(--forest-900)" class="tabular">${scr.answered} / 17</div>
             </div>
-            <div class="card-tint" style="padding:8px 14px;text-align:center">
+            <div class="band-wash" style="padding:10px 16px;text-align:center">
               <div class="text-xs muted">${vi ? 'Gợi ý tiết kiệm' : 'Est. savings'}</div>
-              <div style="font-weight:800;color:var(--emerald-dark)" class="tabular">${fmt(scr.savingsPct, 1)}%</div>
+              <div style="font-weight:800;color:var(--emerald-600)" class="tabular">${fmt(scr.savingsPct, 1)}%</div>
             </div>
           </div>
         </div>
 
         ${groups.map(g => `
           <div class="mt-4">
-            <h4 class="mb-2">${g.title}</h4>
-            <div class="flex" style="flex-direction:column;gap:8px">
+            <h4 class="mb-2" style="color:var(--forest-800)">${g.title}</h4>
+            <div>
               ${SCREENING_QUESTIONS.filter(q => q.cat === g.key).map((q, idx) => {
                 const ans = state.screening[q.id];
                 return `
-                  <div class="q-card">
+                  <div class="q-row">
                     <span class="text-sm" style="flex:1;min-width:220px">${idx+1}. ${vi ? q.vi : q.en}</span>
                     <div class="pill-group">
                       <button type="button" class="pill-btn ${ans==='good'?'active-good':''}" data-sq="${q.id}" data-sa="good">${vi ? 'Làm tốt' : 'Doing well'}</button>
@@ -1980,10 +2109,10 @@
           </div>
           <span class="badge badge-lv1 tabular">${chk.checked} / ${chk.total} (${chk.pct}%)</span>
         </div>
-        <div class="flex" style="flex-direction:column;gap:8px">
+        <div class="flex flex-col gap-2">
           ${chk.reqDocs.map(d => `
             <label class="toggle-row" style="cursor:pointer;justify-content:flex-start">
-              <input type="checkbox" data-chkid="${d.id}" ${state.checklist[d.id]?'checked':''} style="accent-color:var(--forest);width:17px;height:17px">
+              <input type="checkbox" data-chkid="${d.id}" ${state.checklist[d.id]?'checked':''} style="accent-color:var(--forest-900);width:17px;height:17px">
               <span class="text-sm">${vi ? d.vi : d.en}</span>
             </label>
           `).join('')}
@@ -1994,16 +2123,26 @@
       </div>
     `;
 
-    document.querySelectorAll('[data-sq]').forEach(btn => btn.onclick = () => {
-      state.screening[btn.dataset.sq] = btn.dataset.sa; saveState(); renderRegistration();
-    });
-    document.querySelectorAll('[data-chkid]').forEach(cb => cb.onchange = () => {
-      state.checklist[cb.dataset.chkid] = cb.checked; saveState(); renderRegistration();
-    });
+    document.querySelectorAll('[data-sq]').forEach(btn => btn.onclick = () => { state.screening[btn.dataset.sq] = btn.dataset.sa; saveState(); renderRegistration(); });
+    document.querySelectorAll('[data-chkid]').forEach(cb => cb.onchange = () => { state.checklist[cb.dataset.chkid] = cb.checked; saveState(); renderRegistration(); });
     document.getElementById('goDashFromChkBtn').onclick = () => setView('dashboard');
   }
 
-  /* ==================== RENDER VIEW 3: GHG INVENTORY & ENERGY ==================== */
+  /* ==================== VIEW 3: GHG INVENTORY & ENERGY ==================== */
+  function updateGhgFloatingStrip() {
+    const res = calcYearEmissions();
+    const s1 = document.getElementById('stripS1');
+    const s2 = document.getElementById('stripS2');
+    const s3 = document.getElementById('stripS3');
+    const tot = document.getElementById('stripTot');
+    const sav = document.getElementById('stripSav');
+    if (s1) s1.textContent = fmt(res.scope1T, 2) + ' tCO₂e';
+    if (s2) s2.textContent = fmt(res.scope2T, 2) + ' tCO₂e';
+    if (s3) s3.textContent = fmt(res.scope3T, 2) + ' tCO₂e';
+    if (tot) tot.textContent = fmt(res.totalT, 2) + ' tCO₂e';
+    if (sav) sav.textContent = fmt(res.savingsPct, 1) + '%';
+  }
+
   function renderGhg() {
     const vi = state.lang === 'vi';
     const d = getYearData();
@@ -2029,9 +2168,9 @@
             <option value="mice" ${state.sector==='mice'?'selected':''}>${vi ? 'Sự kiện – MICE' : 'Events / MICE'}</option>
           </select>
           <select class="select tabular" id="ghgYearSel" style="width:auto">${yearsOpts.join('')}</select>
-          <label class="flex items-center gap-1 text-xs muted">
+          <label class="flex items-center gap-2 text-xs muted">
             <span>${vi ? 'Giá điện:' : 'Tariff:'}</span>
-            <input class="input tabular" id="tariffInput" type="number" min="0" value="${safeNum(state.tariffVnd)}" style="width:98px;padding:6px 8px">
+            <input class="input tabular" id="tariffInput" type="number" min="0" value="${safeNum(state.tariffVnd)}" style="width:104px;padding:6px 9px">
             <span>VNĐ/kWh</span>
           </label>
         </div>
@@ -2055,18 +2194,17 @@
       <div id="ghgTabContent"></div>
 
       <div class="floating-strip">
-        <div class="strip-item"><span class="strip-label">Scope 1</span><span class="strip-val">${fmt(res.scope1T, 2)} tCO₂e</span></div>
-        <div class="strip-item"><span class="strip-label">Scope 2</span><span class="strip-val">${fmt(res.scope2T, 2)} tCO₂e</span></div>
-        <div class="strip-item"><span class="strip-label">Scope 3</span><span class="strip-val">${fmt(res.scope3T, 2)} tCO₂e</span></div>
-        <div class="strip-item"><span class="strip-label">${vi ? 'Tổng phát thải' : 'Total Emissions'}</span><span class="strip-val" style="color:#6EE7B7">${fmt(res.totalT, 2)} tCO₂e</span></div>
-        <div class="strip-item"><span class="strip-label">${vi ? 'Tiết kiệm điện gợi ý' : 'Est. Power Savings'}</span><span class="strip-val">${fmt(res.savingsPct, 1)}%</span></div>
+        <div class="strip-item"><span class="strip-label">Scope 1</span><span class="strip-val" id="stripS1">${fmt(res.scope1T, 2)} tCO₂e</span></div>
+        <div class="strip-item"><span class="strip-label">Scope 2</span><span class="strip-val" id="stripS2">${fmt(res.scope2T, 2)} tCO₂e</span></div>
+        <div class="strip-item"><span class="strip-label">Scope 3</span><span class="strip-val" id="stripS3">${fmt(res.scope3T, 2)} tCO₂e</span></div>
+        <div class="strip-item"><span class="strip-label">${vi ? 'Tổng phát thải' : 'Total Emissions'}</span><span class="strip-val" id="stripTot" style="color:#6EE7B7">${fmt(res.totalT, 2)} tCO₂e</span></div>
+        <div class="strip-item"><span class="strip-label">${vi ? 'Tiết kiệm điện gợi ý' : 'Est. Power Savings'}</span><span class="strip-val" id="stripSav">${fmt(res.savingsPct, 1)}%</span></div>
       </div>
     `;
 
-    // Bind utility bar
     document.getElementById('ghgSectorSel').onchange = (e) => { state.sector = e.target.value; saveState(); renderGhg(); };
     document.getElementById('ghgYearSel').onchange = (e) => { state.year = Number(e.target.value); saveState(); renderGhg(); };
-    document.getElementById('tariffInput').onchange = (e) => { state.tariffVnd = Math.max(0, safeNum(e.target.value)); saveState(); renderGhg(); };
+    document.getElementById('tariffInput').oninput = (e) => { state.tariffVnd = Math.max(0, safeNum(e.target.value)); saveState(); updateGhgFloatingStrip(); };
     document.getElementById('loadDemoBtn').onclick = () => {
       state.years[state.year] = demo2026Data(); saveState();
       showToast(vi ? 'Đã nạp dữ liệu mẫu cho năm ' + state.year : 'Loaded demo data for ' + state.year);
@@ -2083,10 +2221,7 @@
     document.getElementById('exportCsvBtn').onclick = exportGhgCsv;
     document.getElementById('exportXlsBtn').onclick = exportExcelXml;
     document.getElementById('importCsvBtn').onclick = () => document.getElementById('csvFileInput').click();
-
-    document.querySelectorAll('[data-ghgtab]').forEach(b => b.onclick = () => {
-      state.ghgSubTab = b.dataset.ghgtab; saveState(); renderGhg();
-    });
+    document.querySelectorAll('[data-ghgtab]').forEach(b => b.onclick = () => { state.ghgSubTab = b.dataset.ghgtab; saveState(); renderGhg(); });
 
     if (tab === 'scale') renderGhgScale(d);
     else if (tab === 'scope1') renderGhgScope1(d);
@@ -2102,16 +2237,14 @@
     return `
       <div class="month-row-card">
         <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <strong>${title}</strong> <span class="text-xs muted">(${unit})</span>
-          </div>
+          <div><strong>${title}</strong> <span class="text-xs muted">(${unit})</span></div>
           <div class="flex flex-wrap items-center gap-2">
             ${extraBtnHtml}
             <label class="text-xs muted flex items-center gap-1">
               <span>${state.lang==='vi'?'Nguồn số liệu:':'Data source:'}</span>
-              <select class="select" data-srcpath="${pathKey}" style="width:auto;padding:4px 8px;font-size:0.8rem">${srcOpts}</select>
+              <select class="select" data-srcpath="${pathKey}" style="width:auto;padding:5px 9px;font-size:13px">${srcOpts}</select>
             </label>
-            <span class="badge badge-soft tabular">${state.lang==='vi'?'Tổng:':'Total:'} <span id="sum-${pathKey}">${fmt(total, 1)}</span> ${unit}</span>
+            <span class="tag-text tabular">${state.lang==='vi'?'Tổng:':'Total:'} <span id="sum-${pathKey}">${fmt(total, 1)}</span> ${unit}</span>
           </div>
         </div>
         <div class="months-grid">
@@ -2126,6 +2259,7 @@
     `;
   }
 
+  /* Live update without re-rendering inputs (preserves cursor & focus) */
   function bindMonthInputs() {
     document.querySelectorAll('[data-mpath]').forEach(inp => {
       inp.oninput = () => {
@@ -2135,8 +2269,8 @@
         saveState();
         const sumEl = document.getElementById('sum-' + inp.dataset.mpath);
         if (sumEl) sumEl.textContent = fmt(sumArr(d[scope][key].m), 1);
+        updateGhgFloatingStrip();
       };
-      inp.onchange = () => renderGhg();
     });
     document.querySelectorAll('[data-srcpath]').forEach(sel => {
       sel.onchange = () => {
@@ -2160,7 +2294,7 @@
     ];
     document.getElementById('ghgTabContent').innerHTML = `
       <div class="card">
-        <h3 class="mb-3">${vi ? 'Quy mô hoạt động năm ' : 'Facility Scale for '}${state.year}</h3>
+        <h3 class="mb-4">${vi ? 'Quy mô hoạt động năm ' : 'Facility Scale for '}${state.year}</h3>
         <div class="grid grid-3 gap-3">
           ${fields.map(f => `
             <div class="field">
@@ -2235,15 +2369,15 @@
                 return `
                   <tr>
                     <td><input class="input" data-refeq="${i}" value="${escapeHtml(r.equipment)}" style="min-width:180px"></td>
-                    <td><select class="select" data-reftype="${i}" style="min-width:100px">${DEFAULT_REFRIGERANTS.map(x => `<option value="${x.code}" ${r.type===x.code?'selected':''}>${x.code}</option>`).join('')}</select></td>
-                    <td><input class="input tabular" type="number" step="any" min="0" data-refkg="${i}" value="${safeNum(r.kg)}" style="width:90px"></td>
-                    <td><select class="select" data-refsrc="${i}" style="min-width:110px">
+                    <td><select class="select" data-reftype="${i}" style="min-width:105px">${DEFAULT_REFRIGERANTS.map(x => `<option value="${x.code}" ${r.type===x.code?'selected':''}>${x.code}</option>`).join('')}</select></td>
+                    <td><input class="input tabular" type="number" step="any" min="0" data-refkg="${i}" value="${safeNum(r.kg)}" style="width:94px"></td>
+                    <td><select class="select" data-refsrc="${i}" style="min-width:115px">
                       <option value="bill" ${r.src==='bill'?'selected':''}>${t.sources.bill}</option>
                       <option value="meter" ${r.src==='meter'?'selected':''}>${t.sources.meter}</option>
                       <option value="estimate" ${r.src==='estimate'?'selected':''}>${t.sources.estimate}</option>
                     </select></td>
-                    <td class="tabular" style="font-weight:700">${fmt(tco2, 3)}</td>
-                    <td><button type="button" class="btn btn-sm btn-danger" data-refdel="${i}">✕</button></td>
+                    <td class="tabular" id="reftco2-${i}" style="font-weight:700">${fmt(tco2, 3)}</td>
+                    <td><button type="button" class="btn btn-sm btn-danger" data-refdel="${i}" aria-label="Delete">✕</button></td>
                   </tr>
                 `;
               }).join('')}
@@ -2258,17 +2392,28 @@
       d.scope1.wastewater.src = 'estimate';
       saveState(); showToast(vi ? 'Đã tự điền nước thải = 80% nước cấp!' : 'Auto-filled wastewater = 80% of water!'); renderGhg();
     };
-    document.getElementById('wwtpHas').onchange = (e) => { d.scope1.wwtp.has = e.target.value === '1'; saveState(); renderGhg(); };
-    document.getElementById('wwtpType').onchange = (e) => { d.scope1.wwtp.type = e.target.value; saveState(); renderGhg(); };
-    document.getElementById('wwtpBod').oninput = (e) => { d.scope1.wwtp.bod = safeNum(e.target.value); saveState(); };
+    document.getElementById('wwtpHas').onchange = (e) => { d.scope1.wwtp.has = e.target.value === '1'; saveState(); updateGhgFloatingStrip(); };
+    document.getElementById('wwtpType').onchange = (e) => { d.scope1.wwtp.type = e.target.value; saveState(); updateGhgFloatingStrip(); };
+    document.getElementById('wwtpBod').oninput = (e) => { d.scope1.wwtp.bod = safeNum(e.target.value); saveState(); updateGhgFloatingStrip(); };
     document.getElementById('addRefBtn').onclick = () => {
       d.scope1.refrigerants.push({ id: 'r' + Date.now(), equipment: vi ? 'Điều hòa mới' : 'New AC unit', type: 'R32', kg: 0, src: 'estimate' });
       saveState(); renderGhg();
     };
     document.querySelectorAll('[data-refeq]').forEach(el => el.oninput = () => { d.scope1.refrigerants[el.dataset.refeq].equipment = el.value; saveState(); });
-    document.querySelectorAll('[data-reftype]').forEach(el => el.onchange = () => { d.scope1.refrigerants[el.dataset.reftype].type = el.value; saveState(); renderGhg(); });
-    document.querySelectorAll('[data-refkg]').forEach(el => el.oninput = () => { d.scope1.refrigerants[el.dataset.refkg].kg = safeNum(el.value); saveState(); });
-    document.querySelectorAll('[data-refkg]').forEach(el => el.onchange = () => renderGhg());
+    document.querySelectorAll('[data-reftype]').forEach(el => el.onchange = () => {
+      const i = el.dataset.reftype;
+      d.scope1.refrigerants[i].type = el.value; saveState();
+      const cell = document.getElementById('reftco2-' + i);
+      if (cell) cell.textContent = fmt((safeNum(d.scope1.refrigerants[i].kg) * safeNum(state.ef['ref_' + el.value])) / 1000, 3);
+      updateGhgFloatingStrip();
+    });
+    document.querySelectorAll('[data-refkg]').forEach(el => el.oninput = () => {
+      const i = el.dataset.refkg;
+      d.scope1.refrigerants[i].kg = safeNum(el.value); saveState();
+      const cell = document.getElementById('reftco2-' + i);
+      if (cell) cell.textContent = fmt((safeNum(el.value) * safeNum(state.ef['ref_' + d.scope1.refrigerants[i].type])) / 1000, 3);
+      updateGhgFloatingStrip();
+    });
     document.querySelectorAll('[data-refsrc]').forEach(el => el.onchange = () => { d.scope1.refrigerants[el.dataset.refsrc].src = el.value; saveState(); });
     document.querySelectorAll('[data-refdel]').forEach(el => el.onclick = () => { d.scope1.refrigerants.splice(Number(el.dataset.refdel), 1); saveState(); renderGhg(); });
   }
@@ -2292,37 +2437,44 @@
     bindMonthInputs();
   }
 
+  /* Solar Roof: updates only result container on oninput so focus is never lost */
   function renderGhgSolar(d) {
     const vi = state.lang === 'vi';
     const sr = d.solarRoof;
-    const rawAvail = safeNum(sr.total) - safeNum(sr.installed) - safeNum(sr.unusable);
-    const avail = Math.max(0, rawAvail);
-    const capKwp = avail / 6.5; // ~6.5 m2 per kWp illustrative [CẦN KIỂM TRA]
-    const estKwh = capKwp * 1350; // ~1350 kWh/kWp/year illustrative [CẦN KIỂM TRA]
-
     document.getElementById('ghgTabContent').innerHTML = `
       <div class="card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <h3>${vi ? 'Ước tính tiềm năng Mái mặt trời' : 'Solar Roof Potential Calculator'}</h3>
           <span class="badge-verify">${vTag()}</span>
         </div>
         <div class="grid grid-3 gap-3">
-          <div class="field"><label>${vi ? 'Tổng diện tích mái (m²)' : 'Total roof area (m²)'}</label><input class="input tabular" type="number" min="0" id="srTotal" value="${safeNum(sr.total)||''}"></div>
-          <div class="field"><label>${vi ? 'Diện tích đã lắp (m²)' : 'Already installed (m²)'}</label><input class="input tabular" type="number" min="0" id="srInst" value="${safeNum(sr.installed)||''}"></div>
-          <div class="field"><label>${vi ? 'Không lắp được (bóng che/kỹ thuật, m²)' : 'Unusable area (m²)'}</label><input class="input tabular" type="number" min="0" id="srUnuse" value="${safeNum(sr.unusable)||''}"></div>
+          <div class="field"><label>${vi ? 'Tổng diện tích mái (m²)' : 'Total roof area (m²)'}</label><input class="input tabular" type="number" min="0" id="srTotal" value="${safeNum(sr.total)||''}" placeholder="0"></div>
+          <div class="field"><label>${vi ? 'Diện tích đã lắp (m²)' : 'Already installed (m²)'}</label><input class="input tabular" type="number" min="0" id="srInst" value="${safeNum(sr.installed)||''}" placeholder="0"></div>
+          <div class="field"><label>${vi ? 'Không lắp được (bóng che/kỹ thuật, m²)' : 'Unusable area (m²)'}</label><input class="input tabular" type="number" min="0" id="srUnuse" value="${safeNum(sr.unusable)||''}" placeholder="0"></div>
         </div>
-        ${rawAvail < 0 ? `<div class="demo-banner mt-3">${vi ? 'Cảnh báo: Tổng diện tích đã lắp + không lắp được đang vượt quá tổng diện tích mái.' : 'Warning: Installed + unusable area exceeds total roof area.'}</div>` : ''}
-        <div class="grid grid-3 gap-3 mt-4">
-          <div class="card-tint"><div class="text-xs muted">${vi ? 'Diện tích còn lắp được' : 'Available roof area'}</div><div class="kpi-value tabular">${fmt(avail, 0)} m²</div></div>
-          <div class="card-tint"><div class="text-xs muted">${vi ? 'Công suất dự kiến' : 'Est. capacity'}</div><div class="kpi-value tabular">${fmt(capKwp, 1)} kWp</div></div>
-          <div class="card-tint"><div class="text-xs muted">${vi ? 'Sản lượng ước tính / năm' : 'Est. output / year'}</div><div class="kpi-value tabular">${fmt(estKwh, 0)} kWh</div></div>
-        </div>
+        <div id="solarResultBox"></div>
       </div>
     `;
+    function updateSolarResults() {
+      const rawAvail = safeNum(sr.total) - safeNum(sr.installed) - safeNum(sr.unusable);
+      const avail = Math.max(0, rawAvail);
+      const capKwp = avail / 6.5;
+      const estKwh = capKwp * 1350;
+      document.getElementById('solarResultBox').innerHTML = `
+        ${rawAvail < 0 ? `<div class="demo-banner mt-4">${vi ? 'Cảnh báo: Tổng diện tích đã lắp + không lắp được đang vượt quá tổng diện tích mái.' : 'Warning: Installed + unusable area exceeds total roof area.'}</div>` : ''}
+        <div class="grid grid-3 gap-3 mt-4">
+          <div class="band-wash"><div class="text-xs muted">${vi ? 'Diện tích còn lắp được' : 'Available roof area'}</div><div class="kpi-value tabular mt-1">${fmt(avail, 0)} m²</div></div>
+          <div class="band-wash"><div class="text-xs muted">${vi ? 'Công suất dự kiến' : 'Est. capacity'}</div><div class="kpi-value tabular mt-1">${fmt(capKwp, 1)} kWp</div></div>
+          <div class="band-wash"><div class="text-xs muted">${vi ? 'Sản lượng ước tính / năm' : 'Est. output / year'}</div><div class="kpi-value tabular mt-1">${fmt(estKwh, 0)} kWh</div></div>
+        </div>
+      `;
+    }
+    updateSolarResults();
     ['srTotal','srInst','srUnuse'].forEach((id, idx) => {
       document.getElementById(id).oninput = (e) => {
-        const key = ['total','installed','unusable'][idx];
-        sr[key] = safeNum(e.target.value); saveState(); renderGhgSolar(d);
+        sr[['total','installed','unusable'][idx]] = safeNum(e.target.value);
+        saveState();
+        updateSolarResults();
       };
     });
   }
@@ -2340,19 +2492,12 @@
   function exportGhgCsv() {
     const d = getYearData();
     const t = I18N[state.lang];
-    const header = [state.lang==='vi'?'Hạng mục':'Category', state.lang==='vi'?'Đơn vị':'Unit', state.lang==='vi'?'Nguồn':'Source', ...t.months];
-    const rows = [header];
+    const rows = [[state.lang==='vi'?'Hạng mục':'Category', state.lang==='vi'?'Đơn vị':'Unit', state.lang==='vi'?'Nguồn':'Source', ...t.months]];
     const push = (label, unit, obj) => rows.push([label, unit, obj.src, ...obj.m.map(safeNum)]);
-    push('Diesel', 'L', d.scope1.diesel);
-    push('FO', 'L', d.scope1.fo);
-    push('Gasoline', 'L', d.scope1.gasoline);
-    push('LPG', 'kg', d.scope1.lpg);
-    push('Water', 'm3', d.scope1.water);
-    push('Wastewater', 'm3', d.scope1.wastewater);
-    push('Grid Electricity', 'kWh', d.scope2.grid);
-    push('Solar Electricity', 'kWh', d.scope2.solar);
-    push('Scope 3 Vehicle', 'km', d.scope3.vehicleKm);
-    push('Scope 3 Catering', 'meals', d.scope3.cateringMeals);
+    push('Diesel', 'L', d.scope1.diesel); push('FO', 'L', d.scope1.fo); push('Gasoline', 'L', d.scope1.gasoline);
+    push('LPG', 'kg', d.scope1.lpg); push('Water', 'm3', d.scope1.water); push('Wastewater', 'm3', d.scope1.wastewater);
+    push('Grid Electricity', 'kWh', d.scope2.grid); push('Solar Electricity', 'kWh', d.scope2.solar);
+    push('Scope 3 Vehicle', 'km', d.scope3.vehicleKm); push('Scope 3 Catering', 'meals', d.scope3.cateringMeals);
     push('Scope 3 Waste', 'kg', d.scope3.wasteKg);
     downloadCsv(rows, `xanhmark_ghg_${state.year}.csv`);
     showToast(state.lang==='vi' ? 'Đã xuất file CSV!' : 'CSV exported!');
@@ -2405,7 +2550,7 @@
     showToast(state.lang==='vi' ? 'Đã xuất Excel (.xls) nhiều sheet!' : 'Multi-sheet Excel (.xls) exported!');
   }
 
-  /* ==================== RENDER VIEW 4: DASHBOARD ==================== */
+  /* ==================== VIEW 4: ENTERPRISE DASHBOARD ==================== */
   function renderDashboard() {
     const vi = state.lang === 'vi';
     const res = calcYearEmissions();
@@ -2413,7 +2558,17 @@
     const d = getYearData();
     const t = I18N[state.lang];
 
-    document.getElementById('view-dashboard').innerHTML = `
+    const root = document.getElementById('view-dashboard');
+    root.innerHTML = `
+      <!-- Print-only branded header for PDF export -->
+      <div class="print-header">
+        <div class="flex items-center gap-2">
+          <strong style="font-size:18pt;color:#072E22">XanhMark</strong>
+          <span class="muted">• ${vi ? 'Báo cáo Kiểm kê KNK & Bền vững' : 'GHG & Sustainability Report'}</span>
+        </div>
+        <div class="tabular">${state.year}</div>
+      </div>
+
       <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
         <div>
           <h2>${vi ? 'Dashboard Doanh nghiệp — ' : 'Enterprise Dashboard — '}${escapeHtml(state.registration.companyName || 'XanhMark')}</h2>
@@ -2425,7 +2580,6 @@
         </div>
       </div>
 
-      <!-- 4 KPI Cards -->
       <div class="grid grid-4 mb-4">
         <div class="kpi-card">
           <span class="kpi-label">${vi ? 'Tổng phát thải (năm)' : 'Total Emissions (annual)'}</span>
@@ -2446,12 +2600,11 @@
         <div class="kpi-card">
           <span class="kpi-label">${vi ? 'Hạng mục tiêu & Tiền tiết kiệm/năm' : 'Target Tier & Est. Savings/yr'}</span>
           <div>${levelBadge(state.registration.targetLevel)}</div>
-          <span class="kpi-value" style="font-size:1.25rem;color:var(--emerald-dark)">${fmtVnd(res.annualSavingsVnd)}</span>
+          <span class="kpi-value" style="font-size:1.3rem;color:var(--emerald-600)">${fmtVnd(res.annualSavingsVnd)}</span>
           <span class="kpi-sub tabular">${fmt(res.savingsPct,1)}% × ${fmt(res.gridKwh,0)} kWh ${vTag()}</span>
         </div>
       </div>
 
-      <!-- MRV Data Reliability -->
       <div class="card mb-4">
         <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
           <h4>${vi ? 'Độ tin cậy nguồn số liệu (MRV)' : 'Data Source Reliability (MRV)'}</h4>
@@ -2465,34 +2618,33 @@
         ${res.mrvPct.estimate > 30 ? `<div class="demo-banner mt-3" style="margin-bottom:0">${vi ? 'Cảnh báo: Tỷ lệ dữ liệu "Ước tính" đang vượt 30%. Cần bổ sung hóa đơn/cân-đo để giảm rủi ro khi thẩm định.' : 'Warning: Estimated data exceeds 30%. Add utility bills or metered logs to reduce audit risk.'}</div>` : ''}
       </div>
 
-      <!-- 3 Separate Pure-SVG Charts -->
       <div class="grid grid-2 mb-4">
         <div class="card">
-          <h4 class="mb-2">${vi ? 'Điện lưới vs Điện mặt trời theo tháng (kWh)' : 'Monthly Grid vs Solar Electricity (kWh)'}</h4>
+          <h4 class="mb-3">${vi ? 'Điện lưới vs Điện mặt trời theo tháng (kWh)' : 'Monthly Grid vs Solar Electricity (kWh)'}</h4>
           <div class="chart-wrap">${renderMonthlyColumnSvg(d.scope2.grid.m, d.scope2.solar.m, t.months)}</div>
-          <div class="flex gap-4 mt-2 text-xs muted">
-            <span><span style="display:inline-block;width:10px;height:10px;background:#0A4833;border-radius:2px"></span> ${vi?'Điện lưới (kWh)':'Grid (kWh)'}</span>
+          <div class="flex gap-4 mt-3 text-xs muted">
+            <span><span style="display:inline-block;width:10px;height:10px;background:#072E22;border-radius:2px"></span> ${vi?'Điện lưới (kWh)':'Grid (kWh)'}</span>
             <span><span style="display:inline-block;width:10px;height:10px;background:#10B981;border-radius:2px"></span> ${vi?'Điện mặt trời (kWh)':'Solar (kWh)'}</span>
           </div>
         </div>
         <div class="card">
-          <h4 class="mb-2">${vi ? 'Cơ cấu phát thải theo Phạm vi (tCO₂e)' : 'Emissions Share by Scope (tCO₂e)'}</h4>
+          <h4 class="mb-3">${vi ? 'Cơ cấu phát thải theo Phạm vi (tCO₂e)' : 'Emissions Share by Scope (tCO₂e)'}</h4>
           ${renderScopeDonutSvg(res.scope1T, res.scope2T, res.scope3T)}
         </div>
       </div>
 
       <div class="card mb-4">
-        <h4 class="mb-2">${vi ? 'Chi tiết nguồn phát thải (tCO₂e)' : 'Detailed Emission Sources (tCO₂e)'}</h4>
+        <h4 class="mb-3">${vi ? 'Chi tiết nguồn phát thải (tCO₂e)' : 'Detailed Emission Sources (tCO₂e)'}</h4>
         ${renderHorizontalBarSvg([
-          { label: vi?'Điện lưới (Scope 2)':'Grid Electricity (S2)', val: res.scope2T, color: '#0A4833' },
-          { label: vi?'Nhiên liệu đốt (S1)':'Fuel Combustion (S1)', val: res.fuelT, color: '#059669' },
+          { label: vi?'Điện lưới (Scope 2)':'Grid Electricity (S2)', val: res.scope2T, color: '#072E22' },
+          { label: vi?'Nhiên liệu đốt (S1)':'Fuel Combustion (S1)', val: res.fuelT, color: '#0F9D6E' },
           { label: vi?'Gas lạnh (S1)':'Refrigerants (S1)', val: res.refT, color: '#10B981' },
           { label: vi?'Nước & XLNT (S1)':'Water & WWTP (S1)', val: res.waterT, color: '#0EA5E9' },
           { label: vi?'Phạm vi 3 (S3)':'Scope 3 (S3)', val: res.scope3T, color: '#F59E0B' }
         ])}
       </div>
 
-      <div class="card-tint flex flex-wrap items-center justify-between gap-3 no-print">
+      <div class="band-wash flex flex-wrap items-center justify-between gap-3 no-print">
         <div>
           <h3>${vi ? 'Sẵn sàng nhận tư vấn lộ trình giảm phát thải & chứng nhận?' : 'Ready for certification & decarbonization advisory?'}</h3>
           <p class="text-sm muted mt-1">${vi ? 'Kết nối ngay kết quả kiểm kê và mức tiết kiệm dự kiến sang gói tư vấn XanhMark.' : 'Connect your GHG results and estimated savings directly to a XanhMark advisory package.'}</p>
@@ -2501,27 +2653,25 @@
       </div>
     `;
 
+    bindSvgTooltips(root);
     document.getElementById('dashPrintBtn').onclick = () => window.print();
     document.getElementById('dashCsvBtn').onclick = exportGhgCsv;
     document.getElementById('advisoryModalBtn').onclick = () => {
       openModal(vi ? 'Yêu cầu tư vấn XanhMark' : 'XanhMark Advisory Request', `
         <p class="text-sm muted mb-3">${vi ? 'Tóm tắt tự động từ Dashboard của bạn:' : 'Auto-summary from your Dashboard:'}</p>
-        <div class="card-tint text-sm mb-3 tabular">
+        <div class="band-wash text-sm mb-4 tabular">
           <div><strong>${vi?'Doanh nghiệp:':'Company:'}</strong> ${escapeHtml(state.registration.companyName)}</div>
-          <div><strong>${vi?'Tổng phát thải:':'Total GHG:'}</strong> ${fmt(res.totalT, 2)} tCO₂e (${state.year})</div>
-          <div><strong>${vi?'Tiết kiệm dự kiến:':'Est. savings:'}</strong> ${fmtVnd(res.annualSavingsVnd)}/yr</div>
+          <div class="mt-1"><strong>${vi?'Tổng phát thải:':'Total GHG:'}</strong> ${fmt(res.totalT, 2)} tCO₂e (${state.year})</div>
+          <div class="mt-1"><strong>${vi?'Tiết kiệm dự kiến:':'Est. savings:'}</strong> ${fmtVnd(res.annualSavingsVnd)}/yr</div>
         </div>
         <button type="button" class="btn btn-primary" id="confirmAdvBtn">${vi?'Gửi yêu cầu (mô phỏng offline)':'Submit Request (offline demo)'}</button>
       `);
-      document.getElementById('confirmAdvBtn').onclick = () => {
-        closeModal();
-        showToast(vi ? 'Đã ghi nhận yêu cầu tư vấn!' : 'Advisory request recorded!');
-      };
+      document.getElementById('confirmAdvBtn').onclick = () => { closeModal(); showToast(vi ? 'Đã ghi nhận yêu cầu tư vấn!' : 'Advisory request recorded!'); };
     };
   }
 
   function renderMonthlyColumnSvg(gridArr, solarArr, labels) {
-    const W = 540, H = 220, padL = 48, padR = 12, padT = 14, padB = 26;
+    const W = 540, H = 224, padL = 48, padR = 12, padT = 14, padB = 26;
     const plotW = W - padL - padR, plotH = H - padT - padB;
     const maxVal = Math.max(100, ...gridArr.map(safeNum), ...solarArr.map(safeNum));
     const bw = plotW / 12;
@@ -2529,16 +2679,16 @@
     for (let i = 0; i <= 4; i++) {
       const y = padT + plotH - (plotH * i / 4);
       const val = Math.round((maxVal * i) / 4);
-      gridLines += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#E2EFE8" stroke-width="1"/>
-        <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10" fill="#3D5B4E">${val>=1000?(val/1000).toFixed(0)+'k':val}</text>`;
+      gridLines += `<line x1="${padL}" y1="${y}" x2="${W-padR}" y2="${y}" stroke="#E1EFE7" stroke-width="1"/>
+        <text x="${padL-6}" y="${y+4}" text-anchor="end" font-size="10.5" fill="#3F5C50">${val>=1000?(val/1000).toFixed(0)+'k':val}</text>`;
     }
     for (let i = 0; i < 12; i++) {
       const gv = safeNum(gridArr[i]), sv = safeNum(solarArr[i]);
       const gh = (gv / maxVal) * plotH, sh = (sv / maxVal) * plotH;
       const x = padL + i * bw;
-      bars += `<rect x="${x + bw*0.16}" y="${padT + plotH - gh}" width="${bw*0.32}" height="${gh}" rx="2" fill="#0A4833"><title>${labels[i]} Grid: ${fmt(gv)} kWh</title></rect>`;
-      bars += `<rect x="${x + bw*0.52}" y="${padT + plotH - sh}" width="${bw*0.32}" height="${sh}" rx="2" fill="#10B981"><title>${labels[i]} Solar: ${fmt(sv)} kWh</title></rect>`;
-      xLabels += `<text x="${x + bw/2}" y="${H-8}" text-anchor="middle" font-size="10" fill="#3D5B4E">${labels[i]}</text>`;
+      bars += `<rect class="chart-bar-anim" tabindex="0" data-tip="${labels[i]} • Grid: ${fmt(gv)} kWh" x="${x + bw*0.14}" y="${padT + plotH - gh}" width="${bw*0.33}" height="${gh}" rx="3" fill="#072E22" style="animation-delay:${i*22}ms"/>`;
+      bars += `<rect class="chart-bar-anim" tabindex="0" data-tip="${labels[i]} • Solar: ${fmt(sv)} kWh" x="${x + bw*0.52}" y="${padT + plotH - sh}" width="${bw*0.33}" height="${sh}" rx="3" fill="#10B981" style="animation-delay:${i*22+40}ms"/>`;
+      xLabels += `<text x="${x + bw/2}" y="${H-8}" text-anchor="middle" font-size="10.5" fill="#3F5C50">${labels[i]}</text>`;
     }
     return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Monthly electricity chart">${gridLines}${bars}${xLabels}</svg>`;
   }
@@ -2546,29 +2696,28 @@
   function renderScopeDonutSvg(s1, s2, s3) {
     const total = Math.max(0.0001, s1 + s2 + s3);
     const items = [
-      { label: 'Scope 1', val: s1, color: '#059669' },
-      { label: 'Scope 2', val: s2, color: '#0A4833' },
+      { label: 'Scope 1', val: s1, color: '#0F9D6E' },
+      { label: 'Scope 2', val: s2, color: '#072E22' },
       { label: 'Scope 3', val: s3, color: '#F59E0B' }
     ];
-    const r = 56, cx = 75, cy = 75, circ = 2 * Math.PI * r;
+    const r = 56, cx = 76, cy = 76, circ = 2 * Math.PI * r;
     let offset = 0, segs = '';
     items.forEach(it => {
-      const frac = it.val / total;
-      const dash = frac * circ;
-      segs += `<circle cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="22" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})"/>`;
+      const dash = (it.val / total) * circ;
+      segs += `<circle tabindex="0" data-tip="${it.label}: ${fmt(it.val, 2)} tCO₂e (${fmt((it.val/total)*100,1)}%)" cx="${cx}" cy="${cy}" r="${r}" fill="none" stroke="${it.color}" stroke-width="22" stroke-dasharray="${dash} ${circ-dash}" stroke-dashoffset="${-offset}" transform="rotate(-90 ${cx} ${cy})" style="cursor:pointer"/>`;
       offset += dash;
     });
     return `
       <div class="flex flex-wrap items-center gap-4">
-        <svg viewBox="0 0 150 150" style="width:150px;height:150px;flex-shrink:0">
+        <svg viewBox="0 0 152 152" style="width:156px;height:156px;flex-shrink:0">
           ${segs}
-          <text x="75" y="72" text-anchor="middle" font-size="13" font-weight="800" fill="#0B251B">${fmt(s1+s2+s3, 1)}</text>
-          <text x="75" y="88" text-anchor="middle" font-size="10" fill="#3D5B4E">tCO₂e</text>
+          <text x="76" y="73" text-anchor="middle" font-size="14" font-weight="800" fill="#0B2118">${fmt(s1+s2+s3, 1)}</text>
+          <text x="76" y="89" text-anchor="middle" font-size="10.5" fill="#3F5C50">tCO₂e</text>
         </svg>
-        <div class="flex" style="flex-direction:column;gap:8px;flex:1;min-width:150px">
+        <div class="flex flex-col gap-2" style="flex:1;min-width:150px">
           ${items.map(it => `
             <div class="flex items-center justify-between text-sm tabular">
-              <span class="flex items-center gap-2"><span style="width:10px;height:10px;border-radius:2px;background:${it.color}"></span>${it.label}</span>
+              <span class="flex items-center gap-2"><span style="width:10px;height:10px;border-radius:3px;background:${it.color}"></span>${it.label}</span>
               <span><strong>${fmt(it.val, 2)}</strong> (${fmt((it.val/total)*100, 1)}%)</span>
             </div>
           `).join('')}
@@ -2580,14 +2729,14 @@
   function renderHorizontalBarSvg(items) {
     const maxVal = Math.max(0.1, ...items.map(i => safeNum(i.val)));
     return `
-      <div class="flex" style="flex-direction:column;gap:10px">
+      <div class="flex flex-col gap-3">
         ${items.map(i => {
           const pct = Math.min(100, (safeNum(i.val) / maxVal) * 100);
           return `
-            <div>
+            <div tabindex="0" data-tip="${i.label}: ${fmt(i.val, 2)} tCO₂e" style="cursor:pointer">
               <div class="flex justify-between text-xs mb-1"><span>${i.label}</span><strong class="tabular">${fmt(i.val, 2)} tCO₂e</strong></div>
-              <div style="height:10px;background:#ECF5F0;border-radius:999px;overflow:hidden">
-                <div style="width:${pct}%;height:100%;background:${i.color};border-radius:999px"></div>
+              <div style="height:11px;background:#EBF4EF;border-radius:999px;overflow:hidden">
+                <div style="width:${pct}%;height:100%;background:${i.color};border-radius:999px;transition:width 0.45s var(--ease)"></div>
               </div>
             </div>
           `;
@@ -2596,7 +2745,7 @@
     `;
   }
 
-  /* ==================== RENDER VIEW 5: DIRECTORY & LIBRARY (FEATURE B) ==================== */
+  /* ==================== VIEW 5: DIRECTORY & LIBRARY ==================== */
   function renderDirectory() {
     const vi = state.lang === 'vi';
     const tab = state.dirSubTab;
@@ -2612,30 +2761,20 @@
       </div>
       <div id="dirTabContent"></div>
     `;
-    document.querySelectorAll('[data-dirtab]').forEach(b => b.onclick = () => {
-      state.dirSubTab = b.dataset.dirtab; saveState(); renderDirectory();
-    });
-    if (tab === 'directory') renderDirList();
+    document.querySelectorAll('[data-dirtab]').forEach(b => b.onclick = () => { state.dirSubTab = b.dataset.dirtab; saveState(); renderDirectory(); });
+    if (tab === 'directory') renderDirListShell();
     else if (tab === 'ef') renderEfTable();
     else renderLibrary();
   }
 
-  function renderDirList() {
+  /* Renders search & filter shell once, updates only #dirCardsGrid so #dirSearch NEVER loses focus */
+  function renderDirListShell() {
     const vi = state.lang === 'vi';
     const f = state.dirFilters;
-    const filtered = DIRECTORY_RECORDS.filter(r => {
-      const q = (f.q || '').trim().toLowerCase();
-      if (q && !(r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q) || r.noteVi.toLowerCase().includes(q) || r.noteEn.toLowerCase().includes(q))) return false;
-      if (f.province && r.province !== f.province) return false;
-      if (f.sector && !r.sectors.includes(f.sector)) return false;
-      if (f.level && r.level !== Number(f.level)) return false;
-      return true;
-    });
-
     document.getElementById('dirTabContent').innerHTML = `
       <div class="demo-banner">
         <span>${vi ? 'Lưu ý: Toàn bộ danh sách bên dưới là dữ liệu mẫu minh họa phục vụ trình diễn tìm kiếm & lọc chuỗi cung ứng ' : 'Notice: All listings below are illustrative sample records for supply-chain filtering demo '}<strong>${vTag()}</strong>.</span>
-        <button type="button" class="btn btn-sm btn-primary" id="viewShortlistBtn">${vi ? 'Danh sách NCC đã chọn' : 'Event Shortlist'} (${state.shortlist.length})</button>
+        <button type="button" class="btn btn-sm btn-primary" id="viewShortlistBtn">${vi ? 'Danh sách NCC đã chọn' : 'Event Shortlist'} (<span id="shortlistCount">${state.shortlist.length}</span>)</button>
       </div>
 
       <div class="card mb-4">
@@ -2646,60 +2785,89 @@
             ${PROVINCES.map(p => `<option value="${p}" ${f.province===p?'selected':''}>${p}</option>`).join('')}
           </select>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-xs muted tabular">${vi ? `Hiển thị ${filtered.length} / ${DIRECTORY_RECORDS.length} DN mẫu` : `Showing ${filtered.length} / ${DIRECTORY_RECORDS.length} sample`}</span>
+            <span class="text-xs muted tabular" id="dirCountText"></span>
             <button type="button" class="btn btn-sm" id="dirResetBtn">${vi ? 'Đặt lại bộ lọc' : 'Reset filters'}</button>
           </div>
         </div>
-        <div class="flex flex-wrap gap-2 mb-2">
+        <div class="flex flex-wrap gap-2 mb-2" id="dirSecChips">
           <button type="button" class="filter-chip ${!f.sector?'active':''}" data-dsec="">${vi?'Tất cả phân ngành':'All sectors'}</button>
           ${SECTORS_LIST.map(s => `<button type="button" class="filter-chip ${f.sector===s.id?'active':''}" data-dsec="${s.id}">${vi?s.vi:s.en}</button>`).join('')}
         </div>
-        <div class="flex flex-wrap gap-2">
+        <div class="flex flex-wrap gap-2" id="dirLvChips">
           <button type="button" class="filter-chip ${!f.level?'active':''}" data-dlv="">${vi?'Tất cả hạng':'All ranks'}</button>
           ${LEVELS.map(l => `<button type="button" class="filter-chip ${Number(f.level)===l.id?'active':''}" data-dlv="${l.id}">${vi?l.vi:l.en}</button>`).join('')}
         </div>
       </div>
 
-      <div class="grid grid-3">
-        ${filtered.map(r => {
-          const isShort = state.shortlist.includes(r.id);
-          return `
-            <div class="supplier-card">
-              <div class="flex items-center justify-between gap-2">${levelBadge(r.level)}<span class="text-xs muted">${r.province}</span></div>
-              <h3>${escapeHtml(r.name)}</h3>
-              <div class="flex flex-wrap gap-1">${r.sectors.map(s => `<span class="badge badge-soft">${sectorLabel(s)}</span>`).join('')}</div>
-              <p class="text-xs muted">${vi ? r.noteVi : r.noteEn}</p>
-              <div class="text-xs tabular" style="padding-top:6px;border-top:1px dashed var(--border)">
-                <div><strong>${vi?'Mã số:':'Code:'}</strong> ${r.code} ${vTag()}</div>
-                <div><strong>${vi?'Hiệu lực:':'Valid:'}</strong> ${r.issued} → ${r.expires}</div>
-              </div>
-              <div class="flex flex-wrap gap-2 mt-1">
-                <button type="button" class="btn btn-sm" data-copycode="${r.code}">${vi?'Sao chép mã':'Copy code'}</button>
-                <button type="button" class="btn btn-sm ${isShort?'btn-emerald':'btn-primary'}" data-shortlist="${r.id}">${isShort ? (vi?'✓ Đã chọn':'✓ Shortlisted') : (vi?'+ Chọn NCC':'+ Shortlist')}</button>
-              </div>
-            </div>
-          `;
-        }).join('')}
-      </div>
+      <div class="grid grid-3" id="dirCardsGrid"></div>
     `;
 
-    document.getElementById('dirSearch').oninput = (e) => { f.q = e.target.value; saveState(); renderDirList(); };
-    document.getElementById('dirProvince').onchange = (e) => { f.province = e.target.value; saveState(); renderDirList(); };
-    document.getElementById('dirResetBtn').onclick = () => { state.dirFilters = { q: '', province: '', sector: '', level: '' }; saveState(); renderDirList(); };
-    document.querySelectorAll('[data-dsec]').forEach(b => b.onclick = () => { f.sector = b.dataset.dsec; saveState(); renderDirList(); });
-    document.querySelectorAll('[data-dlv]').forEach(b => b.onclick = () => { f.level = b.dataset.dlv; saveState(); renderDirList(); });
-    document.querySelectorAll('[data-copycode]').forEach(b => b.onclick = () => {
-      try {
-        const ta = document.createElement('textarea'); ta.value = b.dataset.copycode;
-        document.body.appendChild(ta); ta.select(); document.execCommand('copy'); ta.remove();
-        showToast((vi?'Đã sao chép mã: ':'Copied code: ') + b.dataset.copycode);
-      } catch (e) {}
+    function updateDirCards() {
+      const filtered = DIRECTORY_RECORDS.filter(r => {
+        const q = (f.q || '').trim().toLowerCase();
+        if (q && !(r.name.toLowerCase().includes(q) || r.code.toLowerCase().includes(q) || r.noteVi.toLowerCase().includes(q) || r.noteEn.toLowerCase().includes(q))) return false;
+        if (f.province && r.province !== f.province) return false;
+        if (f.sector && !r.sectors.includes(f.sector)) return false;
+        if (f.level && r.level !== Number(f.level)) return false;
+        return true;
+      });
+      document.getElementById('dirCountText').textContent = vi
+        ? `Hiển thị ${filtered.length} / ${DIRECTORY_RECORDS.length} DN mẫu`
+        : `Showing ${filtered.length} / ${DIRECTORY_RECORDS.length} sample`;
+      document.getElementById('shortlistCount').textContent = state.shortlist.length;
+
+      const grid = document.getElementById('dirCardsGrid');
+      if (!filtered.length) {
+        grid.innerHTML = `<div class="card" style="grid-column:1/-1;text-align:center"><p class="muted">${vi ? 'Không tìm thấy nhà cung cấp phù hợp.' : 'No matching suppliers found.'}</p></div>`;
+        return;
+      }
+      grid.innerHTML = filtered.map(r => {
+        const isShort = state.shortlist.includes(r.id);
+        return `
+          <div class="supplier-card">
+            <div class="flex items-center justify-between gap-2">${levelBadge(r.level)}<span class="text-xs muted">${r.province}</span></div>
+            <h3>${escapeHtml(r.name)}</h3>
+            <div class="flex flex-wrap gap-2">${r.sectors.map(s => `<span class="tag-text">${sectorLabel(s)}</span>`).join('')}</div>
+            <p class="text-xs muted">${vi ? r.noteVi : r.noteEn}</p>
+            <div class="text-xs tabular" style="padding-top:8px;border-top:1px dashed var(--border-strong)">
+              <div><strong>${vi?'Mã số:':'Code:'}</strong> ${r.code} ${vTag()}</div>
+              <div><strong>${vi?'Hiệu lực:':'Valid:'}</strong> ${r.issued} → ${r.expires}</div>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-1">
+              <button type="button" class="btn btn-sm" data-copycode="${r.code}">${vi?'Sao chép mã':'Copy code'}</button>
+              <button type="button" class="btn btn-sm ${isShort?'btn-emerald':'btn-primary'}" data-shortlist="${r.id}">${isShort ? (vi?'✓ Đã chọn':'✓ Shortlisted') : (vi?'+ Chọn NCC':'+ Shortlist')}</button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      grid.querySelectorAll('[data-copycode]').forEach(b => b.onclick = () => {
+        copyToClipboard(b.dataset.copycode, (vi ? 'Đã sao chép mã: ' : 'Copied code: ') + b.dataset.copycode);
+      });
+      grid.querySelectorAll('[data-shortlist]').forEach(b => b.onclick = () => {
+        const id = Number(b.dataset.shortlist);
+        if (state.shortlist.includes(id)) state.shortlist = state.shortlist.filter(x => x !== id);
+        else state.shortlist.push(id);
+        saveState();
+        updateDirCards();
+      });
+    }
+
+    updateDirCards();
+    document.getElementById('dirSearch').oninput = (e) => { f.q = e.target.value; saveState(); updateDirCards(); };
+    document.getElementById('dirProvince').onchange = (e) => { f.province = e.target.value; saveState(); updateDirCards(); };
+    document.getElementById('dirResetBtn').onclick = () => {
+      state.dirFilters = { q: '', province: '', sector: '', level: '' }; saveState(); renderDirListShell();
+    };
+    document.querySelectorAll('[data-dsec]').forEach(b => b.onclick = () => {
+      f.sector = b.dataset.dsec; saveState();
+      document.querySelectorAll('[data-dsec]').forEach(x => x.classList.toggle('active', x.dataset.dsec === f.sector));
+      updateDirCards();
     });
-    document.querySelectorAll('[data-shortlist]').forEach(b => b.onclick = () => {
-      const id = Number(b.dataset.shortlist);
-      if (state.shortlist.includes(id)) state.shortlist = state.shortlist.filter(x => x !== id);
-      else state.shortlist.push(id);
-      saveState(); renderDirList();
+    document.querySelectorAll('[data-dlv]').forEach(b => b.onclick = () => {
+      f.level = b.dataset.dlv; saveState();
+      document.querySelectorAll('[data-dlv]').forEach(x => x.classList.toggle('active', x.dataset.dlv === f.level));
+      updateDirCards();
     });
     document.getElementById('viewShortlistBtn').onclick = () => {
       const items = DIRECTORY_RECORDS.filter(r => state.shortlist.includes(r.id));
@@ -2727,7 +2895,7 @@
 
     document.getElementById('dirTabContent').innerHTML = `
       <div class="card">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
           <div class="flex flex-wrap gap-2">
             ${[['all',vi?'Tất cả':'All'],['elec',vi?'Điện':'Electricity'],['fuel',vi?'Nhiên liệu':'Fuel'],['water',vi?'Nước & XLNT':'Water'],['ref',vi?'19 Gas lạnh':'19 Refrigerants'],['s3',vi?'Phạm vi 3':'Scope 3']].map(([id,lbl]) =>
               `<button class="filter-chip ${state.efGroup===id?'active':''}" data-efg="${id}">${lbl}</button>`
@@ -2743,7 +2911,7 @@
                 <tr>
                   <td>${r.name}</td>
                   <td class="text-xs muted">${r.unit}</td>
-                  <td><input class="input tabular" type="number" step="any" min="0" data-efk="${r.k}" value="${safeNum(state.ef[r.k])}" style="width:130px;padding:5px 8px"></td>
+                  <td><input class="input tabular" type="number" step="any" min="0" data-efk="${r.k}" value="${safeNum(state.ef[r.k])}" style="width:136px;padding:6px 9px"></td>
                   <td><span class="badge-verify">${vTag()}</span></td>
                 </tr>
               `).join('')}
@@ -2762,23 +2930,23 @@
     document.getElementById('dirTabContent').innerHTML = `
       <div class="grid grid-2 gap-4">
         <div class="card">
-          <h3 class="mb-2">${vi ? 'Mẹo kiểm tra nhãn gas lạnh trên dàn nóng' : 'AC Outdoor Unit Nameplate Guide'}</h3>
-          <svg viewBox="0 0 380 185" style="width:100%;height:auto;border:1px solid var(--border);border-radius:10px;background:#F8FAFC" role="img">
-            <rect x="18" y="18" width="230" height="148" rx="8" fill="#FFFFFF" stroke="#0A4833" stroke-width="2"/>
-            <rect x="18" y="18" width="230" height="28" rx="6" fill="#0A4833"/>
-            <text x="30" y="37" fill="#FFFFFF" font-size="11" font-weight="700">AIR CONDITIONER NAMEPLATE</text>
-            <text x="30" y="68" font-size="11" fill="#0B251B">Model: INVERTER-24K</text>
-            <text x="30" y="92" font-size="11" fill="#0B251B" font-weight="700">Power Input: 2.15 kW</text>
-            <text x="30" y="116" font-size="11" fill="#0F5132" font-weight="800">Refrigerant: R32 / 1.15 kg</text>
-            <text x="30" y="140" font-size="11" fill="#0B251B">Cooling Capacity: 7.0 kW</text>
-            <line x1="205" y1="88" x2="262" y2="62" stroke="#10B981" stroke-width="2"/>
-            <text x="266" y="66" font-size="10.5" fill="#0A4833" font-weight="700">${vi?'Công suất (kW)':'Power (kW)'}</text>
-            <line x1="205" y1="112" x2="262" y2="112" stroke="#EF4444" stroke-width="2"/>
-            <text x="266" y="116" font-size="10.5" fill="#991B1B" font-weight="700">${vi?'Mã gas & kg nạp':'Gas type & kg'}</text>
+          <h3 class="mb-3">${vi ? 'Mẹo kiểm tra nhãn gas lạnh trên dàn nóng' : 'AC Outdoor Unit Nameplate Guide'}</h3>
+          <svg viewBox="0 0 390 190" style="width:100%;height:auto;border:1px solid var(--border);border-radius:12px;background:#F6FAF7" role="img">
+            <rect x="18" y="18" width="232" height="154" rx="10" fill="#FFFFFF" stroke="#072E22" stroke-width="2"/>
+            <rect x="18" y="18" width="232" height="30" rx="8" fill="#072E22"/>
+            <text x="32" y="38" fill="#FFFFFF" font-size="11.5" font-weight="700">AIR CONDITIONER NAMEPLATE</text>
+            <text x="32" y="70" font-size="11.5" fill="#0B2118">Model: INVERTER-24K</text>
+            <text x="32" y="95" font-size="11.5" fill="#0B2118" font-weight="700">Power Input: 2.15 kW</text>
+            <text x="32" y="120" font-size="11.5" fill="#0D5436" font-weight="800">Refrigerant: R32 / 1.15 kg</text>
+            <text x="32" y="145" font-size="11.5" fill="#0B2118">Cooling Capacity: 7.0 kW</text>
+            <line x1="208" y1="91" x2="266" y2="66" stroke="#10B981" stroke-width="2"/>
+            <text x="272" y="70" font-size="11" fill="#072E22" font-weight="700">${vi?'Công suất (kW)':'Power (kW)'}</text>
+            <line x1="208" y1="116" x2="266" y2="116" stroke="#B91C1C" stroke-width="2"/>
+            <text x="272" y="120" font-size="11" fill="#991B1B" font-weight="700">${vi?'Mã gas & kg nạp':'Gas type & kg'}</text>
           </svg>
         </div>
         <div class="card">
-          <h3 class="mb-2">${vi ? 'Quy đổi đơn vị nhanh' : 'Unit Conversion Reference'}</h3>
+          <h3 class="mb-3">${vi ? 'Quy đổi đơn vị nhanh' : 'Unit Conversion Reference'}</h3>
           <div class="table-wrap">
             <table>
               <tbody>
@@ -2800,7 +2968,7 @@
       downloadCsv([['Category','Unit','Source',...I18N[state.lang].months], ['Grid','kWh','bill',0,0,0,0,0,0,0,0,0,0,0,0]], 'xanhmark_template.csv');
     };
     document.getElementById('openGuideModalBtn').onclick = () => {
-      openModal(vi?'Hướng dẫn sử dụng XanhMark':'XanhMark Quick Guide', `<p class="text-sm muted">${vi?'1. Bắt đầu ở Mục 2 (Ước tính cấp độ & chi phí).<br>2. Nhập hóa đơn 12 tháng tại Mục 3.<br>3. Xem biểu đồ & in PDF tại Mục 4.<br>4. Tìm nhà cung cấp xanh tại Mục 5.':'1. Start in View 2 (Level & Cost Estimator).<br>2. Enter 12-month bills in View 3.<br>3. View charts & print PDF in View 4.<br>4. Discover green vendors in View 5.'}</p>`);
+      openModal(vi?'Hướng dẫn sử dụng XanhMark':'XanhMark Quick Guide', `<p class="text-sm muted" style="line-height:1.75">${vi?'1. Bắt đầu ở mục Đăng ký & Đánh giá (Ước tính cấp độ & chi phí).<br>2. Nhập hóa đơn 12 tháng tại mục Kiểm kê KNK.<br>3. Xem biểu đồ tương tác & in PDF tại Dashboard.<br>4. Tìm nhà cung cấp xanh tại Danh bạ & Thư viện.':'1. Start in Register & Assess (Level & Cost Estimator).<br>2. Enter 12-month utility bills in GHG Inventory.<br>3. View interactive charts & print PDF in Dashboard.<br>4. Discover green vendors in Directory & Library.'}</p>`);
     };
   }
 
@@ -2846,9 +3014,7 @@
     else if (state.activeView === 'directory') renderDirectory();
   }
 
-  document.querySelectorAll('.nav-btn').forEach(btn => {
-    btn.onclick = () => setView(btn.dataset.view);
-  });
+  document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => setView(btn.dataset.view); });
   document.getElementById('brandBtn').onclick = () => setView('overview');
   document.getElementById('langViBtn').onclick = () => { state.lang = 'vi'; saveState(); renderActiveView(); };
   document.getElementById('langEnBtn').onclick = () => { state.lang = 'en'; saveState(); renderActiveView(); };
@@ -2859,8 +3025,14 @@
   };
   document.getElementById('modalCloseBtn').onclick = closeModal;
   document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
+  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
 
-  // Boot
+  /* Frosted header elevation on scroll */
+  const topbar = document.getElementById('topbar');
+  window.addEventListener('scroll', () => {
+    topbar.classList.toggle('scrolled', window.scrollY > 10);
+  }, { passive: true });
+
   setView(state.activeView || 'overview');
 })();
 </script>
