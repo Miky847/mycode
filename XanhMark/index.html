@@ -196,29 +196,102 @@
     gap: 10px;
     flex-shrink: 0;
   }
-  .lang-switch {
+  .lang-dropdown {
+    position: relative;
     display: inline-flex;
     align-items: center;
-    background: var(--wash);
-    border: 1px solid var(--border);
-    border-radius: 999px;
-    padding: 3px;
   }
-  .lang-btn {
-    border: none;
-    background: transparent;
-    padding: 5px 11px;
+  .lang-trigger {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 6px 11px 6px 7px;
+    border-radius: 999px;
+    border: 1px solid var(--border-strong);
+    background: var(--wash);
+    color: var(--forest-900);
     font-size: 13px;
     font-weight: 700;
-    border-radius: 999px;
     cursor: pointer;
-    color: var(--muted);
-    transition: background-color 0.18s var(--ease), color 0.18s var(--ease);
+    transition: background-color 0.18s var(--ease), border-color 0.18s var(--ease);
   }
-  .lang-btn.active {
-    background: var(--forest-900);
-    color: #FFFFFF;
-    box-shadow: 0 1px 4px rgba(7, 46, 34, 0.2);
+  .lang-trigger:hover {
+    background: var(--wash-2);
+    border-color: var(--forest-800);
+  }
+  .lang-flag {
+    display: inline-flex;
+    align-items: center;
+    flex-shrink: 0;
+    line-height: 0;
+  }
+  .lang-flag svg {
+    width: 22px;
+    height: 15px;
+    border-radius: 3px;
+    display: block;
+    overflow: hidden;
+    box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.14);
+  }
+  .lang-chevron {
+    color: var(--muted);
+    transition: transform 0.18s var(--ease);
+  }
+  .lang-dropdown.open .lang-chevron {
+    transform: rotate(180deg);
+  }
+  .lang-menu {
+    display: none;
+    position: absolute;
+    top: calc(100% + 8px);
+    right: 0;
+    min-width: 192px;
+    margin: 0;
+    padding: 6px;
+    list-style: none;
+    background: var(--surface);
+    border: 1px solid var(--border-strong);
+    border-radius: 12px;
+    box-shadow: var(--shadow-lg);
+    z-index: 150;
+  }
+  .lang-dropdown.open .lang-menu {
+    display: block;
+    animation: viewFadeIn 0.16s var(--ease) both;
+  }
+  .lang-menu li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 9px 11px;
+    border-radius: 8px;
+    font-size: 13.5px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: background-color 0.14s var(--ease);
+  }
+  .lang-menu li:hover,
+  .lang-menu li:focus-visible {
+    background: var(--wash);
+    outline: none;
+  }
+  .lang-menu li.active {
+    background: #E6F6EF;
+    color: var(--forest-900);
+  }
+  .lang-opt-text small {
+    color: var(--muted);
+    font-weight: 600;
+  }
+  .lang-check {
+    margin-left: auto;
+    color: var(--emerald-600);
+    font-weight: 800;
+    opacity: 0;
+  }
+  .lang-menu li.active .lang-check {
+    opacity: 1;
   }
 
   .mobile-menu-btn {
@@ -876,7 +949,81 @@
     overflow: hidden;
     background: var(--wash-2);
   }
-  .mrv-seg { height: 100%; transition: width 0.45s var(--ease); }
+  .mrv-seg {
+    height: 100%;
+    transition: width 0.45s var(--ease), filter 0.15s ease;
+    cursor: help;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .mrv-seg:hover {
+    filter: brightness(1.08);
+  }
+  .mrv-seg:focus-visible {
+    outline: 2px solid var(--forest-900);
+    outline-offset: -2px;
+  }
+  .mrv-summary-pills {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+  }
+  .mrv-summary-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 13px;
+    color: var(--muted);
+  }
+  .mrv-legend {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 10px;
+    margin-top: 12px;
+  }
+  @media (max-width: 720px) {
+    .mrv-legend { grid-template-columns: 1fr; }
+  }
+  .mrv-legend-item {
+    display: flex;
+    align-items: flex-start;
+    gap: 9px;
+    padding: 10px 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border);
+    background: #FAFDFB;
+    font-size: 13px;
+    line-height: 1.45;
+  }
+  .mrv-dot {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    flex-shrink: 0;
+    margin-top: 4px;
+    print-color-adjust: exact;
+    -webkit-print-color-adjust: exact;
+  }
+  .mrv-help-box {
+    left: 0;
+    transform: translateX(-10px);
+  }
+  .ghg-step-nav {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    margin-top: 18px;
+  }
+  .ghg-next-card {
+    margin-top: 18px;
+    background: linear-gradient(135deg, #EBF4EF 0%, #F4FBF7 100%);
+    border: 1.5px solid rgba(16, 185, 129, 0.42);
+    border-radius: var(--radius);
+    padding: 20px 22px;
+  }
 
   .chart-wrap { width: 100%; position: relative; }
   .chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
@@ -898,14 +1045,20 @@
     background: var(--forest-900);
     color: #FFFFFF;
     font-size: 13px;
-    font-weight: 600;
-    padding: 7px 11px;
-    border-radius: 8px;
+    font-weight: 500;
+    line-height: 1.45;
+    padding: 8px 12px;
+    border-radius: 9px;
     box-shadow: var(--shadow-md);
     opacity: 0;
     transform: translate(-50%, -115%);
     transition: opacity 0.14s ease;
-    white-space: nowrap;
+    white-space: normal;
+    max-width: min(320px, 90vw);
+    text-align: left;
+  }
+  .svg-tooltip.below {
+    transform: translate(-50%, 16px);
   }
   .svg-tooltip.visible { opacity: 1; }
 
@@ -1055,9 +1208,39 @@
     </ul>
 
     <div class="topbar-actions">
-      <div class="lang-switch" role="group" aria-label="Language switch">
-        <button class="lang-btn active" id="langViBtn" type="button">VI</button>
-        <button class="lang-btn" id="langEnBtn" type="button">EN</button>
+      <div class="lang-dropdown" id="langDropdown">
+        <button class="lang-trigger" id="langTriggerBtn" type="button" aria-haspopup="listbox" aria-expanded="false" aria-label="Chọn ngôn ngữ">
+          <span class="lang-flag" id="langCurrentFlag" aria-hidden="true"></span>
+          <span id="langCurrentLabel">VI</span>
+          <svg class="lang-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="6 9 12 15 18 9"/>
+          </svg>
+        </button>
+        <ul class="lang-menu" id="langMenu" role="listbox" aria-label="Language options">
+          <li role="option" id="langOptVi" data-lang="vi" aria-selected="true" tabindex="0">
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#DA251D"/>
+                <polygon points="15,4 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15" fill="#FFFF00"/>
+              </svg>
+            </span>
+            <span class="lang-opt-text">Tiếng Việt <small>(VI)</small></span>
+            <span class="lang-check" aria-hidden="true">✓</span>
+          </li>
+          <li role="option" id="langOptEn" data-lang="en" aria-selected="false" tabindex="0">
+            <span class="lang-flag" aria-hidden="true">
+              <svg viewBox="0 0 30 20">
+                <rect width="30" height="20" fill="#012169"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFFFFF" stroke-width="4.2"/>
+                <path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.8"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#FFFFFF" stroke-width="6.2"/>
+                <path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.6"/>
+              </svg>
+            </span>
+            <span class="lang-opt-text">English <small>(EN)</small></span>
+            <span class="lang-check" aria-hidden="true">✓</span>
+          </li>
+        </ul>
       </div>
       <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu" aria-expanded="false">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
@@ -1473,7 +1656,7 @@
 
     const screening = calcScreening();
     const annualSavingsVnd = gridKwh * (screening.savingsPct / 100) * safeNum(state.tariffVnd);
-    return { fuelT, waterT, refT, scope1T, scope2T, scope3T, totalT, gridKwh, solarKwh, intensityKg, unitVi, unitEn, mrvPct, annualSavingsVnd, savingsPct: screening.savingsPct };
+    return { fuelT, waterT, refT, scope1T, scope2T, scope3T, totalT, gridKwh, solarKwh, intensityKg, unitVi, unitEn, mrvPct, srcCounts, srcTotal, annualSavingsVnd, savingsPct: screening.savingsPct };
   }
 
   /* ==================== UI HELPERS ==================== */
@@ -1543,30 +1726,34 @@
     els.forEach(el => revealObserver.observe(el));
   }
 
-  /* Interactive SVG Tooltip */
+  /* Interactive SVG & MRV Tooltip (viewport-clamped) */
   const svgTooltip = document.getElementById('svgTooltip');
+  function positionTooltip(x, y) {
+    const pad = 12;
+    const halfW = (svgTooltip.offsetWidth || 160) / 2;
+    const clampedX = Math.max(pad + halfW, Math.min(window.innerWidth - pad - halfW, x));
+    const showBelow = y < (svgTooltip.offsetHeight || 40) + 24;
+    svgTooltip.classList.toggle('below', showBelow);
+    svgTooltip.style.left = clampedX + 'px';
+    svgTooltip.style.top = y + 'px';
+  }
   function bindSvgTooltips(root) {
     root.querySelectorAll('[data-tip]').forEach(el => {
       el.addEventListener('mouseenter', (e) => {
         svgTooltip.textContent = el.dataset.tip;
         svgTooltip.classList.add('visible');
-        moveTooltip(e);
+        positionTooltip(e.clientX, e.clientY);
       });
-      el.addEventListener('mousemove', moveTooltip);
+      el.addEventListener('mousemove', (e) => positionTooltip(e.clientX, e.clientY));
       el.addEventListener('mouseleave', () => svgTooltip.classList.remove('visible'));
       el.addEventListener('focus', () => {
         const rect = el.getBoundingClientRect();
         svgTooltip.textContent = el.dataset.tip;
-        svgTooltip.style.left = (rect.left + rect.width / 2) + 'px';
-        svgTooltip.style.top = rect.top + 'px';
         svgTooltip.classList.add('visible');
+        positionTooltip(rect.left + rect.width / 2, rect.top);
       });
       el.addEventListener('blur', () => svgTooltip.classList.remove('visible'));
     });
-  }
-  function moveTooltip(e) {
-    svgTooltip.style.left = e.clientX + 'px';
-    svgTooltip.style.top = e.clientY + 'px';
   }
 
   function setView(viewName) {
@@ -1584,16 +1771,44 @@
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  const LANG_META = {
+    vi: {
+      code: 'VI',
+      ariaLabel: 'Chọn ngôn ngữ',
+      flagSvg: `<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#DA251D"/><polygon points="15,4 16.35,8.15 20.71,8.15 17.18,10.71 18.53,14.85 15,12.29 11.47,14.85 12.82,10.71 9.29,8.15 13.65,8.15" fill="#FFFF00"/></svg>`
+    },
+    en: {
+      code: 'EN',
+      ariaLabel: 'Select language',
+      flagSvg: `<svg viewBox="0 0 30 20"><rect width="30" height="20" fill="#012169"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#FFFFFF" stroke-width="4.2"/><path d="M0,0 L30,20 M30,0 L0,20" stroke="#C8102E" stroke-width="1.8"/><path d="M15,0 V20 M0,10 H30" stroke="#FFFFFF" stroke-width="6.2"/><path d="M15,0 V20 M0,10 H30" stroke="#C8102E" stroke-width="3.6"/></svg>`
+    }
+  };
+
   function updateChromeText() {
     const t = I18N[state.lang];
+    const meta = LANG_META[state.lang] || LANG_META.vi;
     ['overview','registration','ghg','dashboard','directory'].forEach(k => {
       const a = document.getElementById('nav-' + k);
       const b = document.getElementById('mnav-' + k);
       if (a) a.textContent = t.nav[k];
       if (b) b.textContent = t.nav[k];
     });
-    document.getElementById('langViBtn').classList.toggle('active', state.lang === 'vi');
-    document.getElementById('langEnBtn').classList.toggle('active', state.lang === 'en');
+    const flagEl = document.getElementById('langCurrentFlag');
+    const lblEl = document.getElementById('langCurrentLabel');
+    const trigEl = document.getElementById('langTriggerBtn');
+    const optVi = document.getElementById('langOptVi');
+    const optEn = document.getElementById('langOptEn');
+    if (flagEl) flagEl.innerHTML = meta.flagSvg;
+    if (lblEl) lblEl.textContent = meta.code;
+    if (trigEl) trigEl.setAttribute('aria-label', meta.ariaLabel);
+    if (optVi) {
+      optVi.classList.toggle('active', state.lang === 'vi');
+      optVi.setAttribute('aria-selected', String(state.lang === 'vi'));
+    }
+    if (optEn) {
+      optEn.classList.toggle('active', state.lang === 'en');
+      optEn.setAttribute('aria-selected', String(state.lang === 'en'));
+    }
     document.getElementById('footerText').textContent = t.footer;
     document.getElementById('footerVerifyBadge').textContent = t.verifyNote;
     document.documentElement.lang = state.lang;
@@ -2143,6 +2358,14 @@
     if (sav) sav.textContent = fmt(res.savingsPct, 1) + '%';
   }
 
+  const GHG_TABS = [
+    { id: 'scale', vi: 'Quy mô cơ sở', en: 'Facility Scale' },
+    { id: 'scope1', vi: 'Phạm vi 1 (Scope 1)', en: 'Scope 1' },
+    { id: 'scope2', vi: 'Phạm vi 2 (Scope 2)', en: 'Scope 2' },
+    { id: 'scope3', vi: 'Phạm vi 3 (Tùy chọn)', en: 'Scope 3 (Optional)' },
+    { id: 'solar', vi: 'Mái mặt trời', en: 'Solar Roof' }
+  ];
+
   function renderGhg() {
     const vi = state.lang === 'vi';
     const d = getYearData();
@@ -2151,6 +2374,11 @@
 
     const yearsOpts = [];
     for (let y = 2020; y <= 2030; y++) yearsOpts.push(`<option value="${y}" ${state.year===y?'selected':''}>${y}</option>`);
+
+    const clearBtnLabel = vi ? `Xóa dữ liệu ${state.year}` : `Clear ${state.year} data`;
+    const clearBtnTitle = vi
+      ? `Xóa toàn bộ Quy mô, Scope 1–3 và Mái mặt trời của năm ${state.year}`
+      : `Clear all Scale, Scope 1–3 and Solar data for ${state.year}`;
 
     document.getElementById('view-ghg').innerHTML = `
       ${d.isDemo ? `
@@ -2179,19 +2407,16 @@
           <button class="btn btn-sm" id="exportCsvBtn" type="button">${vi ? 'Xuất CSV' : 'Export CSV'}</button>
           <button class="btn btn-sm" id="exportXlsBtn" type="button">${vi ? 'Xuất Excel (.xls)' : 'Export Excel (.xls)'}</button>
           <button class="btn btn-sm" id="importCsvBtn" type="button">${vi ? 'Nhập CSV' : 'Import CSV'}</button>
-          <button class="btn btn-sm btn-danger" id="clearYearBtn" type="button">${vi ? 'Xóa năm' : 'Clear year'}</button>
+          <button class="btn btn-sm btn-danger" id="clearYearBtn" type="button" title="${escapeHtml(clearBtnTitle)}">${clearBtnLabel}</button>
         </div>
       </div>
 
       <div class="tabs-bar">
-        <button class="tab-btn ${tab==='scale'?'active':''}" data-ghgtab="scale">${vi ? 'Quy mô cơ sở' : 'Facility Scale'}</button>
-        <button class="tab-btn ${tab==='scope1'?'active':''}" data-ghgtab="scope1">${vi ? 'Phạm vi 1 (Scope 1)' : 'Scope 1'}</button>
-        <button class="tab-btn ${tab==='scope2'?'active':''}" data-ghgtab="scope2">${vi ? 'Phạm vi 2 (Scope 2)' : 'Scope 2'}</button>
-        <button class="tab-btn ${tab==='scope3'?'active':''}" data-ghgtab="scope3">${vi ? 'Phạm vi 3 (Tùy chọn)' : 'Scope 3 (Optional)'}</button>
-        <button class="tab-btn ${tab==='solar'?'active':''}" data-ghgtab="solar">${vi ? 'Mái mặt trời' : 'Solar Roof'}</button>
+        ${GHG_TABS.map(tb => `<button class="tab-btn ${tab===tb.id?'active':''}" data-ghgtab="${tb.id}">${vi ? tb.vi : tb.en}</button>`).join('')}
       </div>
 
       <div id="ghgTabContent"></div>
+      <div id="ghgStepNavMount"></div>
 
       <div class="floating-strip">
         <div class="strip-item"><span class="strip-label">Scope 1</span><span class="strip-val" id="stripS1">${fmt(res.scope1T, 2)} tCO₂e</span></div>
@@ -2199,6 +2424,7 @@
         <div class="strip-item"><span class="strip-label">Scope 3</span><span class="strip-val" id="stripS3">${fmt(res.scope3T, 2)} tCO₂e</span></div>
         <div class="strip-item"><span class="strip-label">${vi ? 'Tổng phát thải' : 'Total Emissions'}</span><span class="strip-val" id="stripTot" style="color:#6EE7B7">${fmt(res.totalT, 2)} tCO₂e</span></div>
         <div class="strip-item"><span class="strip-label">${vi ? 'Tiết kiệm điện gợi ý' : 'Est. Power Savings'}</span><span class="strip-val" id="stripSav">${fmt(res.savingsPct, 1)}%</span></div>
+        <button type="button" class="btn btn-sm btn-emerald" id="stripDashBtn">${vi ? 'Xem Dashboard →' : 'View Dashboard →'}</button>
       </div>
     `;
 
@@ -2211,9 +2437,27 @@
       renderGhg();
     };
     const clearFn = () => {
-      state.years[state.year] = emptyYearData(); saveState();
-      showToast(vi ? 'Đã xóa dữ liệu năm ' + state.year : 'Cleared data for ' + state.year);
-      renderGhg();
+      openModal(
+        vi ? `Xác nhận xóa dữ liệu năm ${state.year}` : `Confirm clearing ${state.year} data`,
+        `
+          <p class="text-sm muted mb-4">${vi
+            ? `Thao tác này sẽ xóa sạch toàn bộ số liệu Quy mô cơ sở, Phạm vi 1, Phạm vi 2, Phạm vi 3 và Mái mặt trời của năm <strong>${state.year}</strong> (các năm khác vẫn được giữ nguyên).`
+            : `This will clear all Facility Scale, Scope 1, Scope 2, Scope 3 and Solar Roof entries for <strong>${state.year}</strong> (other years remain untouched).`
+          }</p>
+          <div class="flex flex-wrap gap-2" style="justify-content:flex-end">
+            <button type="button" class="btn btn-sm" id="cancelClearYearBtn">${vi ? 'Hủy' : 'Cancel'}</button>
+            <button type="button" class="btn btn-sm btn-danger" id="confirmClearYearBtn">${vi ? `Xác nhận xóa năm ${state.year}` : `Confirm clear ${state.year}`}</button>
+          </div>
+        `
+      );
+      document.getElementById('cancelClearYearBtn').onclick = closeModal;
+      document.getElementById('confirmClearYearBtn').onclick = () => {
+        state.years[state.year] = emptyYearData();
+        saveState();
+        closeModal();
+        showToast(vi ? 'Đã xóa dữ liệu năm ' + state.year : 'Cleared data for ' + state.year);
+        renderGhg();
+      };
     };
     document.getElementById('clearYearBtn').onclick = clearFn;
     const clearTop = document.getElementById('clearYearBtnTop');
@@ -2221,6 +2465,7 @@
     document.getElementById('exportCsvBtn').onclick = exportGhgCsv;
     document.getElementById('exportXlsBtn').onclick = exportExcelXml;
     document.getElementById('importCsvBtn').onclick = () => document.getElementById('csvFileInput').click();
+    document.getElementById('stripDashBtn').onclick = () => setView('dashboard');
     document.querySelectorAll('[data-ghgtab]').forEach(b => b.onclick = () => { state.ghgSubTab = b.dataset.ghgtab; saveState(); renderGhg(); });
 
     if (tab === 'scale') renderGhgScale(d);
@@ -2228,6 +2473,71 @@
     else if (tab === 'scope2') renderGhgScope2(d);
     else if (tab === 'scope3') renderGhgScope3(d);
     else renderGhgSolar(d);
+
+    renderGhgStepNav(tab, res);
+  }
+
+  function renderGhgStepNav(tab, res) {
+    const vi = state.lang === 'vi';
+    const mount = document.getElementById('ghgStepNavMount');
+    if (!mount) return;
+    const idx = GHG_TABS.findIndex(t => t.id === tab);
+    const prevTab = idx > 0 ? GHG_TABS[idx - 1] : null;
+    const nextTab = idx < GHG_TABS.length - 1 ? GHG_TABS[idx + 1] : null;
+
+    if (nextTab) {
+      mount.innerHTML = `
+        <div class="ghg-step-nav">
+          ${prevTab ? `<button type="button" class="btn btn-sm" id="ghgStepPrevBtn">← ${vi ? 'Quay lại: ' + prevTab.vi : 'Back: ' + prevTab.en}</button>` : '<span></span>'}
+          <button type="button" class="btn btn-primary btn-sm" id="ghgStepNextBtn">${vi ? 'Tiếp theo: ' + nextTab.vi : 'Next: ' + nextTab.en} →</button>
+        </div>
+      `;
+    } else {
+      const scr = calcScreening();
+      const chk = calcChecklistProgress();
+      const checklistDone = scr.answered === 17 && chk.pct === 100;
+      const mrvLine = res.srcTotal > 0
+        ? (vi ? `Độ tin cậy nguồn: ${res.srcTotal} mục đã nhập (Ước tính: ${res.mrvPct.estimate}%).` : `MRV reliability: ${res.srcTotal} entries tracked (Estimated: ${res.mrvPct.estimate}%).`)
+        : (vi ? 'Chưa có dữ liệu nguồn phát thải để tính độ tin cậy MRV.' : 'No emission sources entered yet for MRV reliability.');
+      mount.innerHTML = `
+        <div class="ghg-next-card">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h3>${vi ? `Hoàn tất nhập liệu kiểm kê năm ${state.year}` : `${state.year} GHG Inventory Entry Complete`}</h3>
+              <p class="text-sm muted mt-1 tabular">
+                ${vi
+                  ? `Tổng phát thải hiện tại: <strong>${fmt(res.totalT, 2)} tCO₂e</strong> • ${mrvLine} • Sàng lọc ${scr.answered}/17 & Checklist ${chk.pct}%.`
+                  : `Current total: <strong>${fmt(res.totalT, 2)} tCO₂e</strong> • ${mrvLine} • Screened ${scr.answered}/17 & Checklist ${chk.pct}%.`
+                }
+              </p>
+            </div>
+            ${prevTab ? `<button type="button" class="btn btn-sm" id="ghgStepPrevBtn">← ${vi ? 'Quay lại: ' + prevTab.vi : 'Back: ' + prevTab.en}</button>` : ''}
+          </div>
+          <div class="flex flex-wrap gap-2 mt-4">
+            <button type="button" class="btn btn-emerald" id="ghgFinishDashBtn">${vi ? 'Mở Dashboard xem báo cáo →' : 'Open Dashboard Report →'}</button>
+            <button type="button" class="btn" id="ghgFinishChecklistBtn">${checklistDone
+              ? (vi ? 'Xem lại Checklist minh chứng' : 'Review Evidence Checklist')
+              : (vi ? 'Hoàn thiện 17 câu sàng lọc & Checklist' : 'Complete 17-Item Screen & Checklist')
+            }</button>
+            <button type="button" class="btn" id="ghgFinishExportXlsBtn">${vi ? 'Xuất Excel (.xls)' : 'Export Excel (.xls)'}</button>
+            <button type="button" class="btn" id="ghgFinishDirBtn">${vi ? 'Tìm NCC điện mặt trời & xanh' : 'Find Solar & Green Suppliers'}</button>
+          </div>
+        </div>
+      `;
+      document.getElementById('ghgFinishDashBtn').onclick = () => setView('dashboard');
+      document.getElementById('ghgFinishChecklistBtn').onclick = () => { state.regStep = 3; saveState(); setView('registration'); };
+      document.getElementById('ghgFinishExportXlsBtn').onclick = exportExcelXml;
+      document.getElementById('ghgFinishDirBtn').onclick = () => { state.dirSubTab = 'directory'; saveState(); setView('directory'); };
+    }
+
+    const prevBtn = document.getElementById('ghgStepPrevBtn');
+    if (prevBtn && prevTab) prevBtn.onclick = () => {
+      state.ghgSubTab = prevTab.id; saveState(); renderGhg(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+    const nextBtn = document.getElementById('ghgStepNextBtn');
+    if (nextBtn && nextTab) nextBtn.onclick = () => {
+      state.ghgSubTab = nextTab.id; saveState(); renderGhg(); window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
   }
 
   function renderMonthBlock(title, unit, dataObj, pathKey, extraBtnHtml = '') {
@@ -2605,18 +2915,85 @@
         </div>
       </div>
 
-      <div class="card mb-4">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-          <h4>${vi ? 'Độ tin cậy nguồn số liệu (MRV)' : 'Data Source Reliability (MRV)'}</h4>
-          <span class="text-xs muted tabular">${vi?'Hóa đơn':'Bill'}: ${res.mrvPct.bill}% • ${vi?'Cân-đo':'Metered'}: ${res.mrvPct.meter}% • ${vi?'Ước tính':'Estimated'}: ${res.mrvPct.estimate}%</span>
-        </div>
-        <div class="mrv-bar">
-          <div class="mrv-seg" style="width:${res.mrvPct.bill}%;background:#10B981"></div>
-          <div class="mrv-seg" style="width:${res.mrvPct.meter}%;background:#0EA5E9"></div>
-          <div class="mrv-seg" style="width:${res.mrvPct.estimate}%;background:#F59E0B"></div>
-        </div>
-        ${res.mrvPct.estimate > 30 ? `<div class="demo-banner mt-3" style="margin-bottom:0">${vi ? 'Cảnh báo: Tỷ lệ dữ liệu "Ước tính" đang vượt 30%. Cần bổ sung hóa đơn/cân-đo để giảm rủi ro khi thẩm định.' : 'Warning: Estimated data exceeds 30%. Add utility bills or metered logs to reduce audit risk.'}</div>` : ''}
-      </div>
+      ${(() => {
+        const mrvItems = [
+          {
+            key: 'bill', color: '#10B981',
+            label: vi ? 'Hóa đơn' : 'Utility bill',
+            level: vi ? 'Tin cậy cao' : 'High reliability',
+            desc: vi ? 'Lấy trực tiếp từ hóa đơn điện, nước, nhiên liệu của nhà cung cấp.' : 'Taken directly from supplier electricity, water, and fuel bills.'
+          },
+          {
+            key: 'meter', color: '#0EA5E9',
+            label: vi ? 'Cân-đo' : 'Metered',
+            level: vi ? 'Tin cậy khá cao' : 'Medium-high reliability',
+            desc: vi ? 'Đo trực tiếp bằng đồng hồ phụ, cân rác hoặc nhật ký nạp gas thực tế.' : 'Directly measured via sub-meters, waste scales, or refrigerant recharge logs.'
+          },
+          {
+            key: 'estimate', color: '#F59E0B',
+            label: vi ? 'Ước tính' : 'Estimated',
+            level: vi ? 'Tin cậy thấp' : 'Low reliability',
+            desc: vi ? 'Số liệu tạm tính hoặc nội suy; dễ bị yêu cầu bổ sung chứng từ khi thẩm định.' : 'Estimated or interpolated figures; likely to require supporting evidence during audit.'
+          }
+        ];
+        return `
+          <div class="card mb-4">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+              <div class="flex items-center gap-2">
+                <h4>${vi ? 'Độ tin cậy nguồn số liệu (MRV)' : 'Data Source Reliability (MRV)'}</h4>
+                <span class="tooltip-wrap" tabindex="0">
+                  <span class="tooltip-icon" aria-label="MRV Info">?</span>
+                  <span class="tooltip-box mrv-help-box">${vi
+                    ? 'MRV gồm Đo lường, Báo cáo và Thẩm định. Tỷ lệ Hóa đơn và Cân-đo càng cao thì rủi ro bị trả hồ sơ khi thẩm định càng thấp.'
+                    : 'MRV stands for Measurement, Reporting and Verification. Higher Bill and Metered shares reduce audit risk.'
+                  }</span>
+                </span>
+              </div>
+              <div class="mrv-summary-pills tabular">
+                ${res.srcTotal === 0
+                  ? `<span class="text-xs muted">${vi ? 'Chưa có dữ liệu nguồn' : 'No source data yet'}</span>`
+                  : mrvItems.map(m => `
+                    <span class="mrv-summary-pill">
+                      <span class="mrv-dot" style="background:${m.color};margin-top:0"></span>
+                      <span>${m.label}: <strong>${res.mrvPct[m.key]}%</strong></span>
+                    </span>
+                  `).join('')
+                }
+              </div>
+            </div>
+            <div class="mrv-bar" role="group" aria-label="${vi ? 'Phân bổ độ tin cậy nguồn số liệu MRV' : 'MRV data reliability breakdown'}">
+              ${res.srcTotal === 0 ? '' : mrvItems.map(m => {
+                const pct = res.mrvPct[m.key];
+                const cnt = res.srcCounts[m.key];
+                if (pct <= 0) return '';
+                const tip = `${m.label} (${m.level}) — ${pct}% (${cnt}/${res.srcTotal} ${vi ? 'mục' : 'items'}): ${m.desc}`;
+                return `<div class="mrv-seg" tabindex="0" role="img" aria-label="${escapeHtml(tip)}" data-tip="${escapeHtml(tip)}" style="width:${pct}%;background:${m.color}"></div>`;
+              }).join('')}
+            </div>
+            ${res.srcTotal === 0
+              ? `<p class="text-xs muted mt-2">${vi ? 'Hãy nhập số liệu ở mục Kiểm kê KNK để xem phân bổ độ tin cậy nguồn.' : 'Enter activity data in GHG Inventory to see data source reliability.'}</p>`
+              : `
+                <div class="mrv-legend">
+                  ${mrvItems.map(m => {
+                    const pct = res.mrvPct[m.key];
+                    const cnt = res.srcCounts[m.key];
+                    return `
+                      <div class="mrv-legend-item">
+                        <span class="mrv-dot" style="background:${m.color}"></span>
+                        <div>
+                          <div class="tabular"><strong>${m.label}</strong> · ${m.level} — ${pct}% (${cnt}/${res.srcTotal})</div>
+                          <div class="text-xs muted">${m.desc}</div>
+                        </div>
+                      </div>
+                    `;
+                  }).join('')}
+                </div>
+              `
+            }
+            ${res.mrvPct.estimate > 30 ? `<div class="demo-banner mt-3" style="margin-bottom:0">${vi ? 'Cảnh báo: Tỷ lệ dữ liệu “Ước tính” đang vượt 30%. Cần bổ sung hóa đơn/cân-đo để giảm rủi ro khi thẩm định.' : 'Warning: Estimated data exceeds 30%. Add utility bills or metered logs to reduce audit risk.'}</div>` : ''}
+          </div>
+        `;
+      })()}
 
       <div class="grid grid-2 mb-4">
         <div class="card">
@@ -3016,8 +3393,42 @@
 
   document.querySelectorAll('.nav-btn').forEach(btn => { btn.onclick = () => setView(btn.dataset.view); });
   document.getElementById('brandBtn').onclick = () => setView('overview');
-  document.getElementById('langViBtn').onclick = () => { state.lang = 'vi'; saveState(); renderActiveView(); };
-  document.getElementById('langEnBtn').onclick = () => { state.lang = 'en'; saveState(); renderActiveView(); };
+  const langDropdown = document.getElementById('langDropdown');
+  const langTriggerBtn = document.getElementById('langTriggerBtn');
+  function closeLangMenu() {
+    langDropdown.classList.remove('open');
+    langTriggerBtn.setAttribute('aria-expanded', 'false');
+  }
+  function setLanguage(code) {
+    state.lang = code;
+    saveState();
+    closeLangMenu();
+    renderActiveView();
+  }
+  langTriggerBtn.onclick = (e) => {
+    e.stopPropagation();
+    const isOpen = langDropdown.classList.toggle('open');
+    langTriggerBtn.setAttribute('aria-expanded', String(isOpen));
+  };
+  document.querySelectorAll('#langMenu [data-lang]').forEach(opt => {
+    opt.onclick = () => setLanguage(opt.dataset.lang);
+    opt.onkeydown = (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        setLanguage(opt.dataset.lang);
+      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
+        e.preventDefault();
+        const opts = Array.from(document.querySelectorAll('#langMenu [data-lang]'));
+        const cur = opts.indexOf(opt);
+        const next = opts[(cur + (e.key === 'ArrowDown' ? 1 : -1) + opts.length) % opts.length];
+        next.focus();
+      }
+    };
+  });
+  document.addEventListener('click', (e) => {
+    if (!langDropdown.contains(e.target)) closeLangMenu();
+  });
+
   document.getElementById('mobileMenuBtn').onclick = () => {
     const dr = document.getElementById('mobileNavDrawer');
     const open = dr.classList.toggle('open');
@@ -3025,7 +3436,12 @@
   };
   document.getElementById('modalCloseBtn').onclick = closeModal;
   document.getElementById('modalBackdrop').onclick = (e) => { if (e.target.id === 'modalBackdrop') closeModal(); };
-  window.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeModal(); });
+  window.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape') {
+      closeModal();
+      closeLangMenu();
+    }
+  });
 
   /* Frosted header elevation on scroll */
   const topbar = document.getElementById('topbar');
