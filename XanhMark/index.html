@@ -2383,8 +2383,7 @@
     document.getElementById('view-ghg').innerHTML = `
       ${d.isDemo ? `
         <div class="demo-banner">
-          <span><strong>${vi ? 'Đang xem dữ liệu mẫu 2026' : 'Viewing illustrative 2026 demo data'}</strong> ${vTag()} — ${vi ? 'Bạn có thể chỉnh sửa trực tiếp hoặc xóa để nhập số thực tế.' : 'Edit directly or clear to enter your own numbers.'}</span>
-          <button type="button" class="btn btn-sm btn-danger" id="clearYearBtnTop">${vi ? 'Xóa để nhập mới' : 'Clear to start fresh'}</button>
+          <span><strong>${vi ? `Đang xem dữ liệu mẫu ${state.year}` : `Viewing illustrative ${state.year} demo data`}</strong> ${vTag()} — ${vi ? `Bạn có thể chỉnh sửa trực tiếp hoặc bấm “${clearBtnLabel}” bên dưới để nhập số thực tế.` : `Edit directly or click “${clearBtnLabel}” below to enter your own numbers.`}</span>
         </div>
       ` : ''}
 
@@ -2460,8 +2459,6 @@
       };
     };
     document.getElementById('clearYearBtn').onclick = clearFn;
-    const clearTop = document.getElementById('clearYearBtnTop');
-    if (clearTop) clearTop.onclick = clearFn;
     document.getElementById('exportCsvBtn').onclick = exportGhgCsv;
     document.getElementById('exportXlsBtn').onclick = exportExcelXml;
     document.getElementById('importCsvBtn').onclick = () => document.getElementById('csvFileInput').click();
