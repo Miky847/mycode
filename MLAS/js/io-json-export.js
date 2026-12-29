@@ -201,7 +201,7 @@
       state.textboxes = parsed.textboxes || [];
       state.sources = parsed.sources || []; state.evidence = parsed.evidence || [];
       // Restore hypotheses from canonical JSON for both JSON and Excel project imports.
-      // The visible Gia_Thuyet sheet is a readable projection; _LB_PROJECT is canonical.
+      // The visible Hypotheses sheet is a readable projection; _LB_PROJECT is canonical.
       state.hypotheses = Array.isArray(parsed.hypotheses) ? parsed.hypotheses : [];
       state.activeLayerId = state.layers.some(layer => layer.id === parsed.activeLayerId) ? parsed.activeLayerId : (state.layers[0]?.id || null);
       state.theme = parsed.theme || state.theme;

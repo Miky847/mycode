@@ -346,3 +346,9 @@ body.anb-redacting #anb-redact-wrap { border-color: #dc2626 !important; box-shad
 .anb-rd-master { font-weight: 700; padding: 8px; margin: 6px 0; border-radius: 10px; background: rgba(220,38,38,.1); }
 .anb-rd-h { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .04em; opacity: .65; margin: 12px 0 4px; }
 @media (max-width: 768px) { #anb-redact-badge { left: 6px; top: 40px; font-size: 10px; padding: 4px 8px; } }
+/* ===== Thanh Thêm nhanh thả nổi (dockable) ===== */
+#quick-dock.floating { position: absolute; z-index: 40; border: 1px solid var(--panel-border); border-radius: 14px; box-shadow: 0 10px 28px rgba(15,23,42,.22); overflow: hidden; }
+#quick-dock-resize { display: none; }
+#quick-dock.floating #quick-dock-resize { display: block; position: absolute; right: 1px; bottom: 1px; padding: 1px 5px; cursor: nwse-resize; opacity: .55; font-size: 11px; touch-action: none; user-select: none; }
+#quick-dock [data-qd-mode].qd-active { background: #2563eb; color: #fff; border-color: #2563eb; }
+#quick-dock-bar button { background: transparent; }

@@ -209,20 +209,11 @@
           const ent = state.entities.find(x => x.id === hit.id);
           if (!ent) return;
 
-          // Multi-select with Shift key or preserve existing group selection
+          // Multi-select with Shift key or preserve existing group selection (hỗn hợp: thực thể + hộp chữ)
           if (e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) {
-            const currentIds = state.selection.type === 'entity' || state.selection.type === 'multi'
-              ? [...state.selection.ids] : [];
-            if (currentIds.includes(ent.id)) {
-              const filtered = currentIds.filter(id => id !== ent.id);
-              state.selection = filtered.length > 0
-                ? { type: filtered.length > 1 ? 'multi' : 'entity', ids: filtered }
-                : { type: null, ids: [] };
-            } else {
-              currentIds.push(ent.id);
-              state.selection = { type: currentIds.length > 1 ? 'multi' : 'entity', ids: currentIds };
-            }
-          } else if (!state.selection.ids.includes(ent.id)) {
+            if (typeof anbToggleSelectionItem === 'function') anbToggleSelectionItem('entity', ent.id);
+            else state.selection = { type: 'entity', ids: [ent.id] };
+          } else if (!(typeof anbSelectionHas === 'function' ? anbSelectionHas('entity', ent.id) : state.selection.ids.includes(ent.id))) {
             state.selection = { type: 'entity', ids: [ent.id] };
           }
 
@@ -239,6 +230,17 @@
             const item = state.entities.find(x => x.id === id);
             if (item && !item.locked && !isLayerLocked(item.layerId)) {
               interaction.initialPositions[id] = { x: item.x, y: item.y };
+            }
+          });
+          // Chọn hỗn hợp: hộp văn bản đi kèm cũng di chuyển theo nhóm
+          interaction.initialTextboxPositions = {};
+          (typeof anbSelectionItems === 'function' ? anbSelectionItems() : []).forEach(it => {
+            if (it.kind !== 'textbox') return;
+            const t = state.textboxes.find(x => x.id === it.id);
+            if (t && !t.locked && !isLayerLocked(t.layerId)) {
+              interaction.initialTextboxPositions[it.id] = t.attachedLinkId
+                ? { x: t.attachOffset?.x || 0, y: t.attachOffset?.y ?? -34 }
+                : { x: t.x, y: t.y };
             }
           });
           // A relationship whose BOTH endpoints are in the moving group belongs
@@ -258,7 +260,11 @@
         if (hit.type === 'textbox') {
           const tb = state.textboxes.find(x => x.id === hit.id);
           if (!tb) return;
-          state.selection = { type: 'textbox', ids: [tb.id] };
+          if ((e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) && typeof anbToggleSelectionItem === 'function') {
+            anbToggleSelectionItem('textbox', tb.id);
+          } else if (!(typeof anbSelectionHas === 'function' ? anbSelectionHas('textbox', tb.id) : state.selection.ids.includes(tb.id))) {
+            state.selection = { type: 'textbox', ids: [tb.id] };
+          }
           renderAll();
           if (tb.locked || isLayerLocked(tb.layerId)) return;
 
@@ -267,14 +273,27 @@
           interaction.targetId = tb.id;
           interaction.startCanvas = pt;
           interaction.initialPositions = tb.attachedLinkId
-            ? { x: tb.attachOffset?.x || 0, y: tb.attachOffset?.y || -34 }
+            ? { x: tb.attachOffset?.x || 0, y: tb.attachOffset?.y ?? -34 }
             : { x: tb.x, y: tb.y };
+          // Kéo cả nhóm đang chọn (thực thể + hộp chữ khác)
+          interaction.initialGroupPositions = {};
+          (typeof anbSelectionItems === 'function' ? anbSelectionItems() : []).forEach(it => {
+            if (it.id === tb.id) return;
+            if (it.kind === 'entity') {
+              const en = state.entities.find(x => x.id === it.id);
+              if (en && !en.locked && !isLayerLocked(en.layerId)) interaction.initialGroupPositions['entity:' + it.id] = { x: en.x, y: en.y };
+            } else if (it.kind === 'textbox') {
+              const ot = state.textboxes.find(x => x.id === it.id);
+              if (ot && !ot.locked && !isLayerLocked(ot.layerId)) interaction.initialGroupPositions['textbox:' + it.id] = ot.attachedLinkId ? { x: ot.attachOffset?.x || 0, y: ot.attachOffset?.y ?? -34 } : { x: ot.x, y: ot.y };
+            }
+          });
           return;
         }
 
         // Empty canvas clicked in Select mode -> Start Marquee Selection Box
-        const __addSel = (e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) && (state.selection.type === 'entity' || state.selection.type === 'multi');
+        const __addSel = (e.shiftKey || e.ctrlKey || e.metaKey || window.anbMultiMode) && state.selection.ids.length > 0;
         interaction.marqueeBase = __addSel ? [...state.selection.ids] : [];
+        interaction.marqueeBaseItems = __addSel && typeof anbSelectionItems === 'function' ? anbSelectionItems() : [];
         if (!__addSel) state.selection = { type: null, ids: [] };
         interaction.mode = 'marquee';
         interaction.startCanvas = pt;
@@ -309,6 +328,12 @@
               ent.x = Math.round(interaction.initialPositions[id].x + dx);
               ent.y = Math.round(interaction.initialPositions[id].y + dy);
             }
+          });
+          Object.entries(interaction.initialTextboxPositions || {}).forEach(([id, p]) => {
+            const t = state.textboxes.find(x => x.id === id);
+            if (!t) return;
+            if (t.attachedLinkId) t.attachOffset = { x: Math.round(p.x + dx), y: Math.round(p.y + dy) };
+            else { t.x = Math.round(p.x + dx); t.y = Math.round(p.y + dy); }
           });
           // Hút vào lưới (nếu bật): dời cả nhóm cùng một khoảng để không méo khoảng cách giữa các đối tượng
           const __snap = (typeof window.anbSnapDrag === 'function') ? window.anbSnapDrag(Object.keys(interaction.initialPositions)) : { x: 0, y: 0 };
@@ -368,7 +393,20 @@
               tb.x = Math.round(interaction.initialPositions.x + dx);
               tb.y = Math.round(interaction.initialPositions.y + dy);
             }
+            Object.entries(interaction.initialGroupPositions || {}).forEach(([key, p]) => {
+              const [kind, id] = key.split(/:(.*)/s).slice(0, 2);
+              if (kind === 'entity') {
+                const en = state.entities.find(x => x.id === id);
+                if (en) { en.x = Math.round(p.x + dx); en.y = Math.round(p.y + dy); }
+              } else {
+                const ot = state.textboxes.find(x => x.id === id);
+                if (!ot) return;
+                if (ot.attachedLinkId) ot.attachOffset = { x: Math.round(p.x + dx), y: Math.round(p.y + dy) };
+                else { ot.x = Math.round(p.x + dx); ot.y = Math.round(p.y + dy); }
+              }
+            });
             renderTextboxes();
+            if (Object.keys(interaction.initialGroupPositions || {}).length) { renderEntities(); renderLinks(); }
           }
           return;
         }
@@ -457,15 +495,24 @@
         } else if (interaction.mode === 'marquee' && interaction.marqueeRect) {
           const r = interaction.marqueeRect;
           if (r.width > 6 && r.height > 6) {
-            let selectedIds = state.entities
-              .filter(e => isLayerVisible(e.layerId) && e.x >= r.x && e.x <= r.x + r.width && e.y >= r.y && e.y <= r.y + r.height)
-              .map(e => e.id);
-            selectedIds = [...new Set([...(interaction.marqueeBase || []), ...selectedIds])];
-            if (selectedIds.length > 0) {
-              state.selection = {
-                type: selectedIds.length > 1 ? 'multi' : 'entity',
-                ids: selectedIds
-              };
+            // Kéo khung chọn cả thực thể lẫn hộp văn bản (tâm đối tượng nằm trong khung)
+            const inRect = (cx, cy) => cx >= r.x && cx <= r.x + r.width && cy >= r.y && cy <= r.y + r.height;
+            const foundItems = [
+              ...state.entities.filter(e => isLayerVisible(e.layerId) && inRect(e.x, e.y)).map(e => ({ kind: 'entity', id: e.id })),
+              ...state.textboxes.filter(t => {
+                if (!isLayerVisible(t.layerId)) return false;
+                if (typeof anbItemBBox === 'function') { const b = anbItemBBox({ kind: 'textbox', id: t.id }); return b && inRect(b.cx, b.cy); }
+                return inRect(t.x, t.y);
+              }).map(t => ({ kind: 'textbox', id: t.id }))
+            ];
+            if (typeof anbSetSelectionItems === 'function') {
+              const merged = [...(interaction.marqueeBaseItems || []), ...foundItems];
+              if (merged.length) anbSetSelectionItems(merged);
+            } else {
+              let selectedIds = [...new Set([...(interaction.marqueeBase || []), ...foundItems.map(x => x.id)])];
+              if (selectedIds.length > 0) {
+                state.selection = { type: selectedIds.length > 1 ? 'multi' : 'entity', ids: selectedIds };
+              }
             }
           }
           interaction.marqueeRect = null;
@@ -1179,7 +1226,18 @@
       const removedEntityIds = new Set();
       const removedLinkIds = new Set();
 
-      if (sel.type === 'entity' || sel.type === 'multi') {
+      if (sel.type === 'mixed') {
+        const items = (typeof anbSelectionItems === 'function' ? anbSelectionItems() : []);
+        const entSet = new Set(items.filter(x => x.kind === 'entity').map(x => x.id));
+        const tbSet = new Set(items.filter(x => x.kind === 'textbox').map(x => x.id));
+        const lnkSet = new Set(items.filter(x => x.kind === 'link').map(x => x.id));
+        entSet.forEach(id => removedEntityIds.add(id));
+        lnkSet.forEach(id => removedLinkIds.add(id));
+        state.links.forEach(l => { if (entSet.has(l.source) || entSet.has(l.target) || lnkSet.has(l.id)) removedLinkIds.add(l.id); });
+        state.entities = state.entities.filter(e => !entSet.has(e.id));
+        state.links = state.links.filter(l => !entSet.has(l.source) && !entSet.has(l.target) && !lnkSet.has(l.id));
+        state.textboxes = state.textboxes.filter(t => !tbSet.has(t.id));
+      } else if (sel.type === 'entity' || sel.type === 'multi') {
         const idSet = new Set(sel.ids);
         state.entities.forEach(e => { if (idSet.has(e.id)) removedEntityIds.add(e.id); });
         state.links.forEach(l => {

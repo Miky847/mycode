@@ -109,8 +109,8 @@
   // Từ khóa chữ Hán / Thái / Lào / Khmer (không có khoảng trắng giữa từ → so khớp theo chuỗi con)
   const LABEL_NON = {
     bank: ['身份证', '证件', '护照', '税号', '账号', '账户', '银行卡', '卡号', '车牌', '驾驶证', '社保号',
-      'บัตรประชาชน', 'เลขบัตร', 'หนังสือเดินทาง', 'พาสปอร์ต', 'เลขประจำตัว', 'เลขที่บัญชี', 'บัญชี', 'ทะเบียน', 'ใบขับขี่', 'เลขภาษี',
-      'ບັດປະຈຳຕົວ', 'ເລກບັດ', 'ໜັງສືຜ່ານແດນ', 'ພາສປອດ', 'ເລກປະຈຳຕົວ', 'ປ້າຍທະບຽນ', 'ເລກບັນຊີ', 'ບັນຊີ', 'ໃບຂັບຂີ່', 'ເລກພາສີ',
+      'บัตรประชาชน', 'บัตรประชาชนไทย', 'เลขบัตรประชาชน', 'บัตร ปชช', 'เลขบัตร', 'หนังสือเดินทาง', 'พาสปอร์ต', 'เลขประจำตัว', 'เลขที่บัญชี', 'บัญชี', 'ทะเบียน', 'ใบขับขี่', 'เลขภาษี',
+      'ບັດປະຈຳຕົວ', 'ບັດປະຈຳຕົວປະຊາຊົນ', 'ເລກບັດປະຈຳຕົວ', 'ເລກບັດ', 'ໜັງສືຜ່ານແດນ', 'ພາສປອດ', 'ເລກປະຈຳຕົວ', 'ປ້າຍທະບຽນ', 'ເລກບັນຊີ', 'ບັນຊີ', 'ໃບຂັບຂີ່', 'ເລກພາສີ', 'ເບີບັດ',
       'អត្តសញ្ញាណ', 'លិខិតឆ្លងដែន', 'ប៉ាស្ព័រ', 'ស្លាកលេខ', 'លេខគណនី', 'គណនី', 'ប័ណ្ណបើកបរ'],
     phone: ['电话', '手机', '联系方式', '联系电话', 'โทรศัพท์', 'โทร', 'มือถือ', 'เบอร์', 'ໂທລະສັບ', 'ໂທ', 'ມືຖື', 'ເບີ', 'ទូរស័ព្ទ', 'ទូរសព្ទ'],
     social: ['邮箱', '邮件', '电子邮件', '微信', '微博', '抖音', '网址', '链接', '网站', '社交', 'อีเมล', 'เฟซบุ๊ก', 'เฟสบุ๊ก', 'ไลน์', 'อินสตาแกรม', 'ทวิตเตอร์', 'ติ๊กต๊อก', 'ลิงก์', 'เว็บไซต์', 'โซเชียล',
@@ -195,9 +195,71 @@
       if (unspaced.length) parts.push('(?:' + unspaced.join('|') + ')');
       termRe = new RegExp(parts.join('|'), 'giu');
     }
+    // Che phần giá trị sau nhãn trường ("บัตรประชาชน 123...", "ID card: ...", "Số CCCD ...")
+    // ở BẤT KỲ vị trí nào trong dòng — áp cho mọi trường text (subtitle, shapeText, textbox, nhãn liên kết, tên),
+    // không chỉ dòng phụ đề bắt đầu bằng "Nhãn:". Giá trị bị che tới hết đoạn / tới nhãn tiếp theo, không cắt 24 ký tự.
+    const fillFull = (kind, orig, key) => {
+      if (style === 'label') return labelFor(kind, key !== undefined ? key : orig);
+      const ch = style === 'dots' ? '•' : '█';
+      return String(orig).replace(/[^\s]/g, ch);
+    };
+    const findLabelAt = (line, from) => {
+      const lower = line.toLowerCase();
+      let best = null;
+      const consider = (idx, end, kind, longest) => {
+        if (idx < from || !kind) return;
+        // Cùng vị trí: từ khóa chuỗi con (Thái/Lào...) lấy dài nhất cho đúng nhãn; cụm token lấy ngắn nhất
+        // (tránh việc "nhãn + số" bị tính thành nhãn khiến phần giá trị cần che thành rỗng).
+        if (!best || idx < best.idx || (idx === best.idx && (longest ? end > best.end : end < best.end))) best = { idx, end, kind };
+      };
+      // Từ khóa không dấu cách (Thái/Lào/Khmer/Hán): khớp chuỗi con
+      LABEL_ORDER.forEach((k) => {
+        if (!cats[k]) return;
+        (LABEL_NON[k] || []).forEach((w) => {
+          const i = lower.indexOf(w.toLowerCase(), from);
+          if (i >= 0) consider(i, i + w.length, k, true);
+        });
+      });
+      // Từ khóa có khoảng trắng (Việt đã bỏ dấu, Latin): thử cụm 1–4 token liên tiếp
+      const toks = [...line.matchAll(/\S+/g)];
+      for (const tk of toks) {
+        if (tk.index < from) continue;
+        if (best && tk.index > best.idx) break;
+        const startTok = toks.indexOf(tk);
+        for (let len = 1; len <= 4 && startTok + len <= toks.length; len++) {
+          const cand = toks.slice(startTok, startTok + len).map((x) => x[0]).join(' ').replace(/[:：,;]+$/, '');
+          const kind = labelKind(cand);
+          if (kind && cats[kind]) { consider(tk.index, toks[startTok + len - 1].index + toks[startTok + len - 1][0].length, kind); break; }
+        }
+      }
+      return best;
+    };
+    const maskLabelled = (text) => text.split('\n').map((line) => {
+      const labels = [];
+      let pos = 0, guard = 0;
+      while (guard++ < 12) {
+        const hit = findLabelAt(line, pos);
+        if (!hit) break;
+        const vStart = hit.end + (line.slice(hit.end).match(/^[\s:：\-–—]*/)?.[0].length || 0);
+        labels.push({ ...hit, vStart });
+        pos = Math.max(hit.end, vStart);
+        if (pos >= line.length) break;
+      }
+      if (!labels.length) return line;
+      let out = '', cur = 0;
+      labels.forEach((lb, i) => {
+        const vEnd = i + 1 < labels.length ? labels[i + 1].idx : line.length;
+        const value = line.slice(lb.vStart, vEnd).replace(/[\s,;]+$/, '');
+        out += line.slice(cur, lb.vStart);
+        out += cats[lb.kind] ? fillFull(lb.kind, value) : value;
+        out += line.slice(lb.vStart + value.length, vEnd);
+        cur = vEnd;
+      });
+      return out + line.slice(cur);
+    }).join('\n');
     const sanitize = (text) => {
       if (typeof text !== 'string' || !text) return text;
-      let t = text;
+      let t = maskLabelled(text);
       if (termRe) t = t.replace(termRe, (m) => { const x = terms.get(m.toLowerCase()); return x ? fill(x.kind, m, x.key) : m; });
       if (tokenRe) t = t.replace(tokenRe, (m) => { const x = tokens.get(m); return x ? fill(x.kind, m, x.key) : m; });
       for (const [kind, rx] of PATTERNS) { if (cats[kind]) t = t.replace(rx, (m) => fill(kind, m)); }

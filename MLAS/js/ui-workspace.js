@@ -289,8 +289,10 @@
         tb.wrap = nextWrap;
         tb.wrapText = nextWrap;
       } else if (prop === 'align') {
-        tb.textAlign = val || 'left';
+        tb.textAlign = ['left', 'center', 'right', 'justify'].includes(val) ? val : 'left';
         tb.align = tb.textAlign;
+      } else if (prop === 'vAlign') {
+        tb.verticalAlign = ['top', 'middle', 'bottom'].includes(val) ? val : 'top';
       }
       renderAll();
       syncToolbarFontControls();

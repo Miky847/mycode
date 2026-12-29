@@ -105,9 +105,39 @@
       throw new Error('Cấu trúc dữ liệu dự án Excel trong sheet _LB_PROJECT không hợp lệ.');
     }
 
+    // Tên sheet/cột tiếng Anh (mới) + tiếng Việt không dấu (cũ): đọc được cả hai thế hệ file.
+    const SHEET_ALIASES = {
+      entities: ['Entities', 'Thuc_The_Entities', 'Thuc_The'],
+      relationships: ['Relationships', 'Quan_He_Links', 'Quan_He']
+    };
+    function findSheetByAliases(wb, aliases) {
+      for (const n of aliases) if (wb.Sheets[n]) return wb.Sheets[n];
+      return null;
+    }
+    function normalizeRow(row) {
+      const out = {};
+      Object.keys(row || {}).forEach(k => { out[String(k).trim().toLowerCase()] = row[k]; });
+      return out;
+    }
+    function pickCol(row, names) {
+      for (const n of names) {
+        const v = row[String(n).trim().toLowerCase()];
+        if (v !== undefined && v !== '') return v;
+      }
+      return '';
+    }
+    function statusFromRaw(raw, fallbackConfirmed) {
+      const s = String(raw || '').trim().toLowerCase();
+      if (['confirmed', 'verified', 'true', '1', 'đã xác minh', 'da xac minh'].includes(s) || s.includes('confirmed (')) return 'confirmed';
+      if (s.includes('disprov') || s.includes('bác bỏ') || s.includes('bac bo') || ['rejected', 'refuted', 'false', '0'].includes(s)) return 'disproved';
+      if (s.includes('suspect') || s.includes('nghi vấn') || s.includes('nghi van')) return 'suspected';
+      if (s.includes('unverif') || s.includes('unconfirm') || s.includes('chưa xác') || s.includes('chua xac')) return 'unverified';
+      return fallbackConfirmed ? 'confirmed' : 'unverified';
+    }
+
     function importRelationalOrExportedSheets(wb) {
-      const entSheet = wb.Sheets['Thuc_The_Entities'] || wb.Sheets['Thuc_The'];
-      const linkSheet = wb.Sheets['Quan_He_Links'] || wb.Sheets['Quan_He'];
+      const entSheet = findSheetByAliases(wb, SHEET_ALIASES.entities);
+      const linkSheet = findSheetByAliases(wb, SHEET_ALIASES.relationships);
       if (!entSheet && !linkSheet) return false;
 
       const entRows = entSheet ? XLSX.utils.sheet_to_json(entSheet, { defval: '' }) : [];
@@ -127,31 +157,33 @@
       const byName = new Map();
       let hasCoords = false;
 
-      entRows.forEach((row, idx) => {
-        const id = String(row.ID || row.id || `e_xl_${idx}_${Date.now()}`).trim();
-        const name = String(row.Ten_Thuc_The ?? row.Ten ?? row.name ?? '').trim();
+      entRows.forEach((rawRow, idx) => {
+        const row = normalizeRow(rawRow);
+        const id = String(pickCol(row, ['ID']) || `e_xl_${idx}_${Date.now()}`).trim();
+        const name = String(pickCol(row, ['Name', 'Ten_Thuc_The', 'Ten'])).trim();
         if (!name && !id) return;
 
-        const xNum = Number(row.X);
-        const yNum = Number(row.Y);
-        const validXY = row.X !== '' && row.Y !== '' && Number.isFinite(xNum) && Number.isFinite(yNum);
+        const rawX = pickCol(row, ['X']), rawY = pickCol(row, ['Y']);
+        const xNum = Number(rawX);
+        const yNum = Number(rawY);
+        const validXY = rawX !== '' && rawY !== '' && Number.isFinite(xNum) && Number.isFinite(yNum);
         if (validXY) hasCoords = true;
 
-        const entType = String(row.Loai || 'person_anon').trim() || 'person_anon';
+        const entType = String(pickCol(row, ['Type', 'Loai']) || 'person_anon').trim() || 'person_anon';
         const isDiagramShape = entType === 'diagram_shape';
-        const rawSymbol = String(row.Bieu_Tuong || '').trim();
+        const rawSymbol = String(pickCol(row, ['Symbol', 'Bieu_Tuong'])).trim();
         const matchedSvg = rawSymbol ? (svgByLabel.get(rawSymbol.toLowerCase()) || '') : '';
         const iconVal = isDiagramShape ? '' : (matchedSvg ? '' : (rawSymbol || '👤'));
 
-        const statusRaw = String(row.Trang_Thai ?? row.Trang_thai ?? 'confirmed').toLowerCase();
-        const confirmed = !['unconfirmed', 'unverified', 'suspected', 'false', '0', 'nghi vấn'].some(k => statusRaw.includes(k));
+        const verificationStatus = statusFromRaw(pickCol(row, ['Status', 'Trang_Thai', 'Trang_thai']), true);
+        const confirmed = verificationStatus === 'confirmed';
         const ent = {
           id,
           name: name || id,
-          subtitle: String(row.Thong_Tin_Phu ?? row.Tieu_de_phu ?? '').trim(),
+          subtitle: String(pickCol(row, ['Subtitle', 'Thong_Tin_Phu', 'Tieu_de_phu'])).trim(),
           type: entType,
           diagramShape: isDiagramShape,
-          shape: String(row.Hinh_Dang || 'circle').trim() || 'circle',
+          shape: String(pickCol(row, ['Shape', 'Hinh_Dang']) || 'circle').trim() || 'circle',
           customSvg: matchedSvg,
           icon: iconVal,
           shapeText: isDiagramShape ? (name || '') : '',
@@ -166,9 +198,9 @@
           labelBorderColor: '#cbd5e1',
           textColor: '#0f172a',
           confirmed,
-          verificationStatus: confirmed ? 'confirmed' : 'unverified',
-          aliases: String(row.Bi_danh || '').split('|').map(s => s.trim()).filter(Boolean),
-          identifiers: String(row.Dinh_danh || '').split('|').map(s => s.trim()).filter(Boolean),
+          verificationStatus,
+          aliases: String(pickCol(row, ['Aliases', 'Bi_danh'])).split('|').map(s => s.trim()).filter(Boolean),
+          identifiers: String(pickCol(row, ['Identifiers', 'Dinh_danh'])).split('|').map(s => s.trim()).filter(Boolean),
           attributes: {},
           evidenceIds: [],
           locked: false,
@@ -220,25 +252,29 @@
       };
 
       const links = [];
-      linkRows.forEach((row, idx) => {
-        const srcId = resolveEntityId(row.ID_nguon ?? row.Doi_Tuong_Nguon ?? row.source);
-        const tgtId = resolveEntityId(row.ID_dich ?? row.Doi_Tuong_Dich ?? row.target);
+      linkRows.forEach((rawRow, idx) => {
+        const row = normalizeRow(rawRow);
+        const srcId = resolveEntityId(pickCol(row, ['SourceID', 'ID_nguon', 'Doi_Tuong_Nguon', 'Source']));
+        const tgtId = resolveEntityId(pickCol(row, ['TargetID', 'ID_dich', 'Doi_Tuong_Dich', 'Target']));
         if (!srcId || !tgtId) return;
-        const statusRaw = String(row.Do_Tin_Cay ?? row.Trang_thai ?? 'confirmed').toLowerCase();
-        const confirmed = !['unconfirmed', 'unverified', 'nghi vấn', 'false', '0'].some(k => statusRaw.includes(k));
-        const confVal = Number(row.Tin_cay);
+        const verificationStatus = statusFromRaw(pickCol(row, ['Status', 'Do_Tin_Cay', 'Trang_thai']), true);
+        const confirmed = verificationStatus === 'confirmed';
+        const confRaw = pickCol(row, ['Confidence', 'Tin_cay']);
+        const confVal = confRaw === '' ? NaN : Number(confRaw);
+        const labelHiddenRaw = String(pickCol(row, ['LabelHidden', 'Nhan_an'])).trim().toLowerCase();
         links.push({
-          id: String(row.ID || `xl_link_${idx}_${Date.now()}`).trim(),
+          id: String(pickCol(row, ['ID']) || `xl_link_${idx}_${Date.now()}`).trim(),
           source: srcId,
           target: tgtId,
-          label: String(row.Nhan ?? row.Quan_He ?? '').trim(),
-          relationType: String(row.Loai_quan_he || 'unspecified').trim() || 'unspecified',
-          arrowMode: String(row.Chieu ?? row.Chieu_Mui_Ten ?? 'right').trim() || 'right',
+          label: String(pickCol(row, ['Label', 'Nhan', 'Quan_He'])).trim(),
+          labelHidden: ['true', '1', 'yes', 'x'].includes(labelHiddenRaw),
+          relationType: String(pickCol(row, ['RelationType', 'Loai_quan_he']) || 'unspecified').trim() || 'unspecified',
+          arrowMode: String(pickCol(row, ['Arrow', 'Chieu', 'Chieu_Mui_Ten']) || 'right').trim() || 'right',
           confirmed,
-          verificationStatus: confirmed ? 'confirmed' : 'unverified',
+          verificationStatus,
           confidence: Number.isFinite(confVal) ? Math.min(1, Math.max(0, confVal)) : (confirmed ? 0.8 : 0.5),
-          validFrom: String(row.Hieu_luc_tu || '').trim(),
-          validTo: String(row.Hieu_luc_den || '').trim(),
+          validFrom: String(pickCol(row, ['ValidFrom', 'Hieu_luc_tu'])).trim(),
+          validTo: String(pickCol(row, ['ValidTo', 'Hieu_luc_den'])).trim(),
           evidenceIds: [],
           curved: true,
           color: confirmed ? '#1e293b' : '#d97706',
@@ -442,7 +478,7 @@
       ];
       const ws = XLSX.utils.json_to_sheet(sampleRows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, 'DuLieu_ANB');
+      XLSX.utils.book_append_sheet(wb, ws, 'InputData');
       XLSX.writeFile(wb, 'Mau_Nhap_Lieu_ANB.xlsx');
     }
 
@@ -454,27 +490,29 @@
         state.entities.forEach(e => { idToName[e.id] = String(e.name || '').replace(/\n/g, ' '); });
 
         const entitySheetRows = sanitizeRowsForExcel(state.entities.map((e, idx) => ({
-          STT: idx + 1,
+          No: idx + 1,
           ID: e.id,
-          Ten_Thuc_The: (e.name || e.shapeText || '').replace(/\n/g, ' '),
-          Thong_Tin_Phu: (e.subtitle || '').replace(/\n/g, ' | '),
-          Bieu_Tuong: (e.customSvg && typeof SVG_REGISTRY !== 'undefined' && SVG_REGISTRY[e.customSvg]) ? SVG_REGISTRY[e.customSvg].label : (e.icon || ''),
-          Hinh_Dang: e.shape,
-          Trang_Thai: e.confirmed ? 'Confirmed' : 'Unconfirmed'
+          Name: (e.name || e.shapeText || '').replace(/\n/g, ' '),
+          Subtitle: (e.subtitle || '').replace(/\n/g, ' | '),
+          Symbol: (e.customSvg && typeof SVG_REGISTRY !== 'undefined' && SVG_REGISTRY[e.customSvg]) ? SVG_REGISTRY[e.customSvg].label : (e.icon || ''),
+          Shape: e.shape,
+          Status: e.verificationStatus || (e.confirmed ? 'confirmed' : 'unverified')
         })));
 
         const linkSheetRows = sanitizeRowsForExcel(state.links.map((l, idx) => ({
-          STT: idx + 1,
-          Doi_Tuong_Nguon: idToName[l.source] || l.source,
-          Quan_He: l.label || '',
-          Doi_Tuong_Dich: idToName[l.target] || l.target,
-          Chieu_Mui_Ten: l.arrowMode,
-          Do_Tin_Cay: l.confirmed ? 'Confirmed (Xác nhận)' : 'Unconfirmed (Nghi vấn)'
+          No: idx + 1,
+          Source: idToName[l.source] || l.source,
+          SourceID: l.source,
+          Label: l.label || '',
+          Target: idToName[l.target] || l.target,
+          TargetID: l.target,
+          Arrow: l.arrowMode,
+          Status: l.verificationStatus || (l.confirmed ? 'confirmed' : 'unverified')
         })));
 
         const wb = XLSX.utils.book_new();
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entitySheetRows), 'Thuc_The_Entities');
-        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linkSheetRows), 'Quan_He_Links');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entitySheetRows), 'Entities');
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(linkSheetRows), 'Relationships');
         const safeName = (state.title || 'So_do_ANB').replace(/[^a-zA-Z0-9_\u00C0-\u1EF9]/g, '_');
         XLSX.writeFile(wb, `${safeName}_QuanHe_ANB.xlsx`, { compression: true });
         showToast('Đã xuất file Excel quan hệ thành công');
@@ -494,33 +532,34 @@
         const snapshot = getProjectSnapshot();
         const wb = XLSX.utils.book_new();
         const add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeRowsForExcel(rows)), name);
-        add('Thuc_The', (snapshot.entities || []).map(e => ({ ID: e.id, Ten: e.name, Loai: e.type, Tieu_de_phu: e.subtitle || '', Bi_danh: (e.aliases || []).join(' | '), Dinh_danh: (e.identifiers || []).join(' | '), Trang_thai: e.verificationStatus || '', X: e.x, Y: e.y })));
-        add('Quan_He', (snapshot.links || []).map(l => ({ ID: l.id, ID_nguon: l.source, ID_dich: l.target, Nhan: l.label || '', Loai_quan_he: l.relationType || '', Chieu: l.arrowMode || '', Trang_thai: l.verificationStatus || '', Tin_cay: l.confidence, Hieu_luc_tu: l.validFrom || '', Hieu_luc_den: l.validTo || '', ID_chung_cu: (l.evidenceIds || []).join(' | ') })));
-        add('Nguon', (snapshot.sources || []).map(x => ({ ID: x.id, Tieu_de: x.title || '', Tac_gia_co_quan: x.publisher || '', URL: x.url || '', Ngay_cong_bo: x.publishedAt || '', Do_tin_cay: x.reliability })));
-        add('Chung_Cu', (snapshot.evidence || []).map(x => ({ ID: x.id, ID_nguon: x.sourceId, Loai_doi_tuong: x.targetType, ID_doi_tuong: x.targetId, Vai_tro: x.stance, Tin_cay: x.confidence, Noi_dung: x.note || '', Ngay_thu_thap: x.collectedAt || '' })));
-        add('Gia_Thuyet', (snapshot.hypotheses || []).map(h => ({ ID: h.id, Tieu_de: h.title, Mo_ta: h.description || '', Trang_thai: h.status || 'open', Chung_cu: (h.evidenceLinks || []).map(x => `${x.evidenceId}:${x.stance}`).join(' | ') })));
-        add('Lop', (snapshot.layers || []).map(x => ({ ID: x.id, Ten: x.name || '', Hien: x.visible !== false, Khoa: !!x.locked })));
-        add('Van_Ban', (snapshot.textboxes || []).map(x => ({
+        add('Entities', (snapshot.entities || []).map(e => ({ ID: e.id, Name: e.name, Type: e.type, Subtitle: e.subtitle || '', Aliases: (e.aliases || []).join(' | '), Identifiers: (e.identifiers || []).join(' | '), Status: e.verificationStatus || '', X: e.x, Y: e.y })));
+        add('Relationships', (snapshot.links || []).map(l => ({ ID: l.id, SourceID: l.source, TargetID: l.target, Label: l.label || '', LabelHidden: !!l.labelHidden, RelationType: l.relationType || '', Arrow: l.arrowMode || '', Status: l.verificationStatus || '', Confidence: l.confidence, ValidFrom: l.validFrom || '', ValidTo: l.validTo || '', EvidenceIDs: (l.evidenceIds || []).join(' | ') })));
+        add('Sources', (snapshot.sources || []).map(x => ({ ID: x.id, Title: x.title || '', Publisher: x.publisher || '', URL: x.url || '', PublishedAt: x.publishedAt || '', Reliability: x.reliability, SourceGrade: typeof getSourceAdmiraltyGrade === 'function' ? getSourceAdmiraltyGrade(x) : (x.reliabilityGrade || '') })));
+        add('Evidence', (snapshot.evidence || []).map(x => ({ ID: x.id, SourceID: x.sourceId, TargetType: x.targetType, TargetID: x.targetId, Stance: x.stance, Confidence: x.confidence, InfoGrade: typeof getEvidenceInfoGrade === 'function' ? getEvidenceInfoGrade(x) : (x.infoGrade ?? ''), Note: x.note || '', CollectedAt: x.collectedAt || '' })));
+        add('Hypotheses', (snapshot.hypotheses || []).map(h => ({ ID: h.id, Title: h.title, Description: h.description || '', Status: h.status || 'open', EvidenceLinks: (h.evidenceLinks || []).map(x => `${x.evidenceId}:${x.stance}`).join(' | ') })));
+        add('Layers', (snapshot.layers || []).map(x => ({ ID: x.id, Name: x.name || '', Visible: x.visible !== false, Locked: !!x.locked })));
+        add('TextBoxes', (snapshot.textboxes || []).map(x => ({
           ID: x.id,
-          Noi_dung: x.text || x.content || '',
+          Text: x.text || x.content || '',
           X: x.x,
           Y: x.y,
-          Rong: x.width ?? '',
-          Cao: x.height ?? '',
+          Width: x.width ?? '',
+          Height: x.height ?? '',
           Font: x.fontFamily || 'Inter, Arial, sans-serif',
-          Co_chu: Number(x.fontSize) || 14,
-          Mau_chu: x.textColor || '#0f172a',
-          Dam: Boolean(x.bold || x.fontWeight === 'bold' || Number(x.fontWeight) >= 600),
-          Nghieng: Boolean(x.italic || x.fontStyle === 'italic'),
-          Gach_chan: Boolean(x.underline || x.textDecoration === 'underline'),
-          Xuong_dong: x.wrapText !== false && x.wrap !== false,
-          Can_le: x.textAlign || x.align || 'left',
-          Gian_dong: Number.isFinite(Number(x.lineHeight)) ? Number(x.lineHeight) : 1.35,
-          Mau_nen: x.bgColor || '#ffffff',
-          Mau_vien: x.borderColor || '#3b82f6',
-          Do_day_vien: x.borderWidth ?? 1.4,
-          Goc_xoay: x.rotation || 0,
-          Lop: x.layerId || ''
+          FontSize: Number(x.fontSize) || 14,
+          TextColor: x.textColor || '#0f172a',
+          Bold: Boolean(x.bold || x.fontWeight === 'bold' || Number(x.fontWeight) >= 600),
+          Italic: Boolean(x.italic || x.fontStyle === 'italic'),
+          Underline: Boolean(x.underline || x.textDecoration === 'underline'),
+          Wrap: x.wrapText !== false && x.wrap !== false,
+          Align: x.textAlign || x.align || 'left',
+          VerticalAlign: x.verticalAlign || 'top',
+          LineHeight: Number.isFinite(Number(x.lineHeight)) ? Number(x.lineHeight) : 1.35,
+          BgColor: x.bgColor || '#ffffff',
+          BorderColor: x.borderColor || '#3b82f6',
+          BorderWidth: x.borderWidth ?? 1.4,
+          Rotation: x.rotation || 0,
+          LayerID: x.layerId || ''
         })));
 
         // Lưu toàn bộ JSON theo từng đoạn 30.000 ký tự để không bao giờ vượt giới hạn 32.767 ký tự/ô

@@ -6,6 +6,19 @@
      * SVG RENDERING ENGINE
      *************************************************************************/
     /* ===== MODULE: render ===== */
+    // Mã hóa trực quan trạng thái xác minh: mỗi trạng thái một kiểu nét + màu riêng (dùng chung cho
+    // đường liên kết, nhãn, viền thực thể và chú giải để các trạng thái không bị lẫn khi in/xuất ảnh).
+    function statusOfObj(o) { return (o && (o.verificationStatus || (o.confirmed === false ? 'unverified' : 'confirmed'))) || 'confirmed'; }
+    const VERIF_COLORS = { confirmed: '#16a34a', suspected: '#d97706', unverified: '#64748b', disproved: '#dc2626', rejected: '#dc2626', refuted: '#dc2626' };
+    function verificationDash(status, w) {
+      const x = Math.max(0.5, Number(w) || 2.5);
+      switch (status) {
+        case 'unverified': return `${Math.round(x * 3.2)},${Math.round(x * 2.4)}`;
+        case 'suspected': return `${Math.max(2, Math.round(x * 1.2))},${Math.max(2, Math.round(x * 1.2))}`;
+        case 'disproved': case 'rejected': case 'refuted': return `${Math.round(x * 4)},${Math.round(x * 1.2)},${Math.max(2, Math.round(x * 0.8))},${Math.round(x * 1.2)}`;
+        default: return null; // confirmed: nét liền
+      }
+    }
     function renderAll() {
       applyThemeAndGrid();
       updateViewportTransform();
@@ -52,8 +65,8 @@
         const entityStatuses = [...new Set((state.entities||[]).map(e => e.verificationStatus || (e.confirmed === false ? 'unverified' : 'confirmed')))];
         const statusLabels = {confirmed:'Đã xác minh', suspected:'Nghi vấn', unverified:'Chưa xác minh', disproved:'Đã bác bỏ', rejected:'Đã bác bỏ', refuted:'Đã bác bỏ'};
         const statusColors = {confirmed:'#16a34a', suspected:'#d97706', unverified:'#64748b', disproved:'#dc2626', rejected:'#dc2626', refuted:'#dc2626'};
-        linkStatuses.forEach(k=>statusItems.push({isEntity:false,label:_tr('Đường:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
-        entityStatuses.forEach(k=>statusItems.push({isEntity:true,label:_tr('Đối tượng:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:k==='unverified'||k==='suspected'}));
+        linkStatuses.forEach(k=>statusItems.push({isEntity:false,label:_tr('Đường:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:verificationDash(k, 2.5)}));
+        entityStatuses.forEach(k=>statusItems.push({isEntity:true,label:_tr('Đối tượng:')+' '+_tr(statusLabels[k]||k),color:statusColors[k]||'#64748b',dash:verificationDash(k, 2)}));
         if (_showLeft && statusItems.length) {
           const fs = Math.max(8, Number(d.legendFontSize) || 11);
           const fontFam = d.legendFont || 'Inter, Arial, sans-serif';
@@ -80,7 +93,7 @@
               const c = document.createElementNS(ns, 'circle');
               c.setAttribute('cx', '9'); c.setAttribute('cy', '-4'); c.setAttribute('r', '7');
               c.setAttribute('fill', '#ffffff'); c.setAttribute('stroke', item.color); c.setAttribute('stroke-width', '2');
-              if (item.dash) c.setAttribute('stroke-dasharray', '3,2');
+              if (item.dash) c.setAttribute('stroke-dasharray', item.dash);
               itemG.appendChild(c);
               const hd = document.createElementNS(ns, 'circle');
               hd.setAttribute('cx', '9'); hd.setAttribute('cy', '-6'); hd.setAttribute('r', '2.2'); hd.setAttribute('fill', item.color);
@@ -93,7 +106,7 @@
               const sw = document.createElementNS(ns, 'line');
               sw.setAttribute('x1', '0'); sw.setAttribute('y1', '-4'); sw.setAttribute('x2', '22'); sw.setAttribute('y2', '-4');
               sw.setAttribute('stroke', item.color); sw.setAttribute('stroke-width', '3');
-              if (item.dash) sw.setAttribute('stroke-dasharray', '5,3');
+              if (item.dash) sw.setAttribute('stroke-dasharray', item.dash);
               itemG.appendChild(sw);
             }
             itemG.appendChild(tx);
@@ -168,7 +181,14 @@
         if (pts.length < 2) return;
 
         const isSelected = state.selection.type === 'link' && state.selection.ids.includes(link.id);
-        const color = link.color || (link.confirmed ? '#1e293b' : '#d97706');
+        const vStatus = statusOfObj(link);
+        const verifColor = VERIF_COLORS[vStatus] || '#64748b';
+        // Trạng thái xác minh quyết định màu/kiểu nét mặc định; màu người dùng chọn thủ công vẫn được tôn trọng
+        // trừ khi nó chỉ là màu mặc định cũ của app (xám đậm cho confirmed, hổ phách cho chưa xác nhận).
+        const _lc = link.color || '';
+        const color = (!_lc || _lc === '#1e293b' || _lc === '#d97706')
+          ? (vStatus === 'confirmed' ? '#1e293b' : verifColor)
+          : _lc;
         const baseWidth = Math.max(0.5, Math.min(100, Number(link.width) || 2.5));
         const renderWidth = isSelected ? Math.min(102, baseWidth + 1.2) : baseWidth;
         const pathD = buildSmoothPath(pts, link.curved !== false);
@@ -193,14 +213,12 @@
         visPath.setAttribute('class', 'link-visible-path');
         visPath.setAttribute('stroke', isSelected ? '#2563eb' : color);
         visPath.setAttribute('stroke-width', String(renderWidth));
-        visPath.setAttribute('stroke-linecap', link.confirmed ? 'round' : 'butt');
+        visPath.setAttribute('stroke-linecap', vStatus === 'confirmed' ? 'round' : 'butt');
         visPath.setAttribute('stroke-linejoin', 'round');
 
-        if (!link.confirmed) {
-          const dashLen = Math.max(8, Math.round(renderWidth * 2.2));
-          const gapLen = Math.max(6, Math.round(renderWidth * 1.45));
-          visPath.setAttribute('stroke-dasharray', `${dashLen},${gapLen}`);
-        }
+        const _dash = verificationDash(vStatus, renderWidth);
+        if (_dash) visPath.setAttribute('stroke-dasharray', _dash);
+        if (vStatus === 'disproved' || vStatus === 'rejected' || vStatus === 'refuted') visPath.setAttribute('opacity', '0.6');
 
         const arrowMode = link.arrowMode || 'right';
         if (arrowMode === 'right' || arrowMode === 'both') {
@@ -221,7 +239,7 @@
         const ly = mid.y + offY;
         const angle = link.labelAngle || 0;
 
-        if (link.label && link.label.trim() !== '') {
+        if (link.label && link.label.trim() !== '' && !link.labelHidden && (!state.diagram || state.diagram.showLinkLabels !== false)) {
           const labelG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
           labelG.setAttribute('class', 'link-label-group');
           labelG.setAttribute('transform', `translate(${lx}, ${ly}) rotate(${angle})`);
@@ -239,9 +257,10 @@
           pill.setAttribute('height', pillH);
           pill.setAttribute('rx', '8');
           pill.setAttribute('fill', state.theme === 'dark' ? '#1e293b' : '#ffffff');
-          pill.setAttribute('stroke', isSelected ? '#2563eb' : (link.confirmed ? '#cbd5e1' : '#f59e0b'));
-          pill.setAttribute('stroke-width', isSelected ? '1.8' : '1.2');
-          if (!link.confirmed) pill.setAttribute('stroke-dasharray', '4,3');
+          pill.setAttribute('stroke', isSelected ? '#2563eb' : (vStatus === 'confirmed' ? '#16a34a' : verifColor));
+          pill.setAttribute('stroke-width', isSelected ? '1.8' : '1.4');
+          const _pillDash = verificationDash(vStatus, 1.4);
+          if (_pillDash) pill.setAttribute('stroke-dasharray', _pillDash);
           pill.setAttribute('filter', 'url(#card-shadow)');
           labelG.appendChild(pill);
 
@@ -545,7 +564,7 @@
         if (!isLayerVisible(entity.layerId)) return;
 
         const isSelected = state.selection.ids.includes(entity.id) &&
-          (state.selection.type === 'entity' || state.selection.type === 'multi');
+          (state.selection.type === 'entity' || state.selection.type === 'multi' || state.selection.type === 'mixed');
         const w = entity.width || 74;
         const h = entity.height || 74;
         const rot = entity.rotation || 0;
@@ -750,7 +769,7 @@
         nameRect.setAttribute('fill', state.theme === 'dark' ? '#1e293b' : '#ffffff');
         nameRect.setAttribute('stroke', isSelected ? '#2563eb' : (entity.labelBorderColor || '#cbd5e1'));
         nameRect.setAttribute('stroke-width', isSelected ? '2' : '1.2');
-        if (!entity.confirmed) nameRect.setAttribute('stroke-dasharray', '5,4');
+        { const _ed = verificationDash(statusOfObj(entity), 2); if (_ed) nameRect.setAttribute('stroke-dasharray', _ed); }
         nameRect.setAttribute('filter', 'url(#card-shadow)');
         g.appendChild(nameRect);
 
@@ -883,7 +902,7 @@
           }
         }
 
-        const isSelected = state.selection.type === 'textbox' && state.selection.ids.includes(tb.id);
+        const isSelected = (state.selection.type === 'textbox' || state.selection.type === 'mixed') && state.selection.ids.includes(tb.id);
         const fontSize = Math.max(7, Math.min(96, Number(tb.fontSize) || 14));
         const fontFamily = tb.fontFamily || 'Inter, Arial, sans-serif';
         const isBold = Boolean(tb.bold || tb.fontWeight === 'bold' || Number(tb.fontWeight) >= 600);
@@ -904,13 +923,26 @@
           ...rawLines.map(l => measureShapeText(l || ' ', fontSize, fontFamily, isBold, isItalic))
         );
 
-        let lines;
+        let lines = [];
         let w;
+        let lineIndents = [];
         if (isWrap) {
           w = (Number(tb.width) >= 40) ? Number(tb.width) : Math.max(150, Math.ceil(maxRawW + padX * 2));
-          lines = wrapShapeText(rawLines, Math.max(20, w - padX * 2), fontSize, fontFamily, isBold, isItalic);
+          const availW = Math.max(20, w - padX * 2);
+          // Thụt dòng treo cho danh sách: dòng đầu mang tiền tố •/1., các dòng wrap tiếp theo thụt đúng bề rộng tiền tố.
+          rawLines.forEach(raw => {
+            const lm = String(raw).match(/^(\s*(?:•|·|-|\d+[.)])\s+)(.*)$/);
+            if (lm) {
+              const prefW = measureShapeText(lm[1], fontSize, fontFamily, isBold, isItalic);
+              const wrapped = wrapShapeText([lm[2] || ' '], Math.max(16, availW - prefW), fontSize, fontFamily, isBold, isItalic);
+              wrapped.forEach((seg, si) => { lines.push(si === 0 ? lm[1] + seg : seg); lineIndents.push(si === 0 ? 0 : prefW); });
+            } else {
+              wrapShapeText([raw], availW, fontSize, fontFamily, isBold, isItalic).forEach(seg => { lines.push(seg); lineIndents.push(0); });
+            }
+          });
         } else {
           lines = rawLines;
+          lineIndents = rawLines.map(() => 0);
           w = Math.max(Number(tb.width) || 150, Math.ceil(maxRawW + padX * 2));
         }
         const h = Math.max(Number(tb.height) || 36, Math.ceil(lines.length * lineStep + padY * 2));
@@ -962,11 +994,16 @@
         const anchor = align === 'center' ? 'middle' : (align === 'right' ? 'end' : 'start');
         const anchorX = align === 'center' ? 0 : (align === 'right' ? (w / 2 - padX) : (-w / 2 + padX));
         const textFill = tb.textColor || (state.theme === 'dark' ? '#f1f5f9' : '#0f172a');
-        const startY = -h / 2 + padY + fontSize * 0.85;
+        const vAlign = ['top', 'middle', 'bottom'].includes(tb.verticalAlign) ? tb.verticalAlign : 'top';
+        const contentH = lines.length * lineStep;
+        const freeH = Math.max(0, h - padY * 2 - contentH);
+        const vOff = vAlign === 'middle' ? freeH / 2 : (vAlign === 'bottom' ? freeH : 0);
+        const startY = -h / 2 + padY + fontSize * 0.85 + vOff;
 
         lines.forEach((line, i) => {
           const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          txt.setAttribute('x', String(anchorX));
+          const indentPx = (align === 'left' || align === 'justify') ? (lineIndents[i] || 0) : 0;
+          txt.setAttribute('x', String(anchorX + indentPx));
           txt.setAttribute('y', String(startY + i * lineStep));
           txt.setAttribute('text-anchor', anchor);
           txt.setAttribute('font-size', String(fontSize));
@@ -975,6 +1012,11 @@
           txt.setAttribute('font-style', isItalic ? 'italic' : 'normal');
           txt.setAttribute('text-decoration', isUnderline ? 'underline' : 'none');
           txt.setAttribute('fill', textFill);
+          // Dàn đều hai biên: kéo giãn các dòng (trừ dòng cuối) phủ kín bề rộng nội dung khi wrap bật.
+          if (align === 'justify' && isWrap && i < lines.length - 1 && /\s/.test(line.trim()) && line.trim().length > 1) {
+            txt.setAttribute('textLength', String(Math.max(20, w - padX * 2 - indentPx)));
+            txt.setAttribute('lengthAdjust', 'spacing');
+          }
           txt.textContent = line === '' ? '\u00a0' : line;
           g.appendChild(txt);
         });
@@ -1087,6 +1129,19 @@
         if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
       }
 
+      if (sel.type === 'mixed' || (sel.type === 'textbox' && sel.ids.length > 1)) {
+        const _items = (typeof anbSelectionItems === 'function') ? anbSelectionItems() : [];
+        const _nEnt = _items.filter(x => x.kind === 'entity').length;
+        const _nTb = _items.filter(x => x.kind === 'textbox').length;
+        bar.innerHTML = `
+          <span class="font-semibold text-blue-600">Đã chọn nhóm ${_items.length} đối tượng${_nEnt ? ` (${_nEnt} thực thể` : ''}${_nEnt && _nTb ? ', ' : ''}${_nTb ? `${_nTb} hộp văn bản${_nEnt ? ')' : ''}` : ''}${_nEnt && !_nTb && _nEnt ? ')' : ''}:</span>
+          ${typeof alignButtonsHTML === 'function' ? alignButtonsHTML() : ''}
+          <button onclick="anbToggleLockSelection()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">🔒 Khóa/Mở nhóm</button>
+          <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 font-medium">🗑️ Xóa nhóm</button>
+        `;
+        if (window.reapplyActiveLang) window.reapplyActiveLang(); return;
+      }
+
       if (sel.type === 'multi') {
         const firstEnt = state.entities.find(e => e.id === sel.ids[0]);
         const groupHex = normalizeHexColor(firstEnt?.fillColor);
@@ -1107,6 +1162,7 @@
             <button onpointerdown="startContinuousRotate(event,'multi',state.selection.ids,1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('multi',state.selection.ids)" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">0°</button>
           </span>
+          ${typeof alignButtonsHTML === 'function' ? alignButtonsHTML() : ''}
           <span class="inline-flex items-center gap-0.5">
             <button onclick="flipSelection('multi',state.selection.ids,'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật ngang (trái ↔ phải)">⇋</button>
             <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật dọc (trên ↔ dưới)">⥮</button>
@@ -1242,6 +1298,11 @@
             <button onclick="setTextboxFormat('${tb.id}','normal')" class="px-1.5 py-0.5 rounded border text-[11px]" title="Chữ thường">Chữ thường</button>
             <button onclick="setTextboxFormat('${tb.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${tbWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng (Wrap text)">↵ Xuống dòng</button>
             ${['left','center','right'].map(a => `<button onclick="setTextboxFormat('${tb.id}','align','${a}')" class="px-1 py-0.5 rounded border ${(tbAlign === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
+            <button onclick="setTextboxFormat('${tb.id}','align','justify')" class="px-1 py-0.5 rounded border ${tbAlign === 'justify' ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Dàn đều hai biên (Justify)">⇔</button>
+            ${[['top','Căn trên','⤒'],['middle','Căn giữa theo chiều dọc','⇕'],['bottom','Căn dưới','⤓']].map(([v,t,ic]) => `<button onclick="setTextboxFormat('${tb.id}','vAlign','${v}')" class="px-1 py-0.5 rounded border ${((tb.verticalAlign || 'top') === v) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${t}">${ic}</button>`).join('')}
+            <button onclick="toggleTextboxList('${tb.id}','bullet')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Danh sách dấu đầu dòng (Bulleted list)">•≡</button>
+            <button onclick="toggleTextboxList('${tb.id}','numbered')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Danh sách số (Numbered list)">1.</button>
+            <button onclick="toggleTextboxList('${tb.id}','none')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Gỡ định dạng danh sách">⦸</button>
           </span>
           <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền hộp văn bản (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${tb.borderWidth ?? 1.4}" onchange="setTextboxBorderWidth('${tb.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
           <span class="inline-flex items-center gap-0.5">

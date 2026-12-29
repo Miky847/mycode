@@ -321,8 +321,15 @@
     } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'a') {
       if (anyModalOpen() || isTyping()) return;
       e.preventDefault();
-      const ids = state.entities.filter((x) => isLayerVisible(x.layerId)).map((x) => x.id);
-      if (ids.length) { state.selection = { type: ids.length > 1 ? 'multi' : 'entity', ids }; renderAll(); toast(fmt('Đã chọn {n} đối tượng — nhấn ESC để bỏ chọn', { n: ids.length })); }
+      const items = [
+        ...state.entities.filter((x) => isLayerVisible(x.layerId)).map((x) => ({ kind: 'entity', id: x.id })),
+        ...state.textboxes.filter((x) => isLayerVisible(x.layerId)).map((x) => ({ kind: 'textbox', id: x.id }))
+      ];
+      if (items.length) {
+        if (typeof anbSetSelectionItems === 'function') anbSetSelectionItems(items);
+        else state.selection = { type: 'multi', ids: items.map((x) => x.id) };
+        renderAll(); toast(fmt('Đã chọn {n} đối tượng — nhấn ESC để bỏ chọn', { n: items.length }));
+      }
     }
   }, true);
 
@@ -367,6 +374,16 @@
 
   function selectedObjects() {
     const s = state.selection || { ids: [] }; const ids = new Set(s.ids || []);
+    if (s.type === 'mixed' && typeof anbSelectionItems === 'function') {
+      const objs = new Set();
+      anbSelectionItems().forEach((it) => {
+        const o = it.kind === 'entity' ? state.entities.find((e) => e.id === it.id)
+          : it.kind === 'textbox' ? state.textboxes.find((t) => t.id === it.id)
+          : state.links.find((l) => l.id === it.id);
+        if (o) objs.add(o);
+      });
+      return objs.size ? { kind: 'scene', objs } : null;
+    }
     if (s.type === 'link') return { kind: 'scene', objs: new Set(state.links.filter((l) => ids.has(l.id))) };
     if (s.type === 'entity' || s.type === 'multi') return { kind: 'scene', objs: new Set(state.entities.filter((e) => ids.has(e.id))) };
     if (s.type === 'textbox') return { kind: 'scene', objs: new Set(state.textboxes.filter((t) => ids.has(t.id))) };
@@ -656,7 +673,14 @@
   function buildClip() {
     const s = state.selection; if (!s || !s.ids || !s.ids.length) return null;
     const entIds = new Set(), linkIds = new Set(), tbIds = new Set();
-    if (s.type === 'entity' || s.type === 'multi') s.ids.forEach((id) => entIds.add(id));
+    if (s.type === 'mixed' && typeof anbSelectionItems === 'function') {
+      anbSelectionItems().forEach((it) => {
+        if (it.kind === 'entity') entIds.add(it.id);
+        else if (it.kind === 'textbox') tbIds.add(it.id);
+        else linkIds.add(it.id);
+      });
+    }
+    else if (s.type === 'entity' || s.type === 'multi') s.ids.forEach((id) => entIds.add(id));
     else if (s.type === 'link') {
       s.ids.forEach((id) => { linkIds.add(id); const l = state.links.find((x) => x.id === id); if (l) { entIds.add(l.source); entIds.add(l.target); } });
     } else if (s.type === 'textbox') s.ids.forEach((id) => tbIds.add(id));
@@ -713,7 +737,11 @@
     });
     state.entities.push(...ents); state.links.push(...links); state.textboxes.push(...tbs);
     const picked = ents.length ? ents.map((e) => e.id) : tbs.map((t) => t.id);
-    state.selection = { type: ents.length ? (picked.length > 1 ? 'multi' : 'entity') : 'textbox', ids: picked };
+    if (ents.length && tbs.length && typeof anbSetSelectionItems === 'function') {
+      anbSetSelectionItems([...ents.map((e) => ({ kind: 'entity', id: e.id })), ...tbs.map((t) => ({ kind: 'textbox', id: t.id }))]);
+    } else {
+      state.selection = { type: ents.length ? (picked.length > 1 ? 'multi' : 'entity') : 'textbox', ids: picked };
+    }
     renderAll(); scheduleAutosave();
     try { syncCanvasToMermaid(); } catch (_) { /* bỏ qua */ }
     toast(fmt('Đã dán {n} đối tượng', { n: ents.length }) + (links.length ? fmt(', {n} liên kết', { n: links.length }) : '') + (tbs.length ? fmt(', {n} ghi chú', { n: tbs.length }) : '') + (p.from && p.from !== state.title ? fmt(' (từ dự án: {t})', { t: p.from }) : ''));

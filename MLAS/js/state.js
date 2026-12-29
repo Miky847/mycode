@@ -83,11 +83,64 @@
       });
       return snapshot;
     }
+    // Admiralty / NATO 6x6: độ tin cậy nguồn A-F và độ chính xác thông tin 1-6.
+    // Trường số cũ (reliability 1-5, confidence 0-1) vẫn giữ song song để tương thích file cũ;
+    // F (chưa đánh giá) <-> reliability null, mức 6 (chưa kết luận) <-> confidence null.
+    function admiraltyGradeFromReliability(n) {
+      const v = Number(n);
+      if (v === 5) return 'A'; if (v === 4) return 'B'; if (v === 3) return 'C'; if (v === 2) return 'D'; if (v === 1) return 'E';
+      return 'F';
+    }
+    function admiraltyReliabilityFromGrade(g) {
+      return { A: 5, B: 4, C: 3, D: 2, E: 1, F: null }[String(g || '').toUpperCase()] ?? null;
+    }
+    function admiraltyInfoGradeFromConfidence(c) {
+      if (c === null || c === undefined || c === '') return 6;
+      const v = Number(c);
+      if (!Number.isFinite(v)) return 6;
+      if (v >= 0.9) return 1; if (v >= 0.7) return 2; if (v >= 0.45) return 3; if (v >= 0.2) return 4;
+      return 5;
+    }
+    function admiraltyConfidenceFromInfoGrade(g) {
+      return { 1: 0.95, 2: 0.8, 3: 0.57, 4: 0.32, 5: 0.1, 6: null }[Number(g)] ?? null;
+    }
+    function getSourceAdmiraltyGrade(src) {
+      const g = String((src && src.reliabilityGrade) || '').toUpperCase();
+      return ['A', 'B', 'C', 'D', 'E', 'F'].includes(g) ? g : admiraltyGradeFromReliability(src && src.reliability);
+    }
+    function getEvidenceInfoGrade(ev) {
+      const g = Number(ev && ev.infoGrade);
+      return [1, 2, 3, 4, 5, 6].includes(g) ? g : admiraltyInfoGradeFromConfidence(ev && ev.confidence);
+    }
     function migrateProjectData(data) {
       const migrated = JSON.parse(JSON.stringify(data || {}));
       migrated.schemaVersion = Number(migrated.schemaVersion || 1);
       migrated.sources = Array.isArray(migrated.sources) ? migrated.sources : [];
       migrated.evidence = Array.isArray(migrated.evidence) ? migrated.evidence : [];
+      // Admiralty: suy ra trường mới từ số cũ khi mở file cũ, đồng bộ ngược về số cũ khi có trường mới.
+      migrated.sources.forEach(src => {
+        if (!src || typeof src !== 'object') return;
+        const g = String(src.reliabilityGrade || '').toUpperCase();
+        if (['A', 'B', 'C', 'D', 'E', 'F'].includes(g)) {
+          src.reliabilityGrade = g;
+          src.reliability = admiraltyReliabilityFromGrade(g);
+        } else {
+          src.reliabilityGrade = admiraltyGradeFromReliability(src.reliability);
+          src.reliability = admiraltyReliabilityFromGrade(src.reliabilityGrade);
+        }
+      });
+      migrated.evidence.forEach(ev => {
+        if (!ev || typeof ev !== 'object') return;
+        const g = Number(ev.infoGrade);
+        if ([1, 2, 3, 4, 5, 6].includes(g)) {
+          ev.infoGrade = g;
+          if (g === 6) ev.confidence = null;
+          else if (ev.confidence === null || ev.confidence === undefined) ev.confidence = admiraltyConfidenceFromInfoGrade(g);
+        } else {
+          ev.infoGrade = admiraltyInfoGradeFromConfidence(ev.confidence);
+          if (ev.infoGrade === 6) ev.confidence = null;
+        }
+      });
       migrated.hypotheses = Array.isArray(migrated.hypotheses) ? migrated.hypotheses : [];
       migrated.entities = Array.isArray(migrated.entities) ? migrated.entities : [];
       migrated.links = Array.isArray(migrated.links) ? migrated.links : [];
@@ -142,9 +195,10 @@
         const isWrap = tb.wrapText !== false && tb.wrap !== false;
         tb.wrap = isWrap;
         tb.wrapText = isWrap;
-        const align = ['left', 'center', 'right'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
+        const align = ['left', 'center', 'right', 'justify'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
         tb.textAlign = align;
         tb.align = align;
+        tb.verticalAlign = ['top', 'middle', 'bottom'].includes(tb.verticalAlign) ? tb.verticalAlign : 'top';
         tb.lineHeight = Number.isFinite(Number(tb.lineHeight)) ? Math.max(1, Math.min(3, Number(tb.lineHeight))) : 1.35;
         if (tb.width !== undefined && Number.isFinite(Number(tb.width))) tb.width = Math.max(40, Number(tb.width));
         if (tb.height !== undefined && Number.isFinite(Number(tb.height))) tb.height = Math.max(28, Number(tb.height));
@@ -152,6 +206,7 @@
       migrated.links.forEach(link => {
         if (!Array.isArray(link.evidenceIds)) link.evidenceIds = [];
         if (!link.relationType) link.relationType = 'unspecified';
+        link.labelHidden = !!link.labelHidden;
         if (!link.verificationStatus) link.verificationStatus = link.confirmed === false ? 'unverified' : 'confirmed';
         if (!['unverified','suspected','confirmed','disproved'].includes(link.verificationStatus)) link.verificationStatus = 'unverified';
         if (link.confidence === undefined || !Number.isFinite(Number(link.confidence))) link.confidence = link.confirmed === false ? 0.5 : 0.8;
@@ -229,7 +284,8 @@
         if (!source || typeof source.id !== 'string' || !source.id.trim() || sourceIds.has(source.id)) return 'Nguồn thông tin thiếu ID hoặc bị trùng.';
         sourceIds.add(source.id);
         if (source.url) { try { const parsedUrl = new URL(String(source.url)); if (!['http:','https:'].includes(parsedUrl.protocol) || !parsedUrl.hostname) return 'URL nguồn không hợp lệ: chỉ chấp nhận HTTP hoặc HTTPS.'; } catch (_) { return 'URL nguồn không hợp lệ: chỉ chấp nhận HTTP hoặc HTTPS.'; } }
-        if (source.reliability !== undefined && (!Number.isFinite(Number(source.reliability)) || Number(source.reliability) < 1 || Number(source.reliability) > 5)) return 'Độ tin cậy nguồn phải từ 1 đến 5.';
+        if (source.reliability !== undefined && source.reliability !== null && (!Number.isFinite(Number(source.reliability)) || Number(source.reliability) < 1 || Number(source.reliability) > 5)) return 'Độ tin cậy nguồn phải từ 1 đến 5 (hoặc để trống/null cho mức F).';
+        if (source.reliabilityGrade !== undefined && !['A', 'B', 'C', 'D', 'E', 'F'].includes(String(source.reliabilityGrade).toUpperCase())) return 'Mã độ tin cậy nguồn Admiralty phải từ A đến F.';
       }
       const evidenceIds = new Set();
       const validEvidenceTargets = new Set([
@@ -241,7 +297,8 @@
         evidenceIds.add(item.id);
         if (!sourceIds.has(item.sourceId)) return 'Chứng cứ ' + item.id + ' đang tham chiếu nguồn không tồn tại.';
         if (!['entity','link'].includes(item.targetType) || !validEvidenceTargets.has(item.targetType + ':' + item.targetId)) return 'Chứng cứ ' + item.id + ' đang tham chiếu sai loại hoặc đối tượng đích không tồn tại (' + item.targetType + ':' + item.targetId + ').';
-        if (item.confidence !== undefined && (!Number.isFinite(Number(item.confidence)) || Number(item.confidence) < 0 || Number(item.confidence) > 1)) return 'Mức tin cậy chứng cứ phải nằm trong khoảng 0–1.';
+        if (item.confidence !== undefined && item.confidence !== null && (!Number.isFinite(Number(item.confidence)) || Number(item.confidence) < 0 || Number(item.confidence) > 1)) return 'Mức tin cậy chứng cứ phải nằm trong khoảng 0–1 (hoặc null cho mức 6).';
+        if (item.infoGrade !== undefined && ![1, 2, 3, 4, 5, 6].includes(Number(item.infoGrade))) return 'Mức độ chính xác thông tin Admiralty phải từ 1 đến 6.';
         if (!['supports','refutes','context'].includes(item.stance)) return 'Vai trò chứng cứ không hợp lệ.';
       }
       if (data.textboxes?.some(t => !t || typeof t.id !== 'string')) return 'Hộp văn bản không hợp lệ.';

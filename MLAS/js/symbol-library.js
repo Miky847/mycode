@@ -24,18 +24,22 @@
       closeSymbolLibrary();
       if (action === 'textbox') quickSpawnTextbox();
     }
+    function symbolLabelText(label) {
+      return window.translateAppText ? window.translateAppText(String(label || '')) : String(label || '');
+    }
     function renderSymbolChipButton(item) {
+      const lbl = symbolLabelText(item.label);
       if (item.action) {
-        return `<button class="shape-chip" title="${escapeHTML(item.label)}" onclick="applyLibraryAction('${item.action}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(item.label)}</span></button>`;
+        return `<button class="shape-chip" title="${escapeHTML(lbl)}" onclick="applyLibraryAction('${item.action}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(lbl)}</span></button>`;
       }
       if (item.preset) {
-        return `<button class="shape-chip" title="${escapeHTML(item.label)}" onclick="applyLibraryPreset('${item.preset}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(item.label)}</span></button>`;
+        return `<button class="shape-chip" title="${escapeHTML(lbl)}" onclick="applyLibraryPreset('${item.preset}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(lbl)}</span></button>`;
       }
       if (item.svgKey && SVG_REGISTRY[item.svgKey]) {
         const isFlag = item.svgKey.startsWith('flag_');
-        return `<button class="shape-chip" title="${escapeHTML(item.label)}" onclick="applyLibrarySvg('${item.svgKey}')">${renderCustomSvgInline(item.svgKey, isFlag ? 30 : 22, isFlag ? 20 : 22)}<span class="truncate w-full text-center">${escapeHTML(item.label)}</span></button>`;
+        return `<button class="shape-chip" title="${escapeHTML(lbl)}" onclick="applyLibrarySvg('${item.svgKey}')">${renderCustomSvgInline(item.svgKey, isFlag ? 30 : 22, isFlag ? 20 : 22)}<span class="truncate w-full text-center">${escapeHTML(lbl)}</span></button>`;
       }
-      return `<button class="shape-chip" title="${escapeHTML(item.label)}" onclick="applyLibraryEmoji('${item.val}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(item.label)}</span></button>`;
+      return `<button class="shape-chip" title="${escapeHTML(lbl)}" onclick="applyLibraryEmoji('${item.val}')"><span class="text-xl leading-none">${item.val}</span><span class="truncate w-full text-center">${escapeHTML(lbl)}</span></button>`;
     }
     function applyLibraryPreset(presetType) {
       const id = state.selection.type === 'entity' ? state.selection.ids[0] : null;
@@ -63,7 +67,7 @@
       const cats=document.getElementById('symbol-categories'), body=document.getElementById('symbol-library-content'); if(!cats||!body)return;
       const rawQ = (document.getElementById('symbol-search')?.value || '').trim();
       const normQ = typeof qualityNormalize === 'function' ? qualityNormalize(rawQ) : rawQ.toLowerCase();
-      cats.innerHTML=Object.keys(SYMBOL_CATALOG).map(c=>`<button onclick="activeSymbolCategory='${c}';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory===c?'bg-blue-600 text-white border-blue-600':''}">${c}</button>`).join('') + `<button onclick="activeSymbolCategory='Hình dạng';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory==='Hình dạng'?'bg-blue-600 text-white border-blue-600':''}">Hình dạng</button>`;
+      cats.innerHTML=Object.keys(SYMBOL_CATALOG).map(c=>`<button onclick="activeSymbolCategory='${c}';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory===c?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText(c))}</button>`).join('') + `<button onclick="activeSymbolCategory='Hình dạng';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory==='Hình dạng'?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText('Hình dạng'))}</button>`;
 
       if (normQ) {
         const matchedShapes = SHAPE_CATALOG.filter(x => {
@@ -74,7 +78,7 @@
         const matchedSymbols = Object.entries(SYMBOL_CATALOG).flatMap(([cat, arr]) =>
           arr.filter(item => {
             const hay = typeof qualityNormalize === 'function'
-              ? qualityNormalize(`${cat} ${item.label} ${item.kw || ''} ${item.val || ''}`)
+              ? qualityNormalize(`${cat} ${item.label} ${symbolLabelText(item.label)} ${item.kw || ''} ${item.val || ''}`)
               : `${cat} ${item.label} ${item.kw || ''}`.toLowerCase();
             return hay.includes(normQ);
           }).map(renderSymbolChipButton)
@@ -221,13 +225,141 @@
 	function renderFavoriteTools(){
       const el=document.getElementById('favorite-tools');
       if(!el)return;
-      el.innerHTML=getFavoriteTools().map((item,i)=>`<button onclick="spawnFavoriteTool(${i})" title="${escapeHTML(item.label)}" class="w-10 h-10 rounded-xl border flex flex-col items-center justify-center hover:border-blue-500" style="border-color:var(--panel-border)">${renderFavoriteIconMarkup(item)}<span class="text-[8px] truncate max-w-[36px]">${escapeHTML(item.label)}</span></button>`).join('');
+      el.innerHTML=getFavoriteTools().map((item,i)=>`<button onclick="spawnFavoriteTool(${i})" title="${escapeHTML(symbolLabelText(item.label))}" class="w-10 h-10 rounded-xl border flex flex-col items-center justify-center hover:border-blue-500 shrink-0" style="border-color:var(--panel-border)">${renderFavoriteIconMarkup(item)}<span class="text-[8px] truncate max-w-[36px]">${escapeHTML(symbolLabelText(item.label))}</span></button>`).join('');
+      if(typeof applyQuickDockLayout==='function')try{applyQuickDockLayout();}catch(_){}
       if(window.reapplyActiveLang)window.reapplyActiveLang();
     }
 	
     
 	
-	function spawnFavoriteTool(i){const item=getFavoriteTools()[i];if(!item)return;state.activeFavoritePlacement=item;state.tool='place-favorite';document.getElementById('favorite-placement-label').textContent=`📌 Đang đặt: ${item.label} — nhấp nhiều vị trí để tạo bản sao` ;document.getElementById('favorite-placement-banner').classList.remove('hidden');document.getElementById('favorite-placement-banner').classList.add('flex');document.getElementById('diagram-svg').style.cursor='crosshair';document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active','bg-blue-600','text-white','shadow-sm'));showToast('Chế độ đặt mục đã ghim: nhấp lên sơ đồ để tạo bản sao; Esc để thoát.');}
+	/* ===== Thanh Thêm nhanh thả nổi: kéo di chuyển, đổi kích thước, bố cục dọc/ngang/lưới/tự động ===== */
+    let _qdCfg = null;
+    function qdCfgGet() {
+      if (!_qdCfg) {
+        try { _qdCfg = JSON.parse(localStorage.getItem('anb_quickdock_cfg') || 'null'); } catch (e) { _qdCfg = null; }
+        if (!_qdCfg || typeof _qdCfg !== 'object') _qdCfg = { mode: 'v', floating: false };
+      }
+      return _qdCfg;
+    }
+    function qdSave() { try { localStorage.setItem('anb_quickdock_cfg', JSON.stringify(_qdCfg)); } catch (e) {} }
+    function qdWrapRect(aside) {
+      const wrap = aside && aside.offsetParent;
+      return wrap ? wrap.getBoundingClientRect() : { left: 0, top: 0, width: window.innerWidth, height: window.innerHeight };
+    }
+    function qdClamp() {
+      const aside = document.getElementById('quick-dock'); if (!aside) return;
+      const cfg = qdCfgGet(); const wr = qdWrapRect(aside);
+      cfg.w = Math.max(52, Math.min(Number(cfg.w) || 64, Math.max(64, wr.width)));
+      cfg.h = Math.max(80, Math.min(Number(cfg.h) || 320, Math.max(100, wr.height)));
+      cfg.x = Math.max(-cfg.w + 56, Math.min(Number(cfg.x) || 8, wr.width - 48));
+      cfg.y = Math.max(0, Math.min(Number(cfg.y) || 8, wr.height - 32));
+    }
+    function applyQuickDockLayout() {
+      const aside = document.getElementById('quick-dock'), tools = document.getElementById('favorite-tools');
+      if (!aside || !tools) return;
+      const cfg = qdCfgGet();
+      aside.classList.toggle('floating', !!cfg.floating);
+      if (cfg.floating) {
+        qdClamp();
+        aside.style.left = cfg.x + 'px'; aside.style.top = cfg.y + 'px';
+        aside.style.width = cfg.w + 'px'; aside.style.height = cfg.h + 'px';
+        aside.style.overflow = 'hidden';
+      } else {
+        aside.style.left = aside.style.top = aside.style.width = aside.style.height = '';
+        aside.style.overflow = '';
+      }
+      let mode = cfg.mode || 'v';
+      if (mode === 'auto') {
+        if (cfg.floating) {
+          const w = aside.offsetWidth || cfg.w || 200, h = aside.offsetHeight || cfg.h || 300;
+          mode = h > w * 1.6 ? 'v' : (w > h * 1.6 ? 'h' : 'grid');
+        } else mode = 'v';
+      }
+      tools.style.flex = '1 1 auto'; tools.style.minHeight = '0'; tools.style.minWidth = '0'; tools.style.width = '100%';
+      tools.style.justifyContent = 'flex-start';
+      if (mode === 'h') {
+        tools.style.display = 'flex'; tools.style.flexDirection = 'row'; tools.style.flexWrap = 'nowrap';
+        tools.style.alignItems = 'flex-start'; tools.style.overflowX = 'auto'; tools.style.overflowY = 'hidden'; tools.style.gridTemplateColumns = '';
+      } else if (mode === 'grid') {
+        const cols = Math.max(1, Math.min(10, Math.floor(((aside.offsetWidth || cfg.w || 64) - 14) / 48) || 1));
+        tools.style.display = 'grid'; tools.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(40px, 1fr))';
+        tools.style.justifyItems = 'center'; tools.style.alignContent = 'flex-start';
+        tools.style.overflowY = 'auto'; tools.style.overflowX = 'hidden'; tools.style.flexDirection = '';
+      } else {
+        tools.style.display = 'flex'; tools.style.flexDirection = 'column'; tools.style.flexWrap = 'nowrap';
+        tools.style.alignItems = 'center'; tools.style.overflowY = 'auto'; tools.style.overflowX = 'hidden'; tools.style.gridTemplateColumns = '';
+      }
+      document.querySelectorAll('#quick-dock [data-qd-mode]').forEach(b => b.classList.toggle('qd-active', b.dataset.qdMode === (cfg.mode || 'v')));
+    }
+    function setQuickDockMode(m) {
+      const cfg = qdCfgGet(); cfg.mode = m;
+      const aside = document.getElementById('quick-dock');
+      if (!cfg.floating && m !== 'v' && aside) {
+        const wr = qdWrapRect(aside);
+        cfg.floating = true; cfg.x = 8; cfg.y = 56;
+        cfg.w = m === 'h' ? Math.min(470, Math.max(180, wr.width - 16)) : Math.min(300, Math.max(160, wr.width - 16));
+        cfg.h = m === 'h' ? 124 : Math.min(360, Math.max(160, wr.height - 80));
+      }
+      qdSave(); applyQuickDockLayout();
+    }
+    function resetQuickDock() {
+      const cfg = qdCfgGet();
+      cfg.mode = 'v'; cfg.floating = false; delete cfg.x; delete cfg.y; delete cfg.w; delete cfg.h;
+      qdSave(); applyQuickDockLayout();
+      showToast('Đã đưa thanh Thêm nhanh về vị trí mặc định bên trái.');
+    }
+    function qdFloatify(aside) {
+      const cfg = qdCfgGet();
+      if (cfg.floating) return;
+      const r = aside.getBoundingClientRect(), wr = qdWrapRect(aside);
+      cfg.floating = true; cfg.x = Math.round(r.left - wr.left); cfg.y = Math.round(r.top - wr.top);
+      cfg.w = Math.max(64, Math.round(r.width)); cfg.h = Math.max(140, Math.round(r.height));
+      qdSave(); applyQuickDockLayout();
+    }
+    let _qdDrag = null, _qdInitDone = false;
+    function initQuickDock() {
+      if (_qdInitDone) return; _qdInitDone = true;
+      const aside = document.getElementById('quick-dock'), bar = document.getElementById('quick-dock-bar'), handle = document.getElementById('quick-dock-resize');
+      applyQuickDockLayout();
+      if (!aside || !bar) return;
+      bar.addEventListener('pointerdown', (e) => {
+        if (e.target.closest('button')) return;
+        qdFloatify(aside);
+        const cfg = qdCfgGet();
+        _qdDrag = { type: 'move', sx: e.clientX, sy: e.clientY, x: cfg.x, y: cfg.y };
+        e.preventDefault();
+      });
+      if (handle) handle.addEventListener('pointerdown', (e) => {
+        const cfg = qdCfgGet();
+        _qdDrag = { type: 'resize', sx: e.clientX, sy: e.clientY, w: cfg.w, h: cfg.h };
+        e.preventDefault(); e.stopPropagation();
+      });
+      window.addEventListener('pointermove', (e) => {
+        if (!_qdDrag) return;
+        const cfg = qdCfgGet();
+        if (_qdDrag.type === 'move') {
+          cfg.x = Math.round(_qdDrag.x + (e.clientX - _qdDrag.sx));
+          cfg.y = Math.round(_qdDrag.y + (e.clientY - _qdDrag.sy));
+          qdClamp();
+          aside.style.left = cfg.x + 'px'; aside.style.top = cfg.y + 'px';
+        } else {
+          cfg.w = Math.round(_qdDrag.w + (e.clientX - _qdDrag.sx));
+          cfg.h = Math.round(_qdDrag.h + (e.clientY - _qdDrag.sy));
+          qdClamp();
+          aside.style.width = cfg.w + 'px'; aside.style.height = cfg.h + 'px';
+          applyQuickDockLayout();
+        }
+      });
+      window.addEventListener('pointerup', () => {
+        if (!_qdDrag) return;
+        _qdDrag = null; qdSave(); applyQuickDockLayout();
+      });
+      window.addEventListener('resize', () => { if (qdCfgGet().floating) { qdClamp(); applyQuickDockLayout(); } });
+    }
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', initQuickDock);
+    else initQuickDock();
+
+function spawnFavoriteTool(i){const item=getFavoriteTools()[i];if(!item)return;state.activeFavoritePlacement=item;state.tool='place-favorite';document.getElementById('favorite-placement-label').textContent=`📌 Đang đặt: ${symbolLabelText(item.label)} — nhấp nhiều vị trí để tạo bản sao` ;document.getElementById('favorite-placement-banner').classList.remove('hidden');document.getElementById('favorite-placement-banner').classList.add('flex');document.getElementById('diagram-svg').style.cursor='crosshair';document.querySelectorAll('.tool-btn').forEach(b=>b.classList.remove('active','bg-blue-600','text-white','shadow-sm'));showToast('Chế độ đặt mục đã ghim: nhấp lên sơ đồ để tạo bản sao; Esc để thoát.');}
     function cancelFavoritePlacement(){if(!state.activeFavoritePlacement && state.tool!=='place-favorite')return;state.activeFavoritePlacement=null;if(state.tool==='place-favorite')setTool('select');document.getElementById('diagram-svg').style.cursor='';document.getElementById('favorite-placement-banner')?.classList.add('hidden');document.getElementById('favorite-placement-banner')?.classList.remove('flex');} 
     function placeFavoriteAt(x,y,item){
       if(item.kind==='action'){ if(item.value==='textbox') spawnTextboxAt(x,y); return; }
@@ -264,9 +396,9 @@
       const menu=choices.map((x,i)=>{
         const trLabel = window.translateAppText ? window.translateAppText(x.label) : x.label;
         const searchStr = `${x.label} ${trLabel} ${x._searchExtra || ''} ${x.value} ${x.icon}`.toLowerCase();
-        return `<button data-fav-choice="1" data-fav-search="${escapeHTML(searchStr)}" class="ctx-item" onclick="toggleFavoriteTool(${i})"><span class="inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(x.label)}</span><span>${existing.some(y=>y.kind===x.kind&&y.value===x.value)?'✓ Đã ghim':'＋ Ghim'}</span></button>`;
+        return `<button data-fav-choice="1" data-fav-search="${escapeHTML(searchStr)}" class="ctx-item" onclick="toggleFavoriteTool(${i})"><span class="inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><span>${existing.some(y=>y.kind===x.kind&&y.value===x.value)?'✓ Đã ghim':'＋ Ghim'}</span></button>`;
       }).join('');
-      const pinned=existing.map((x,i)=>`<div class="flex items-center gap-1 border rounded-lg px-2 py-1" style="border-color:var(--panel-border)"><span class="flex-1 text-xs inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(x.label)}</span><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},-1)" title="Lên">↑</button><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},1)" title="Xuống">↓</button><button class="px-2 py-1 border rounded text-rose-600" onclick="removeFavoriteTool(${i})">×</button></div>`).join('');
+      const pinned=existing.map((x,i)=>`<div class="flex items-center gap-1 border rounded-lg px-2 py-1" style="border-color:var(--panel-border)"><span class="flex-1 text-xs inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},-1)" title="Lên">↑</button><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},1)" title="Xuống">↓</button><button class="px-2 py-1 border rounded text-rose-600" onclick="removeFavoriteTool(${i})">×</button></div>`).join('');
       const host=document.getElementById('symbol-library');host.classList.remove('hidden');host.innerHTML=`<div class="flex justify-between mb-2"><b>⚙️ Tùy chỉnh thanh công cụ nhanh</b><button onclick="closeSymbolLibrary()">✕</button></div><div class="text-xs opacity-70 mb-2">Tìm kiếm biểu tượng, chọn để ghim/bỏ ghim; sắp xếp các mục đã ghim bằng ↑ ↓. Tối đa 16 mục.</div><div class="space-y-1 mb-3">${pinned||'<div class="text-xs opacity-60">Chưa ghim mục nào.</div>'}</div><input id="favorite-search" type="search" placeholder="Tìm nhanh biểu tượng cần ghim..." oninput="filterFavoriteChoices(this.value)" class="w-full p-2 rounded-lg border text-xs mb-2" style="background:var(--bg-canvas);border-color:var(--panel-border)"/><div class="border-t pt-2 max-h-64 overflow-auto" style="border-color:var(--panel-border)">${menu}</div><div class="flex justify-between mt-2"><button class="px-3 py-1 border rounded text-xs" onclick="resetFavoriteTools()">↺ Khôi phục mặc định</button><button class="px-3 py-1 border rounded" onclick="closeSymbolLibrary()">Xong</button></div>`;
       window._anbFavoriteChoices=choices.map(({_searchExtra, ...rest}) => rest);
       if(window.reapplyActiveLang)window.reapplyActiveLang();

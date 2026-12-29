@@ -20,6 +20,7 @@
       document.getElementById('ds-bg').value = /^#[0-9a-f]{6}$/i.test(d.background||'') ? d.background : '#ffffff';
       document.getElementById('ds-border').value = /^#[0-9a-f]{6}$/i.test(d.borderColor||'') ? d.borderColor : '#94a3b8';
       document.getElementById('ds-legend').checked = d.showLegend !== false;
+      const _dsLinkLabels = document.getElementById('ds-link-labels'); if (_dsLinkLabels) _dsLinkLabels.checked = d.showLinkLabels !== false;
       document.getElementById('ds-creator').value = d.creator || '';
       document.getElementById('ds-created').value = d.createdAt || '';
       document.getElementById('ds-modified').value = d.modifiedAt || '';
@@ -37,7 +38,7 @@
       const width=Math.max(400,Math.min(10000,Number(document.getElementById('ds-width').value)||1600));
       const height=Math.max(300,Math.min(10000,Number(document.getElementById('ds-height').value)||900));
       pushHistory(); state.title=document.getElementById('ds-title').value.trim()||'Sơ đồ phân tích';
-      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
+      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,showLinkLabels:document.getElementById('ds-link-labels')?.checked !== false,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
       const titleInput=document.getElementById('project-title-input'); if(titleInput)titleInput.value=state.title;
       closeDiagramSettings();renderAll();scheduleAutosave(true);showToast('Đã cập nhật trang sơ đồ và chú giải.');
     }
@@ -49,6 +50,7 @@
       pushHistory(); let changed=false;
       if(['entity','multi'].includes(state.selection.type)){ids.forEach(id=>{const e=state.entities.find(x=>x.id===id);if(e){e.fontFamily=family;e.fontSize=size;changed=true;}});}
       if(state.selection.type==='textbox'){ids.forEach(id=>{const t=state.textboxes.find(x=>x.id===id);if(t){t.fontFamily=family;t.fontSize=size;changed=true;}});}
+      if(state.selection.type==='mixed' && typeof anbSelectionItems==='function'){anbSelectionItems().forEach(it=>{const o=it.kind==='entity'?state.entities.find(x=>x.id===it.id):it.kind==='textbox'?state.textboxes.find(x=>x.id===it.id):null;if(o){o.fontFamily=family;o.fontSize=size;changed=true;}});}
       if(changed){renderAll();scheduleAutosave();}
     }
 
@@ -317,9 +319,21 @@
           <div>
             <label class="font-semibold block mb-1">Nội dung Nhãn liên kết</label>
             <input id="ed-lnk-label" type="text" value="${escapeHTML(l.label || '')}" class="w-full p-2.5 rounded-lg border outline-none focus:border-blue-500" style="background:var(--bg-canvas); border-color:var(--panel-border);" />
+            <label class="flex items-center gap-2 mt-1.5 font-normal"><input id="ed-lnk-label-hidden" type="checkbox" ${l.labelHidden ? 'checked' : ''} /> Ẩn nhãn liên kết này trên sơ đồ</label>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <label class="block">Loại quan hệ<input id="ed-lnk-type" type="text" value="${escapeHTML(l.relationType || '')}" placeholder="Ví dụ: sở hữu, liên lạc, giao dịch..." class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
+            <label class="block">Loại quan hệ<input id="ed-lnk-type" type="text" list="ed-lnk-type-list" value="${escapeHTML(l.relationType || 'unspecified')}" placeholder="Chọn nhóm quan hệ hoặc nhập tự do..." class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /><datalist id="ed-lnk-type-list">
+              <option value="unspecified">Chưa xác định</option>
+              <option value="person_incident">Người – Vụ việc</option>
+              <option value="person_person">Người – Người</option>
+              <option value="person_entity_asset_flow">Người/Pháp nhân – Tài sản &amp; Dòng tiền</option>
+              <option value="incident_space_method">Vụ việc – Không gian &amp; Phương thức</option>
+              <option value="person_place">Người – Địa điểm</option>
+              <option value="person_org">Người – Pháp nhân / Tổ chức</option>
+              <option value="org_org">Pháp nhân – Pháp nhân</option>
+              <option value="org_asset_flow">Pháp nhân – Tài sản &amp; Dòng tiền</option>
+              <option value="incident_incident">Vụ việc – Vụ việc</option>
+            </datalist></label>
             <label class="block">Trạng thái xác minh<select id="ed-lnk-status" class="w-full mt-1 p-2 rounded-lg border" style="background:var(--bg-canvas);border-color:var(--panel-border)">
               <option value="unverified" ${(l.verificationStatus || (l.confirmed === false ? 'unverified' : 'confirmed')) === 'unverified' ? 'selected' : ''}>Chưa xác minh</option>
               <option value="suspected" ${l.verificationStatus === 'suspected' ? 'selected' : ''}>Nghi vấn</option>
@@ -376,7 +390,8 @@
         const tbItalic = Boolean(tb.italic || tb.fontStyle === 'italic');
         const tbUnder = Boolean(tb.underline || tb.textDecoration === 'underline');
         const tbWrap = tb.wrapText !== false && tb.wrap !== false;
-        const tbAlign = ['left', 'center', 'right'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
+        const tbAlign = ['left', 'center', 'right', 'justify'].includes(tb.textAlign || tb.align) ? (tb.textAlign || tb.align) : 'left';
+        const tbVAlign = ['top', 'middle', 'bottom'].includes(tb.verticalAlign) ? tb.verticalAlign : 'top';
         const tbLineHeight = Number.isFinite(Number(tb.lineHeight)) ? Math.max(1, Math.min(3, Number(tb.lineHeight))) : 1.35;
         const tbBgTransparent = tb.bgColor === 'transparent' || tb.bgColor === 'none';
         const tbBorderTransparent = tb.borderColor === 'transparent' || tb.borderColor === 'none';
@@ -427,8 +442,21 @@
                 <option value="left" ${tbAlign === 'left' ? 'selected' : ''}>Căn trái</option>
                 <option value="center" ${tbAlign === 'center' ? 'selected' : ''}>Căn giữa</option>
                 <option value="right" ${tbAlign === 'right' ? 'selected' : ''}>Căn phải</option>
+                <option value="justify" ${tbAlign === 'justify' ? 'selected' : ''}>Dàn đều hai biên</option>
               </select>
             </label>
+            <label class="inline-flex items-center gap-1">Căn dọc
+              <select id="ed-tb-valign" class="p-1 rounded border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
+                <option value="top" ${tbVAlign === 'top' ? 'selected' : ''}>Trên cùng</option>
+                <option value="middle" ${tbVAlign === 'middle' ? 'selected' : ''}>Giữa</option>
+                <option value="bottom" ${tbVAlign === 'bottom' ? 'selected' : ''}>Dưới cùng</option>
+              </select>
+            </label>
+            <span class="inline-flex items-center gap-1">Danh sách
+              <button type="button" class="px-1.5 py-1 rounded border" onclick="toggleTextboxList('${tb.id}','bullet')" title="Danh sách dấu đầu dòng (Bulleted list)">•≡</button>
+              <button type="button" class="px-1.5 py-1 rounded border" onclick="toggleTextboxList('${tb.id}','numbered')" title="Danh sách số (Numbered list)">1.</button>
+              <button type="button" class="px-1.5 py-1 rounded border" onclick="toggleTextboxList('${tb.id}','none')" title="Gỡ định dạng danh sách">⦸</button>
+            </span>
           </div>
           <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
             <div>
@@ -610,6 +638,7 @@
           l.verificationStatus = document.getElementById('ed-lnk-status').value;
           l.confirmed = l.verificationStatus === 'confirmed';
           l.relationType = document.getElementById('ed-lnk-type').value.trim() || 'unspecified';
+          l.labelHidden = Boolean(document.getElementById('ed-lnk-label-hidden')?.checked);
           l.confidence = confidencePct / 100;
           l.validFrom = document.getElementById('ed-lnk-from').value;
           l.validTo = document.getElementById('ed-lnk-to').value;
@@ -643,8 +672,10 @@
           tb.wrap = isWrap;
           tb.wrapText = isWrap;
           const alignVal = document.getElementById('ed-tb-align')?.value || 'left';
-          tb.textAlign = ['left', 'center', 'right'].includes(alignVal) ? alignVal : 'left';
+          tb.textAlign = ['left', 'center', 'right', 'justify'].includes(alignVal) ? alignVal : 'left';
           tb.align = tb.textAlign;
+          const vAlignVal = document.getElementById('ed-tb-valign')?.value || 'top';
+          tb.verticalAlign = ['top', 'middle', 'bottom'].includes(vAlignVal) ? vAlignVal : 'top';
           const rawLh = parseFloat(document.getElementById('ed-tb-lineheight')?.value);
           tb.lineHeight = Number.isFinite(rawLh) ? Math.max(1, Math.min(3, rawLh)) : 1.35;
           const bgTr = Boolean(document.getElementById('ed-tb-bg-transparent')?.checked);

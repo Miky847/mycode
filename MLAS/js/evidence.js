@@ -4,6 +4,12 @@
 
     /* ===== MODULE: evidence ===== */
     // Evidence & source management (0.4.1 target-isolated evidence)
+    // Mã Admiralty gộp (vd B2): chữ = độ tin cậy nguồn A-F, số = độ chính xác thông tin 1-6.
+    function getAdmiraltyCode(src, ev) {
+      const g = (typeof getSourceAdmiraltyGrade === 'function') ? getSourceAdmiraltyGrade(src || {}) : 'F';
+      const n = (typeof getEvidenceInfoGrade === 'function') ? getEvidenceInfoGrade(ev || {}) : 6;
+      return g + n;
+    }
     function getEvidenceTarget(type, id) {
       if (type === 'entity') return state.entities.find(x => x.id === id) || null;
       if (type === 'link') return state.links.find(x => x.id === id) || null;
@@ -44,8 +50,8 @@
     function resetEvidenceDraft() {
       ['ev-source-title','ev-publisher','ev-url','ev-published','ev-note'].forEach(id => { const el=document.getElementById(id); if(el) el.value=''; });
       const stance=document.getElementById('ev-stance'); if(stance) stance.value='supports';
-      const reliability=document.getElementById('ev-reliability'); if(reliability) reliability.value='3';
-      const confidence=document.getElementById('ev-confidence'); if(confidence) confidence.value='50';
+      const reliability=document.getElementById('ev-reliability'); if(reliability) reliability.value='C';
+      const confidence=document.getElementById('ev-confidence'); if(confidence) confidence.value='3';
     }
     function handleEvidenceTargetChange() {
       // A draft is never evidence. Clear it when the target changes so users
@@ -77,7 +83,7 @@
       box.innerHTML = list.slice().reverse().map(ev => {
         const src = (state.sources || []).find(x => x.id === ev.sourceId) || {};
         const stance = ev.stance === 'supports' ? 'Hỗ trợ' : ev.stance === 'refutes' ? 'Phản bác' : 'Bối cảnh';
-        return `<div class="border rounded-lg p-3" style="border-color:var(--panel-border)"><div class="flex flex-wrap justify-between gap-2"><div class="font-semibold">${escapeHTML(src.title || 'Nguồn không tên')}</div><span class="px-2 py-0.5 rounded-full bg-slate-100">${stance} · ${Math.round((Number(ev.confidence)||0)*100)}%</span></div><div class="opacity-70 mt-1">${escapeHTML(src.publisher || 'Không rõ tác giả')} · Độ tin cậy nguồn ${Number(src.reliability)||'—'}/5</div><div class="mt-1"><b>Đối tượng:</b> ${escapeHTML(getEvidenceTargetLabel(targetType,target))} <span class="opacity-60">(${targetType === 'entity' ? 'Thực thể' : 'Quan hệ'})</span></div><p class="mt-2 whitespace-pre-wrap">${escapeHTML(ev.note || '')}</p>${src.url ? `<a class="text-blue-600 underline break-all" href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(src.url)}</a>` : ''}<div class="flex justify-end gap-2 mt-2"><button onclick="startEditEvidence('${encodeURIComponent(ev.id)}')" class="px-2 py-1 rounded border text-blue-600" style="border-color:var(--panel-border)">✏️ Sửa chứng cứ</button><button onclick="deleteEvidenceRecord('${encodeURIComponent(ev.id)}')" class="px-2 py-1 rounded border text-rose-600" style="border-color:var(--panel-border)">Xóa chứng cứ</button></div></div>`;
+        return `<div class="border rounded-lg p-3" style="border-color:var(--panel-border)"><div class="flex flex-wrap justify-between gap-2"><div class="font-semibold">${escapeHTML(src.title || 'Nguồn không tên')}</div><span class="px-2 py-0.5 rounded-full bg-slate-100">${stance} · ${getAdmiraltyCode(src, ev)} · ${getEvidenceInfoGrade(ev) === 6 || ev.confidence == null ? 'Không thể đánh giá' : Math.round(Number(ev.confidence) * 100) + '%'}</span></div><div class="opacity-70 mt-1">${escapeHTML(src.publisher || 'Không rõ tác giả')} · Độ tin cậy nguồn ${getSourceAdmiraltyGrade(src)}${src.reliability ? ` (${src.reliability}/5)` : ''} · Độ chính xác thông tin ${getEvidenceInfoGrade(ev)}</div><div class="mt-1"><b>Đối tượng:</b> ${escapeHTML(getEvidenceTargetLabel(targetType,target))} <span class="opacity-60">(${targetType === 'entity' ? 'Thực thể' : 'Quan hệ'})</span></div><p class="mt-2 whitespace-pre-wrap">${escapeHTML(ev.note || '')}</p>${src.url ? `<a class="text-blue-600 underline break-all" href="${escapeHTML(src.url)}" target="_blank" rel="noopener noreferrer">${escapeHTML(src.url)}</a>` : ''}<div class="flex justify-end gap-2 mt-2"><button onclick="startEditEvidence('${encodeURIComponent(ev.id)}')" class="px-2 py-1 rounded border text-blue-600" style="border-color:var(--panel-border)">✏️ Sửa chứng cứ</button><button onclick="deleteEvidenceRecord('${encodeURIComponent(ev.id)}')" class="px-2 py-1 rounded border text-rose-600" style="border-color:var(--panel-border)">Xóa chứng cứ</button></div></div>`;
       }).join('');
     }
     function addEvidenceRecord() {
@@ -91,15 +97,17 @@
       if (!sourceTitle || !note) return showToast('Cần nhập tên nguồn và nội dung chứng cứ.');
       const rawUrl = document.getElementById('ev-url').value.trim();
       if (rawUrl && !/^https?:\/\//i.test(rawUrl)) { setEvidenceFormStatus('Chưa lưu: URL nguồn không hợp lệ. Hãy nhập địa chỉ bắt đầu bằng http:// hoặc https://, hoặc để trống nếu không có URL.', 'error'); showToast('Chưa lưu chứng cứ: URL nguồn không hợp lệ.'); return; }
-      const confidencePct = Number(document.getElementById('ev-confidence').value);
-      if (!Number.isFinite(confidencePct) || confidencePct < 0 || confidencePct > 100) return showToast('Mức tin cậy phải từ 0 đến 100%.');
-      if (_evEditingId) { commitEvidenceEdit(targetType, targetId, sourceTitle, note, rawUrl, confidencePct); return; }
+      const infoGrade = Number(document.getElementById('ev-confidence').value);
+      if (![1, 2, 3, 4, 5, 6].includes(infoGrade)) return showToast('Độ chính xác thông tin phải từ 1 đến 6.');
+      const sourceGrade = String(document.getElementById('ev-reliability').value || 'F').toUpperCase();
+      if (!['A', 'B', 'C', 'D', 'E', 'F'].includes(sourceGrade)) return showToast('Độ tin cậy nguồn phải từ A đến F.');
+      if (_evEditingId) { commitEvidenceEdit(targetType, targetId, sourceTitle, note, rawUrl, infoGrade, sourceGrade); return; }
       pushHistory();
       const sourceId = 'src_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
       const evidenceId = 'ev_' + Date.now() + '_' + Math.random().toString(36).slice(2,7);
       state.sources = state.sources || []; state.evidence = state.evidence || [];
-      state.sources.push({id:sourceId, title:sourceTitle, publisher:document.getElementById('ev-publisher').value.trim(), url:rawUrl, publishedAt:document.getElementById('ev-published').value, reliability:Number(document.getElementById('ev-reliability').value), createdAt:new Date().toISOString()});
-      state.evidence.push({id:evidenceId, sourceId, targetType, targetId, stance:document.getElementById('ev-stance').value, confidence:confidencePct/100, note, collectedAt:new Date().toISOString()});
+      state.sources.push({id:sourceId, title:sourceTitle, publisher:document.getElementById('ev-publisher').value.trim(), url:rawUrl, publishedAt:document.getElementById('ev-published').value, reliability:admiraltyReliabilityFromGrade(sourceGrade), reliabilityGrade:sourceGrade, createdAt:new Date().toISOString()});
+      state.evidence.push({id:evidenceId, sourceId, targetType, targetId, stance:document.getElementById('ev-stance').value, confidence:admiraltyConfidenceFromInfoGrade(infoGrade), infoGrade, note, collectedAt:new Date().toISOString()});
       target.evidenceIds = Array.isArray(target.evidenceIds) ? target.evidenceIds : [];
       if (!target.evidenceIds.includes(evidenceId)) target.evidenceIds.push(evidenceId);
       resetEvidenceDraft();
@@ -137,8 +145,8 @@
       _evEditingId = id;
       const set = (k, v) => { const el = document.getElementById(k); if (el) el.value = v; };
       set('ev-source-title', src.title || ''); set('ev-publisher', src.publisher || ''); set('ev-url', src.url || '');
-      set('ev-published', src.publishedAt || ''); set('ev-reliability', String(Number(src.reliability) || 3));
-      set('ev-stance', ev.stance || 'supports'); set('ev-confidence', String(Math.round((Number(ev.confidence) || 0) * 100))); set('ev-note', ev.note || '');
+      set('ev-published', src.publishedAt || ''); set('ev-reliability', getSourceAdmiraltyGrade(src));
+      set('ev-stance', ev.stance || 'supports'); set('ev-confidence', String(getEvidenceInfoGrade(ev))); set('ev-note', ev.note || '');
       const st = document.getElementById('ev-form-status'); if (st) st.classList.add('hidden');
       updateEvidenceEditUI();
       const first = document.getElementById('ev-source-title');
@@ -149,7 +157,7 @@
       if (_evEditingId === null && !document.getElementById('ev-target')?.disabled) return;
       _evEditingId = null; resetEvidenceDraft(); updateEvidenceEditUI();
     }
-    function commitEvidenceEdit(targetType, targetId, sourceTitle, note, rawUrl, confidencePct) {
+    function commitEvidenceEdit(targetType, targetId, sourceTitle, note, rawUrl, infoGrade, sourceGrade) {
       const ev = (state.evidence || []).find(x => x.id === _evEditingId);
       if (!ev) { cancelEvidenceEdit(); return showToast('Chứng cứ không còn tồn tại.'); }
       if (ev.targetType !== targetType || ev.targetId !== targetId) return showToast('Không thể đổi đối tượng khi sửa chứng cứ.');
@@ -161,8 +169,8 @@
         state.sources = state.sources || []; state.sources.push(src); ev.sourceId = src.id;
       }
       src.title = sourceTitle; src.publisher = document.getElementById('ev-publisher').value.trim(); src.url = rawUrl;
-      src.publishedAt = document.getElementById('ev-published').value; src.reliability = Number(document.getElementById('ev-reliability').value);
-      ev.stance = document.getElementById('ev-stance').value; ev.confidence = confidencePct / 100; ev.note = note; ev.updatedAt = new Date().toISOString();
+      src.publishedAt = document.getElementById('ev-published').value; src.reliabilityGrade = sourceGrade; src.reliability = admiraltyReliabilityFromGrade(sourceGrade);
+      ev.stance = document.getElementById('ev-stance').value; ev.infoGrade = infoGrade; ev.confidence = admiraltyConfidenceFromInfoGrade(infoGrade); ev.note = note; ev.updatedAt = new Date().toISOString();
       _evEditingId = null; resetEvidenceDraft(); updateEvidenceEditUI();
       renderEvidenceList(); scheduleAutosave(); showToast('Đã cập nhật chứng cứ.');
     }
