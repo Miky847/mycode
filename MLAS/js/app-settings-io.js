@@ -85,6 +85,7 @@ function parseReadableCustomShapes(wb) {
       fillColor: String(norm.fillcolor || '#ffffff'), strokeColor: String(norm.strokecolor || '#2563eb'),
       borderWidth: norm.borderwidth === '' || norm.borderwidth === undefined ? 3.5 : Number(norm.borderwidth),
       shapeText: String(norm.shapetext || ''), textColor: String(norm.textcolor || '#0f172a'),
+      smooth: ['true', '1', 'yes'].includes(String(norm.smooth || '').trim().toLowerCase()),
       imageUrl: String(norm.imageurl || ''), icon: String(norm.icon || '')
     });
   });
@@ -116,7 +117,7 @@ function exportAppSettingsExcel() {
     const shapeRows = shapes.map((s) => ({
       ID: s.id, Name: s.name || '', Width: s.width ?? '', Height: s.height ?? '',
       FillColor: s.fillColor || '', StrokeColor: s.strokeColor || '', BorderWidth: s.borderWidth ?? '',
-      ShapeText: s.shapeText || '', TextColor: s.textColor || '', ImageUrl: s.imageUrl || '', Icon: s.icon || '',
+      ShapeText: s.shapeText || '', TextColor: s.textColor || '', Smooth: !!s.smooth, ImageUrl: s.imageUrl || '', Icon: s.icon || '',
       Points: (s.points || []).map((p) => `${Math.round((Number(p.x) || 0) * 10000) / 10000},${Math.round((Number(p.y) || 0) * 10000) / 10000}`).join(';')
     }));
     XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(shapeRows), 'CustomShapes');
@@ -155,7 +156,7 @@ function mergeImportedCustomShapes(incomingRaw) {
       width: Math.max(40, Number(raw.width) || 130), height: Math.max(40, Number(raw.height) || 90),
       fillColor: raw.fillColor || '#ffffff', strokeColor: raw.strokeColor || '#2563eb',
       borderWidth: raw.borderWidth !== undefined ? Number(raw.borderWidth) : 3.5,
-      shapeText: raw.shapeText || '', textColor: raw.textColor || '#0f172a',
+      shapeText: raw.shapeText || '', textColor: raw.textColor || '#0f172a', smooth: !!raw.smooth,
       imageUrl: typeof validateCustomImageUrl === 'function' && !validateCustomImageUrl(raw.imageUrl || '') ? '' : (raw.imageUrl || ''),
       icon: raw.icon || ''
     };

@@ -530,7 +530,7 @@
         el.setAttribute('points', `0,${-hh} ${qx},${-qy} ${qx},${qy} 0,${hh} ${-qx},${qy} ${-qx},${-qy}`);
       } else if (shape === 'custom') {
         el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const d = (typeof customPathD === 'function') ? customPathD(entity.customPath, w, h) : '';
+        const d = (typeof customPathD === 'function') ? customPathD(entity.customPath, w, h, !!entity.customSmooth) : '';
         el.setAttribute('d', d || `M ${-hw} ${-hh} H ${hw} V ${hh} H ${-hw} Z`);
         el.setAttribute('stroke-linejoin', 'round');
       } else {
@@ -631,7 +631,7 @@
           clipPath.innerHTML = '';
           if (_isCustomShape && typeof customPathD === 'function' && customPathD(entity.customPath, w, h)) {
             const clipP = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-            clipP.setAttribute('d', customPathD(entity.customPath, w, h));
+            clipP.setAttribute('d', customPathD(entity.customPath, w, h, !!entity.customSmooth));
             clipPath.appendChild(clipP);
           } else {
           const clipEllipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
@@ -845,7 +845,7 @@
         // Selection Bounding Box + Resize & Rotate Handles — nằm trong nhóm đã xoay để bám đúng hình
         if (isSelected) {
           const selG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-          if (rot !== 0) selG.setAttribute('transform', `rotate(${rot}, ${cx}, ${cy})`);
+          if (rot !== 0) selG.setAttribute('transform', `rotate(${rot})`);
           g.appendChild(selG);
           const selRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           selRect.setAttribute('x', -w / 2 - 6);
@@ -858,6 +858,45 @@
           selRect.setAttribute('stroke-width', '1.5');
           selRect.setAttribute('stroke-dasharray', '4,3');
           selG.appendChild(selRect);
+
+          // Hình tự do đang chọn: tay nắm đỉnh (kéo để sửa, Alt+click/chuột phải để xóa) và điểm giữa cạnh (nhấp để chèn đỉnh)
+          if (entity.shape === 'custom' && Array.isArray(entity.customPath) && entity.customPath.length >= 3 && !entity.locked && !isLayerLocked(entity.layerId)) {
+            const _u = Math.max(0.7, Math.min(2.5, 1 / (state.viewport.scale || 1)));
+            const _pos = (p) => ({
+              x: -w / 2 + (entity.flipX ? 1 - Number(p.x) : Number(p.x)) * w,
+              y: -h / 2 + (entity.flipY ? 1 - Number(p.y) : Number(p.y)) * h
+            });
+            entity.customPath.forEach((p, vi) => {
+              const q = _pos(p);
+              const nxt = entity.customPath[(vi + 1) % entity.customPath.length];
+              const qn = _pos(nxt);
+              const seg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              seg.setAttribute('cx', (q.x + qn.x) / 2); seg.setAttribute('cy', (q.y + qn.y) / 2);
+              seg.setAttribute('r', 4 * _u); seg.setAttribute('fill', '#93c5fd');
+              seg.setAttribute('stroke', '#ffffff'); seg.setAttribute('stroke-width', 1.2 * _u);
+              seg.setAttribute('opacity', '0.85'); seg.style.cursor = 'copy';
+              seg.dataset.segmentIndex = vi; seg.dataset.entityId = entity.id;
+              seg.setAttribute('class', 'custom-segment-handle');
+              const st = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+              st.textContent = 'Nhấp để chèn đỉnh giữa cạnh này';
+              seg.appendChild(st);
+              selG.appendChild(seg);
+            });
+            entity.customPath.forEach((p, vi) => {
+              const q = _pos(p);
+              const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+              c.setAttribute('cx', q.x); c.setAttribute('cy', q.y);
+              c.setAttribute('r', 6 * _u); c.setAttribute('fill', '#ffffff');
+              c.setAttribute('stroke', '#2563eb'); c.setAttribute('stroke-width', 2 * _u);
+              c.style.cursor = 'move';
+              c.dataset.vertexIndex = vi; c.dataset.entityId = entity.id;
+              c.setAttribute('class', 'custom-vertex-handle');
+              const t = document.createElementNS('http://www.w3.org/2000/svg', 'title');
+              t.textContent = 'Kéo để sửa đỉnh · Alt+click hoặc chuột phải để xóa đỉnh';
+              c.appendChild(t);
+              selG.appendChild(c);
+            });
+          }
 
           if (!entity.locked && !isLayerLocked(entity.layerId)) {
             // Corner Resize Handle
@@ -1264,7 +1303,7 @@
             <button onclick="setEntityShapeText('${ent.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${ent.shapeWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng theo bề rộng hình (Wrap text)">↵ Xuống dòng</button>
             ${['left','center','right'].map(a => `<button onclick="setEntityShapeText('${ent.id}','align','${a}')" class="px-1 py-0.5 rounded border ${((ent.shapeAlign || 'center') === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
           </span>` : ''}
-          ${ent.shape === 'custom' ? `<button onclick="saveEntityToCustomLibrary('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Lưu hình tự vẽ này vào thư viện hình tùy chỉnh">💾 Lưu thư viện hình</button>` : ''}
+          ${ent.shape === 'custom' ? `<button onclick="toggleCustomSmooth('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Làm mềm các cạnh của hình tự vẽ (đường cong Catmull-Rom đóng kín)">〰️ Làm mềm: ${ent.customSmooth ? 'Bật' : 'Tắt'}</button><button onclick="startFreeformEdit('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Vẽ lại toàn bộ hình từ các đỉnh hiện tại">✏️ Vẽ lại hình</button><button onclick="saveEntityToCustomLibrary('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Lưu hình tự vẽ này vào thư viện hình tùy chỉnh">💾 Lưu thư viện hình</button>` : ''}
           <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
           <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>
           <button onclick="toggleConfirm('entity', '${ent.id}')" class="px-2 py-1 rounded border font-medium ${ent.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">

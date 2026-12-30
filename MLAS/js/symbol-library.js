@@ -405,7 +405,7 @@ function spawnFavoriteTool(i){const item=getFavoriteTools()[i];if(!item)return;s
           ? ({kind:'svg',value:item.svgKey,icon:'',label:item.label})
           : ({kind:'emoji',value:item.val,icon:item.val,label:item.label})
         )),
-        ...(typeof getCustomShapes==='function'?getCustomShapes().map(t=>({kind:'customShape',value:t.id,icon:'',label:t.name||'Hình tùy chỉnh',template:{points:t.points,width:t.width,height:t.height,fillColor:t.fillColor,strokeColor:t.strokeColor,borderWidth:t.borderWidth,shapeText:t.shapeText,textColor:t.textColor,imageUrl:t.imageUrl,icon:t.icon}})):[])
+        ...(typeof getCustomShapes==='function'?getCustomShapes().map(t=>({kind:'customShape',value:t.id,icon:'',label:t.name||'Hình tùy chỉnh',template:{points:t.points,width:t.width,height:t.height,fillColor:t.fillColor,strokeColor:t.strokeColor,borderWidth:t.borderWidth,shapeText:t.shapeText,textColor:t.textColor,smooth:t.smooth,imageUrl:t.imageUrl,icon:t.icon}})):[])
       ];
       const menu=choices.map((x,i)=>{
         const trLabel = window.translateAppText ? window.translateAppText(x.label) : x.label;

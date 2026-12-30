@@ -51,10 +51,46 @@ function normalizeCustomPoints(pts) {
   };
 }
 
-function customPathD(points, w, h) {
+function customPathD(points, w, h, smooth) {
   const pts = (points || []).filter((p) => Number.isFinite(Number(p.x)) && Number.isFinite(Number(p.y)));
   if (pts.length < 3) return '';
-  return 'M ' + pts.map((p) => `${(-w / 2 + Number(p.x) * w).toFixed(1)} ${(-h / 2 + Number(p.y) * h).toFixed(1)}`).join(' L ') + ' Z';
+  const P = pts.map((p) => ({ x: -w / 2 + Number(p.x) * w, y: -h / 2 + Number(p.y) * h }));
+  if (!smooth) return 'M ' + P.map((p) => `${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' L ') + ' Z';
+  // Đóng kín mềm: Catmull-Rom -> Bezier (điểm điều khiển vẫn là các đỉnh người dùng đặt/kéo)
+  let d = `M ${P[0].x.toFixed(1)} ${P[0].y.toFixed(1)}`;
+  for (let i = 0; i < P.length; i++) {
+    const p0 = P[(i - 1 + P.length) % P.length], p1 = P[i];
+    const p2 = P[(i + 1) % P.length], p3 = P[(i + 2) % P.length];
+    const c1x = p1.x + (p2.x - p0.x) / 6, c1y = p1.y + (p2.y - p0.y) / 6;
+    const c2x = p2.x - (p3.x - p1.x) / 6, c2y = p2.y - (p3.y - p1.y) / 6;
+    d += ` C ${c1x.toFixed(1)} ${c1y.toFixed(1)}, ${c2x.toFixed(1)} ${c2y.toFixed(1)}, ${p2.x.toFixed(1)} ${p2.y.toFixed(1)}`;
+  }
+  return d + ' Z';
+}
+function toggleCustomSmooth(entityId) {
+  const e = state.entities.find((x) => x.id === entityId);
+  if (!e || e.shape !== 'custom') return;
+  pushHistory();
+  e.customSmooth = !e.customSmooth;
+  renderAll();
+  scheduleAutosave();
+  showToast(e.customSmooth ? 'Đã làm mềm đường bao hình.' : 'Đã tắt làm mềm hình.');
+}
+function startFreeformEdit(entityId) {
+  const e = state.entities.find((x) => x.id === entityId);
+  if (!e || e.shape !== 'custom' || !Array.isArray(e.customPath)) return;
+  const w = e.width || 130, h = e.height || 90;
+  const rad = (Number(e.rotation) || 0) * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+  const pts = e.customPath.map((p) => {
+    let lx = -w / 2 + Number(p.x) * w, ly = -h / 2 + Number(p.y) * h;
+    if (e.flipX) lx = -lx;
+    if (e.flipY) ly = -ly;
+    return { x: Math.round(e.x + lx * c - ly * s), y: Math.round(e.y + lx * s + ly * c) };
+  });
+  setTool('freeform');
+  interaction.freeformDraft = { points: pts, cursor: pts[0], canClose: false, editId: e.id };
+  renderOverlays();
+  showToast('Đang vẽ lại hình: nhấp đỉnh đầu/Enter để đóng, Esc để hủy.');
 }
 function customShapePreviewSVG(tpl, pw, ph) {
   const w = pw || 34, h = ph || 24;
@@ -63,7 +99,8 @@ function customShapePreviewSVG(tpl, pw, ph) {
   const d = 'M ' + pts.map((p) => `${(Number(p.x) * 100).toFixed(1)} ${(Number(p.y) * 100).toFixed(1)}`).join(' L ') + ' Z';
   const fill = (tpl.fillColor && tpl.fillColor !== 'transparent') ? tpl.fillColor : '#dbeafe';
   const stroke = tpl.strokeColor || '#2563eb';
-  return `<svg width="${w}" height="${h}" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${d}" fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/></svg>`;
+  const dd = customPathD(pts, 100, 100, !!tpl.smooth);
+  return `<svg width="${w}" height="${h}" viewBox="-50 -50 100 100" preserveAspectRatio="none" aria-hidden="true"><path d="${dd || d}" fill="${fill}" stroke="${stroke}" stroke-width="5" stroke-linejoin="round"/></svg>`;
 }
 
 function validateCustomImageUrl(url) {
@@ -81,6 +118,7 @@ function customShapeTemplateFromEntity(e) {
     fillColor: e.fillColor || '#ffffff', strokeColor: e.strokeColor || '#2563eb',
     borderWidth: e.borderWidth !== undefined ? e.borderWidth : 3.5,
     shapeText: e.shapeText || '', textColor: e.shapeTextColor || e.textColor || '#0f172a',
+    smooth: !!e.customSmooth,
     imageUrl: e.imageUrl || '', icon: (e.shape === 'custom' && !e.shapeText) ? (e.icon || '') : ''
   };
 }
@@ -91,6 +129,7 @@ function applyCustomShapeTemplate(e, tpl, keepSize) {
   e.diagramShape = true;
   e.type = 'diagram_shape';
   e.customPath = (tpl.points || []).map((p) => ({ x: Number(p.x) || 0, y: Number(p.y) || 0 }));
+  e.customSmooth = !!tpl.smooth;
   if (!keepSize) { e.width = Math.max(40, Math.round(Number(tpl.width) || 130)); e.height = Math.max(40, Math.round(Number(tpl.height) || 90)); }
   e.fillColor = tpl.fillColor !== undefined ? tpl.fillColor : '#ffffff';
   e.strokeColor = tpl.strokeColor !== undefined ? tpl.strokeColor : '#2563eb';
@@ -184,9 +223,23 @@ function saveEntityToCustomLibrary(entityId) {
   inp.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') finish(true); if (ev.key === 'Escape') finish(false); ev.stopPropagation(); });
 }
 
-function finishFreeformShape(rawPts) {
+function finishFreeformShape(rawPts, existingId) {
   const norm = normalizeCustomPoints(rawPts);
   if (!norm) { showToast('Hình chưa khép kín hoặc quá nhỏ. Nhấp gần đỉnh đầu để đóng hình.'); return null; }
+  if (existingId) {
+    const e = state.entities.find((x) => x.id === existingId);
+    if (e) {
+      pushHistory();
+      e.customPath = norm.points;
+      e.width = norm.width; e.height = norm.height;
+      e.x = Math.round(norm.cx); e.y = Math.round(norm.cy);
+      state.selection = { type: 'entity', ids: [e.id] };
+      renderAll();
+      scheduleAutosave();
+      showToast('Đã cập nhật hình tự vẽ.');
+      return e;
+    }
+  }
   pushHistory();
   const e = {
     id: 'e_' + Date.now(), name: '', subtitle: '', type: 'diagram_shape', diagramShape: true,

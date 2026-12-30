@@ -11,6 +11,19 @@
         e.preventDefault();
         const hit = detectHitTarget(e.target);
 
+        // Xóa đỉnh hình tự do bằng chuột phải lên tay nắm đỉnh
+        if (hit.type === 'custom-vertex') {
+          const ent = state.entities.find(x => x.id === hit.id);
+          if (ent && Array.isArray(ent.customPath)) {
+            if (ent.customPath.length <= 3) { showToast('Hình cần ít nhất 3 đỉnh.'); return; }
+            pushHistory();
+            ent.customPath.splice(hit.vertexIndex, 1);
+            renderAll(); scheduleAutosave();
+            showToast('Đã xóa đỉnh hình.');
+          }
+          return;
+        }
+
         // If right-clicking a waypoint handle, remove that waypoint immediately!
         if (hit.type === 'waypoint') {
           pushHistory();
@@ -138,8 +151,9 @@
           const threshold = Math.max(10, 14 / (state.viewport.scale || 1));
           if (first && draft.points.length >= 3 && Math.hypot(pt.x - first.x, pt.y - first.y) <= threshold) {
             const pts = draft.points;
+            const editId = draft.editId || null;
             interaction.freeformDraft = null;
-            if (typeof finishFreeformShape === 'function') finishFreeformShape(pts);
+            if (typeof finishFreeformShape === 'function') finishFreeformShape(pts, editId);
             setTool('select');
             renderOverlays();
           } else {
@@ -175,6 +189,31 @@
         }
 
         // 5. Select / Manipulate Mode
+        if (hit.type === 'custom-vertex' || hit.type === 'custom-segment') {
+          const ent = state.entities.find(x => x.id === hit.id);
+          if (!ent || !Array.isArray(ent.customPath) || ent.locked || isLayerLocked(ent.layerId)) return;
+          if (hit.type === 'custom-vertex' && e.altKey) {
+            if (ent.customPath.length <= 3) { showToast('Hình cần ít nhất 3 đỉnh.'); return; }
+            pushHistory();
+            ent.customPath.splice(hit.vertexIndex, 1);
+            renderAll(); scheduleAutosave();
+            showToast('Đã xóa đỉnh hình.');
+            return;
+          }
+          pushHistory();
+          let vIdx = hit.vertexIndex;
+          if (hit.type === 'custom-segment') {
+            const i = hit.segmentIndex, a = ent.customPath[i], b = ent.customPath[(i + 1) % ent.customPath.length];
+            ent.customPath.splice(i + 1, 0, { x: Math.round(((a.x + b.x) / 2) * 10000) / 10000, y: Math.round(((a.y + b.y) / 2) * 10000) / 10000 });
+            vIdx = i + 1;
+          }
+          interaction.mode = 'drag-custom-vertex';
+          interaction.targetId = ent.id;
+          interaction.vertexIndex = vIdx;
+          interaction.startCanvas = pt;
+          return;
+        }
+
         if (hit.type === 'waypoint') {
           pushHistory();
           interaction.mode = 'drag-waypoint';
@@ -377,6 +416,22 @@
           renderLinks();
           renderEntities();
           renderTextboxes();
+          return;
+        }
+
+        if (interaction.mode === 'drag-custom-vertex') {
+          const ent = state.entities.find(x => x.id === interaction.targetId);
+          if (ent && Array.isArray(ent.customPath) && ent.customPath[interaction.vertexIndex]) {
+            const dx = pt.x - ent.x, dy = pt.y - ent.y;
+            const rad = (Number(ent.rotation) || 0) * Math.PI / 180, c = Math.cos(rad), s = Math.sin(rad);
+            const lx = dx * c + dy * s, ly = -dx * s + dy * c;
+            let nx = lx / (ent.width || 74) + 0.5, ny = ly / (ent.height || 74) + 0.5;
+            if (ent.flipX) nx = 1 - nx;
+            if (ent.flipY) ny = 1 - ny;
+            const clamp01 = (v) => Math.max(-0.25, Math.min(1.25, Math.round(v * 10000) / 10000));
+            ent.customPath[interaction.vertexIndex] = { x: clamp01(nx), y: clamp01(ny) };
+            renderEntities();
+          }
           return;
         }
 
@@ -599,6 +654,12 @@
       let el = domEl;
       while (el && el.id !== 'diagram-svg') {
         if (el.dataset) {
+          if (el.dataset.vertexIndex !== undefined) {
+            return { type: 'custom-vertex', id: el.dataset.entityId, vertexIndex: parseInt(el.dataset.vertexIndex, 10) };
+          }
+          if (el.dataset.segmentIndex !== undefined) {
+            return { type: 'custom-segment', id: el.dataset.entityId, segmentIndex: parseInt(el.dataset.segmentIndex, 10) };
+          }
           if (el.dataset.waypointIndex !== undefined) {
             return {
               type: 'waypoint',
@@ -646,8 +707,9 @@
         if (e.key === 'Enter' && state.tool === 'freeform' && interaction.freeformDraft && interaction.freeformDraft.points.length >= 3) {
           e.preventDefault();
           const pts = interaction.freeformDraft.points;
+          const editId = interaction.freeformDraft.editId || null;
           interaction.freeformDraft = null;
-          if (typeof finishFreeformShape === 'function') finishFreeformShape(pts);
+          if (typeof finishFreeformShape === 'function') finishFreeformShape(pts, editId);
           setTool('select');
           try { renderOverlays(); } catch (_) {}
           return;

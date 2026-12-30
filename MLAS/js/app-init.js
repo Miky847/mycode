@@ -6,21 +6,32 @@
      * INITIALIZATION & SAMPLE TEMPLATES
      *************************************************************************/
     window.addEventListener('DOMContentLoaded', async () => {
-      const restoreSource = await restoreAutosave();
-      if (restoreSource === 'empty') loadTemplate('anb_default', true);
+      // Mỗi bước khởi tạo chạy độc lập: một bước lỗi (ví dụ file script tải
+      // thất bại hoặc dữ liệu lưu cục bộ hỏng) không được làm chết các bước
+      // còn lại — đặc biệt là gắn sự kiện chuột/bàn phím và vẽ sơ đồ.
+      const step = async (name, fn) => { try { return await fn(); } catch (e) { console.warn('MLAS init [' + name + '] lỗi:', e); return undefined; } };
 
-      document.getElementById('project-title-input').value = state.title || 'Sơ đồ Điều tra Liên kết #01';
-      document.getElementById('project-title-input').addEventListener('input', (e) => {
-        state.title = e.target.value;
-        if(state.diagram) state.diagram.modifiedAt=new Date().toISOString().slice(0,10);
-        scheduleAutosave();
+      const restoreSource = await step('restoreAutosave', async () => {
+        if (typeof restoreAutosave !== 'function') throw new Error('restoreAutosave không sẵn sàng (state.js chưa tải?)');
+        return restoreAutosave();
+      });
+      if (restoreSource === 'empty') await step('loadTemplate', () => loadTemplate('anb_default', true));
+
+      await step('projectTitleInput', () => {
+        const input = document.getElementById('project-title-input');
+        if (!input) return;
+        input.value = state.title || 'Sơ đồ Điều tra Liên kết #01';
+        input.addEventListener('input', (e) => {
+          state.title = e.target.value;
+          if (state.diagram) state.diagram.modifiedAt = new Date().toISOString().slice(0, 10);
+          scheduleAutosave();
+        });
       });
 
-      renderPalettePresets();
-      renderFavoriteTools();
-      setupPointerEvents();
-      setupKeyboardEvents();
-      renderAll();
-      syncCanvasToMermaid();
+      await step('renderPalettePresets', () => renderPalettePresets());
+      await step('renderFavoriteTools', () => renderFavoriteTools());
+      await step('setupPointerEvents', () => setupPointerEvents());
+      await step('setupKeyboardEvents', () => setupKeyboardEvents());
+      await step('renderAll', () => renderAll());
+      await step('syncCanvasToMermaid', () => syncCanvasToMermaid());
     });
-
