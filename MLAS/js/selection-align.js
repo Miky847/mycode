@@ -67,7 +67,10 @@ function anbItemBBox(item) {
   if (item.kind === 'entity') {
     const e = state.entities.find((x) => x.id === item.id);
     if (!e) return null;
-    const w = Math.max(10, Number(e.width) || 74), h = Math.max(10, Number(e.height) || 74);
+    const w0 = Math.max(10, Number(e.width) || 74), h0 = Math.max(10, Number(e.height) || 74);
+    const _rad = (Number(e.rotation) || 0) * Math.PI / 180;
+    const _c = Math.abs(Math.cos(_rad)), _s = Math.abs(Math.sin(_rad));
+    const w = w0 * _c + h0 * _s, h = w0 * _s + h0 * _c;
     return { cx: e.x || 0, cy: e.y || 0, w, h, x0: (e.x || 0) - w / 2, x1: (e.x || 0) + w / 2, y0: (e.y || 0) - h / 2, y1: (e.y || 0) + h / 2 };
   }
   if (item.kind === 'textbox') {

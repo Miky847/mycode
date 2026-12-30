@@ -10,12 +10,13 @@
   const NS = 'http://www.w3.org/2000/svg';
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
+  let _gridPreviewColor = null;
   function cfg() {
     const d = state.diagram || {};
     return {
       size: clamp(Number(d.gridSize) || 24, 4, 400),
       style: ['dots', 'lines', 'cross'].includes(d.gridStyle) ? d.gridStyle : 'dots',
-      color: d.gridAuto === false && d.gridColor ? d.gridColor : 'var(--grid-dot)',
+      color: _gridPreviewColor || (d.gridAuto === false && d.gridColor ? d.gridColor : 'var(--grid-dot)'),
       opacity: clamp(Number(d.gridOpacity) || 100, 10, 100) / 100,
       snap: !!d.snapGrid
     };
@@ -79,10 +80,17 @@
     syncColorState();
   }
   function syncColorState() {
-    const auto = $('ds-grid-auto').checked;
+    // Ô màu KHÔNG bị vô hiệu hóa: người dùng bấm chọn màu là tự tắt "Màu tự động" (xem onGridColorPick).
     const btn = document.querySelector('.anb-colorbtn[data-for="ds-grid-color"]');
-    if (btn) { btn.style.opacity = auto ? '.45' : '1'; btn.style.pointerEvents = auto ? 'none' : 'auto'; }
-    $('ds-grid-color').disabled = auto;
+    if (btn) { btn.style.opacity = '1'; btn.style.pointerEvents = 'auto'; }
+    $('ds-grid-color').disabled = false;
+  }
+  function onGridColorPick() {
+    const v = $('ds-grid-color')?.value;
+    if (!v) return;
+    $('ds-grid-auto').checked = false;
+    _gridPreviewColor = v;
+    renderGrid();
   }
   let wired = false;
   if (typeof openDiagramSettings === 'function') {
@@ -90,7 +98,13 @@
     openDiagramSettings = function () {
       const r = o.apply(this, arguments);
       try {
-        if (!wired) { wired = true; $('ds-grid-auto').addEventListener('change', syncColorState); }
+        if (!wired) {
+          wired = true;
+          $('ds-grid-auto').addEventListener('change', syncColorState);
+          $('ds-grid-color').addEventListener('input', onGridColorPick);
+          $('ds-grid-color').addEventListener('change', onGridColorPick);
+          $('ds-grid-color').addEventListener('pointerdown', () => { if ($('ds-grid-auto').checked) { $('ds-grid-auto').checked = false; syncColorState(); } });
+        }
         fillPanel();
         if (window.anbEnhanceColorInputs) window.anbEnhanceColorInputs($('diagram-settings-panel'));
         syncColorState();
@@ -108,8 +122,19 @@
       };
       const show = $('ds-grid-show').checked;
       const r = s0.apply(this, arguments);
+      _gridPreviewColor = null;
       Object.assign(state.diagram, extra); state.showGrid = show;
       applyThemeAndGrid(); renderAll(); scheduleAutosave(true);
+      return r;
+    };
+  }
+
+  if (typeof closeDiagramSettings === 'function') {
+    const _c0 = closeDiagramSettings;
+    closeDiagramSettings = function () {
+      const r = _c0.apply(this, arguments);
+      _gridPreviewColor = null;
+      renderGrid();
       return r;
     };
   }

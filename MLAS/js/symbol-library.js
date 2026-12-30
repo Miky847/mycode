@@ -7,6 +7,10 @@
       const i=["en", "lo", "th", "km", "zh", "fr", "de", "pt", "es"].indexOf(lang), t=SHAPE_I18N[x[0]];
       return (i>=0 && t && t[i]) ? t[i] : x[1];
     }
+    function customShapeChipHTML(tpl){
+      const pv = (typeof customShapePreviewSVG === 'function') ? customShapePreviewSVG(tpl, 34, 24) : '<span class="text-xl">⬡</span>';
+      return `<div class="shape-chip relative"><button type="button" class="w-full flex flex-col items-center" title="${escapeHTML(symbolLabelText(tpl.name || ''))}" onclick="spawnCustomShape('${tpl.id}')">${pv}<span class="truncate w-full text-center">${escapeHTML(symbolLabelText(tpl.name || ''))}</span></button><button type="button" title="Xóa khỏi thư viện" onclick="event.stopPropagation();deleteCustomShape('${tpl.id}')" class="absolute top-0 right-0.5 text-rose-500 text-[11px] leading-none px-0.5">×</button></div>`;
+    }
     function shapeChipHTML(x){
       const pv = SHAPE_PREVIEW_SVG[x[0]];
       return `<button class="shape-chip" title="${escapeHTML(shapeLabel(x))}" onclick="applyLibraryShape('${x[0]}')">${pv || `<span class="text-xl">${x[2]}</span>`}<span class="truncate w-full text-center">${escapeHTML(shapeLabel(x))}</span></button>`;
@@ -67,7 +71,7 @@
       const cats=document.getElementById('symbol-categories'), body=document.getElementById('symbol-library-content'); if(!cats||!body)return;
       const rawQ = (document.getElementById('symbol-search')?.value || '').trim();
       const normQ = typeof qualityNormalize === 'function' ? qualityNormalize(rawQ) : rawQ.toLowerCase();
-      cats.innerHTML=Object.keys(SYMBOL_CATALOG).map(c=>`<button onclick="activeSymbolCategory='${c}';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory===c?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText(c))}</button>`).join('') + `<button onclick="activeSymbolCategory='Hình dạng';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory==='Hình dạng'?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText('Hình dạng'))}</button>`;
+      cats.innerHTML=Object.keys(SYMBOL_CATALOG).map(c=>`<button onclick="activeSymbolCategory='${c}';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory===c?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText(c))}</button>`).join('') + `<button onclick="activeSymbolCategory='Hình dạng';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory==='Hình dạng'?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText('Hình dạng'))}</button>` + `<button onclick="activeSymbolCategory='Hình tùy chỉnh';renderSymbolLibrary()" class="px-2 py-1 rounded-full border text-[10px] ${!normQ && activeSymbolCategory==='Hình tùy chỉnh'?'bg-blue-600 text-white border-blue-600':''}">${escapeHTML(symbolLabelText('Hình tùy chỉnh'))}</button>`;
 
       if (normQ) {
         const matchedShapes = SHAPE_CATALOG.filter(x => {
@@ -84,14 +88,21 @@
           }).map(renderSymbolChipButton)
         );
 
-        const combined = [...matchedSymbols, ...matchedShapes];
+        const matchedCustom = (typeof getCustomShapes === 'function' ? getCustomShapes() : [])
+          .filter(t => qualityNormalize(`${t.name || ''} ${symbolLabelText(t.name || '')}`).includes(normQ))
+          .map(customShapeChipHTML);
+        const combined = [...matchedSymbols, ...matchedShapes, ...matchedCustom];
         body.innerHTML = combined.length
           ? combined.join('')
           : `<div class="col-span-5 text-center text-xs opacity-60 py-4">Không tìm thấy biểu tượng phù hợp với "${escapeHTML(rawQ)}".</div>`;
         return;
       }
 
-      if(activeSymbolCategory==='Hình dạng') {
+      if(activeSymbolCategory==='Hình tùy chỉnh') {
+        const customs = (typeof getCustomShapes === 'function') ? getCustomShapes() : [];
+        body.innerHTML = customs.length ? customs.map(customShapeChipHTML).join('')
+          : `<div class="col-span-5 text-center text-xs opacity-60 py-4">Chưa có hình tự vẽ nào. Dùng công cụ <b>Hình tự do</b> để vẽ, rồi chọn <b>Lưu vào thư viện hình</b> ở thanh ngữ cảnh.</div>`;
+      } else if(activeSymbolCategory==='Hình dạng') {
         body.innerHTML=SHAPE_CATALOG.map(shapeChipHTML).join('');
       } else {
         body.innerHTML=(SYMBOL_CATALOG[activeSymbolCategory]||[]).map(renderSymbolChipButton).join('');
@@ -219,6 +230,7 @@
     function saveFavoriteTools(items){localStorage.setItem('anb_favorite_tools',JSON.stringify(items));renderFavoriteTools()}
     function renderFavoriteIconMarkup(item){
       if (item.kind === 'svg' && SVG_REGISTRY[item.value]) return renderCustomSvgInline(item.value, 22, 16);
+      if (item.kind === 'customShape') { const tpl = item.template || (typeof getCustomShapes === 'function' ? getCustomShapes().find(t => t.id === item.value) : null); if (tpl && typeof customShapePreviewSVG === 'function') return customShapePreviewSVG(tpl, 22, 16); }
       return `<span class="text-lg">${escapeHTML(item.icon || '⭐')}</span>`;
     }
     
@@ -365,7 +377,8 @@ function spawnFavoriteTool(i){const item=getFavoriteTools()[i];if(!item)return;s
       if(item.kind==='action'){ if(item.value==='textbox') spawnTextboxAt(x,y); return; }
       spawnEntityAt(x,y,item.kind==='preset'?item.value:'person_anon');
       const e=state.entities.find(v=>v.id===state.selection.ids[0]); if(!e)return;
-      if(item.kind==='shape'){e.shape=item.value;e.icon='';e.customSvg='';e.imageUrl='';e.diagramShape=true;e.type='diagram_shape';e.name='';e.subtitle='';e.shapeText='';const _sz=SHAPE_DEFAULT_SIZE[item.value]||[130,76];e.width=_sz[0];e.height=_sz[1];}
+      if(item.kind==='customShape'){ const tpl=item.template||(typeof getCustomShapes==='function'?getCustomShapes().find(t=>t.id===item.value):null); if(tpl&&typeof applyCustomShapeTemplate==='function')applyCustomShapeTemplate(e,tpl,false); }
+      else if(item.kind==='shape'){e.shape=item.value;e.icon='';e.customSvg='';e.imageUrl='';e.diagramShape=true;e.type='diagram_shape';e.name='';e.subtitle='';e.shapeText='';const _sz=SHAPE_DEFAULT_SIZE[item.value]||[130,76];e.width=_sz[0];e.height=_sz[1];}
       else if(item.kind==='svg'){e.customSvg=item.value;e.icon='';e.imageUrl='';e.name=item.label;e.subtitle='';}
       else if(item.kind==='emoji'){e.icon=item.value;e.customSvg='';e.imageUrl='';e.name=item.label;e.subtitle='';}
       renderAll();scheduleAutosave();
@@ -391,14 +404,15 @@ function spawnFavoriteTool(i){const item=getFavoriteTools()[i];if(!item)return;s
           : item.svgKey
           ? ({kind:'svg',value:item.svgKey,icon:'',label:item.label})
           : ({kind:'emoji',value:item.val,icon:item.val,label:item.label})
-        ))
+        )),
+        ...(typeof getCustomShapes==='function'?getCustomShapes().map(t=>({kind:'customShape',value:t.id,icon:'',label:t.name||'Hình tùy chỉnh',template:{points:t.points,width:t.width,height:t.height,fillColor:t.fillColor,strokeColor:t.strokeColor,borderWidth:t.borderWidth,shapeText:t.shapeText,textColor:t.textColor,imageUrl:t.imageUrl,icon:t.icon}})):[])
       ];
       const menu=choices.map((x,i)=>{
         const trLabel = window.translateAppText ? window.translateAppText(x.label) : x.label;
         const searchStr = `${x.label} ${trLabel} ${x._searchExtra || ''} ${x.value} ${x.icon}`.toLowerCase();
-        return `<button data-fav-choice="1" data-fav-search="${escapeHTML(searchStr)}" class="ctx-item" onclick="toggleFavoriteTool(${i})"><span class="inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><span>${existing.some(y=>y.kind===x.kind&&y.value===x.value)?'✓ Đã ghim':'＋ Ghim'}</span></button>`;
+        return `<button data-fav-choice="1" data-fav-search="${escapeHTML(searchStr)}" class="ctx-item" onclick="toggleFavoriteTool(${i})"><span class="inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):x.kind==='customShape'&&typeof customShapePreviewSVG==='function'?customShapePreviewSVG(x.template||x,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><span>${existing.some(y=>y.kind===x.kind&&y.value===x.value)?'✓ Đã ghim':'＋ Ghim'}</span></button>`;
       }).join('');
-      const pinned=existing.map((x,i)=>`<div class="flex items-center gap-1 border rounded-lg px-2 py-1" style="border-color:var(--panel-border)"><span class="flex-1 text-xs inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},-1)" title="Lên">↑</button><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},1)" title="Xuống">↓</button><button class="px-2 py-1 border rounded text-rose-600" onclick="removeFavoriteTool(${i})">×</button></div>`).join('');
+      const pinned=existing.map((x,i)=>`<div class="flex items-center gap-1 border rounded-lg px-2 py-1" style="border-color:var(--panel-border)"><span class="flex-1 text-xs inline-flex items-center gap-1.5">${x.kind==='svg'?renderCustomSvgInline(x.value,20,14):x.kind==='customShape'&&typeof customShapePreviewSVG==='function'?customShapePreviewSVG(x.template||x,20,14):escapeHTML(x.icon)} ${escapeHTML(symbolLabelText(x.label))}</span><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},-1)" title="Lên">↑</button><button class="px-2 py-1 border rounded" onclick="moveFavoriteTool(${i},1)" title="Xuống">↓</button><button class="px-2 py-1 border rounded text-rose-600" onclick="removeFavoriteTool(${i})">×</button></div>`).join('');
       const host=document.getElementById('symbol-library');host.classList.remove('hidden');host.innerHTML=`<div class="flex justify-between mb-2"><b>⚙️ Tùy chỉnh thanh công cụ nhanh</b><button onclick="closeSymbolLibrary()">✕</button></div><div class="text-xs opacity-70 mb-2">Tìm kiếm biểu tượng, chọn để ghim/bỏ ghim; sắp xếp các mục đã ghim bằng ↑ ↓. Tối đa 16 mục.</div><div class="space-y-1 mb-3">${pinned||'<div class="text-xs opacity-60">Chưa ghim mục nào.</div>'}</div><input id="favorite-search" type="search" placeholder="Tìm nhanh biểu tượng cần ghim..." oninput="filterFavoriteChoices(this.value)" class="w-full p-2 rounded-lg border text-xs mb-2" style="background:var(--bg-canvas);border-color:var(--panel-border)"/><div class="border-t pt-2 max-h-64 overflow-auto" style="border-color:var(--panel-border)">${menu}</div><div class="flex justify-between mt-2"><button class="px-3 py-1 border rounded text-xs" onclick="resetFavoriteTools()">↺ Khôi phục mặc định</button><button class="px-3 py-1 border rounded" onclick="closeSymbolLibrary()">Xong</button></div>`;
       window._anbFavoriteChoices=choices.map(({_searchExtra, ...rest}) => rest);
       if(window.reapplyActiveLang)window.reapplyActiveLang();

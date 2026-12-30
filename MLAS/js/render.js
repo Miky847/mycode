@@ -528,6 +528,11 @@
         const qx = hw * A('inset', 0.88);
         const qy = hh * 0.5;
         el.setAttribute('points', `0,${-hh} ${qx},${-qy} ${qx},${qy} 0,${hh} ${-qx},${qy} ${-qx},${-qy}`);
+      } else if (shape === 'custom') {
+        el = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        const d = (typeof customPathD === 'function') ? customPathD(entity.customPath, w, h) : '';
+        el.setAttribute('d', d || `M ${-hw} ${-hh} H ${hw} V ${hh} H ${-hw} Z`);
+        el.setAttribute('stroke-linejoin', 'round');
       } else {
         // circle or oval
         el = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
@@ -614,7 +619,8 @@
 
         // Image, Offline Vector SVG (Flags/Logos), or Emoji inside entity
         const isDiagramBlock = Boolean(entity.diagramShape || entity.type === 'diagram_shape');
-        if (!isDiagramBlock && entity.imageUrl && entity.imageUrl.trim() !== '') {
+        const _isCustomShape = entity.shape === 'custom';
+        if ((!isDiagramBlock || _isCustomShape) && entity.imageUrl && entity.imageUrl.trim() !== '') {
           const clipId = `clip_${entity.id}`;
           let clipPath = document.getElementById(clipId);
           if (!clipPath) {
@@ -623,12 +629,18 @@
             document.getElementById('svg-defs').appendChild(clipPath);
           }
           clipPath.innerHTML = '';
+          if (_isCustomShape && typeof customPathD === 'function' && customPathD(entity.customPath, w, h)) {
+            const clipP = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+            clipP.setAttribute('d', customPathD(entity.customPath, w, h));
+            clipPath.appendChild(clipP);
+          } else {
           const clipEllipse = document.createElementNS('http://www.w3.org/2000/svg', 'ellipse');
           clipEllipse.setAttribute('cx', '0');
           clipEllipse.setAttribute('cy', '0');
           clipEllipse.setAttribute('rx', Math.max(10, w / 2 - 4));
           clipEllipse.setAttribute('ry', Math.max(10, h / 2 - 4));
           clipPath.appendChild(clipEllipse);
+          }
 
           const img = document.createElementNS('http://www.w3.org/2000/svg', 'image');
           if (/^https?:\/\//i.test(entity.imageUrl)) img.setAttribute('crossorigin','anonymous');
@@ -663,7 +675,7 @@
             innerSvg.innerHTML = regItem.body;
           }
           flipG.appendChild(innerSvg);
-        } else if (!isDiagramBlock && entity.icon && String(entity.icon).trim() !== '') {
+        } else if ((!isDiagramBlock || (_isCustomShape && !(entity.shapeText || '').trim())) && entity.icon && String(entity.icon).trim() !== '') {
           const iconTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
           iconTxt.setAttribute('x', '0');
           iconTxt.setAttribute('y', Math.round(Math.min(w, h) * 0.16));
@@ -830,8 +842,11 @@
 
         }
 
-        // Selection Bounding Box + Resize & Rotate Handles
+        // Selection Bounding Box + Resize & Rotate Handles — nằm trong nhóm đã xoay để bám đúng hình
         if (isSelected) {
+          const selG = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+          if (rot !== 0) selG.setAttribute('transform', `rotate(${rot}, ${cx}, ${cy})`);
+          g.appendChild(selG);
           const selRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
           selRect.setAttribute('x', -w / 2 - 6);
           selRect.setAttribute('y', -h / 2 - 6);
@@ -842,7 +857,7 @@
           selRect.setAttribute('stroke', '#2563eb');
           selRect.setAttribute('stroke-width', '1.5');
           selRect.setAttribute('stroke-dasharray', '4,3');
-          g.appendChild(selRect);
+          selG.appendChild(selRect);
 
           if (!entity.locked && !isLayerLocked(entity.layerId)) {
             // Corner Resize Handle
@@ -855,7 +870,7 @@
             rHandle.setAttribute('class', 'resize-handle');
             rHandle.dataset.resizeId = entity.id;
             rHandle.dataset.targetType = 'entity';
-            g.appendChild(rHandle);
+            selG.appendChild(rHandle);
 
             // Top Rotate Handle
             const rotLine = document.createElementNS('http://www.w3.org/2000/svg', 'line');
@@ -865,7 +880,7 @@
             rotLine.setAttribute('y2', -h / 2 - 22);
             rotLine.setAttribute('stroke', '#10b981');
             rotLine.setAttribute('stroke-width', '1.5');
-            g.appendChild(rotLine);
+            selG.appendChild(rotLine);
 
             const rotHandle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
             rotHandle.setAttribute('cx', '0');
@@ -874,7 +889,7 @@
             rotHandle.setAttribute('class', 'rotate-handle');
             rotHandle.dataset.rotateId = entity.id;
             rotHandle.dataset.targetType = 'entity';
-            g.appendChild(rotHandle);
+            selG.appendChild(rotHandle);
           }
         }
 
@@ -1097,6 +1112,28 @@
         }
       }
 
+      // 1b. Freeform custom-shape draft preview
+      if (interaction.freeformDraft && interaction.freeformDraft.points.length) {
+        const fd = interaction.freeformDraft;
+        const pts = [...fd.points, fd.cursor || fd.points[fd.points.length - 1]];
+        const pp = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        pp.setAttribute('d', pts.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x.toFixed(1)} ${p.y.toFixed(1)}`).join(' ') + (fd.canClose ? ` L ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}` : ''));
+        pp.setAttribute('fill', fd.canClose ? 'rgba(37,99,235,.14)' : 'none');
+        pp.setAttribute('stroke', fd.canClose ? '#16a34a' : '#2563eb');
+        pp.setAttribute('stroke-width', '2.5');
+        pp.setAttribute('stroke-dasharray', '6,4');
+        pp.setAttribute('stroke-linejoin', 'round');
+        container.appendChild(pp);
+        fd.points.forEach((p, i) => {
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', p.x); c.setAttribute('cy', p.y);
+          c.setAttribute('r', i === 0 && fd.canClose ? '8' : '5');
+          c.setAttribute('fill', i === 0 ? (fd.canClose ? '#16a34a' : '#d97706') : '#2563eb');
+          c.setAttribute('stroke', '#ffffff'); c.setAttribute('stroke-width', '2');
+          container.appendChild(c);
+        });
+      }
+
       // 2. Marquee Selection Box
       if (interaction.mode === 'marquee' && interaction.marqueeRect) {
         const r = interaction.marqueeRect;
@@ -1136,6 +1173,7 @@
         bar.innerHTML = `
           <span class="font-semibold text-blue-600">Đã chọn nhóm ${_items.length} đối tượng${_nEnt ? ` (${_nEnt} thực thể` : ''}${_nEnt && _nTb ? ', ' : ''}${_nTb ? `${_nTb} hộp văn bản${_nEnt ? ')' : ''}` : ''}${_nEnt && !_nTb && _nEnt ? ')' : ''}:</span>
           ${typeof alignButtonsHTML === 'function' ? alignButtonsHTML() : ''}
+          <button type="button" onclick="toggleAutoLayoutMenu(event)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dàn trang tự động vùng chọn / toàn trang">🪄 Dàn trang ▾</button>
           <button onclick="anbToggleLockSelection()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">🔒 Khóa/Mở nhóm</button>
           <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 font-medium">🗑️ Xóa nhóm</button>
         `;
@@ -1167,6 +1205,7 @@
             <button onclick="flipSelection('multi',state.selection.ids,'x')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật ngang (trái ↔ phải)">⇋</button>
             <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật dọc (trên ↔ dưới)">⥮</button>
           </span>
+          <button type="button" onclick="toggleAutoLayoutMenu(event)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dàn trang tự động vùng chọn / toàn trang">🪄 Dàn trang ▾</button>
           <button onclick="batchSetConfirm(true)" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">✓ Xác nhận (Solid)</button>
           <button onclick="batchSetConfirm(false)" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">⋯ Chưa xác nhận (Dashed)</button>
           <button onclick="batchToggleLock()" class="px-2 py-1 rounded border hover:bg-slate-100">🔒 Khóa/Mở nhóm</button>
@@ -1225,6 +1264,7 @@
             <button onclick="setEntityShapeText('${ent.id}','wrap')" class="px-1.5 py-0.5 rounded border text-[11px] ${ent.shapeWrap ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="Tự xuống dòng theo bề rộng hình (Wrap text)">↵ Xuống dòng</button>
             ${['left','center','right'].map(a => `<button onclick="setEntityShapeText('${ent.id}','align','${a}')" class="px-1 py-0.5 rounded border ${((ent.shapeAlign || 'center') === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
           </span>` : ''}
+          ${ent.shape === 'custom' ? `<button onclick="saveEntityToCustomLibrary('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Lưu hình tự vẽ này vào thư viện hình tùy chỉnh">💾 Lưu thư viện hình</button>` : ''}
           <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
           <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>
           <button onclick="toggleConfirm('entity', '${ent.id}')" class="px-2 py-1 rounded border font-medium ${ent.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">

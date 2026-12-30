@@ -17,6 +17,11 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── symbols-catalog.js             # Danh mục biểu tượng tìm kiếm & thư viện hình dạng
 │   ├── i18n-dict.js                   # Từ điển 10 ngôn ngữ & SVG cờ ngôn ngữ
 │   ├── i18n-dict-ext.js               # Bản dịch bổ sung cho nhãn mới (nạp sau i18n-dict.js)
+│   ├── i18n-dict-enh.js               # Bản dịch tính năng enhancements (67 khóa × 9 ngoại ngữ)
+│   ├── i18n-dict-v2.js                # Bản dịch đợt 1 (menu File, nhãn liên kết, căn lề hộp chữ)
+│   ├── i18n-dict-v3.js                # Bản dịch đợt 2 (Admiralty, canh lề nhóm, danh sách)
+│   ├── i18n-dict-v4.js                # Bản dịch đợt 3 (thanh Thêm nhanh thả nổi, dàn trang, nhãn biểu tượng thiếu)
+│   ├── i18n-dict-v5.js                # Bản dịch đợt 4 (dàn trang vùng chọn, hình tự vẽ, cài đặt Excel)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -32,6 +37,14 @@ My_LinkBoard_Analyst_Studio_MLAS/
     ├── io-json-export.js              # Nhập/Xuất JSON & xuất ảnh SVG/PNG/JPG/PDF
     ├── evidence.js                    # Quản lý nguồn thông tin & chứng cứ
     ├── analysis-report.js             # Analytical Workbench, kiểm tra chất lượng & báo cáo HTML
+    ├── enhancements.js                # Chọn nhóm, z-order, sao chép/dán, dock, back mobile
+    ├── color-palette.js               # Bảng màu kiểu Office cho mọi ô màu
+    ├── grid.js                        # Lưới trong khung trang, màu lưới, hút vào lưới
+    ├── redaction.js                   # Che thông tin nhạy cảm đa ngôn ngữ lúc vẽ
+    ├── selection-align.js             # Chọn hỗn hợp thực thể + hộp chữ, canh lề nhóm, bullet/numbered list
+    ├── auto-layout.js                 # Dàn trang tự động (vùng chọn/toàn trang, 3 thuật toán + tự chọn)
+    ├── custom-shapes.js               # Hình tự vẽ đóng kín + thư viện hình tùy chỉnh (localStorage)
+    ├── app-settings-io.js             # Xuất/nhập cài đặt ứng dụng qua Excel (gồm thư viện hình)
     ├── i18n-engine.js                 # Engine dịch DOM động & nhập/xuất Excel ngôn ngữ
     └── app-init.js                    # Khởi chạy ứng dụng khi DOMContentLoaded
 ```
@@ -103,3 +116,27 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Tên viết liền** (Thái, Lào, Khmer, Hán, Kana) được che không cần ranh giới từ.
 - Nhãn ẩn danh (Người A, Địa điểm 1…) theo ngôn ngữ giao diện. Số tiền (100.000.000), ngày tháng, số đo không bị che nhầm.
 - Ngôn ngữ chưa có từ khóa nhãn (Nga, Ả Rập, Nhật, Hàn…): số/GPS/email/URL vẫn che theo mẫu và tên đã biết vẫn che; chỉ riêng nhãn tự do cần dùng "luôn che".
+
+## v25: Đợt 1 — che thông tin theo nhãn, menu File, quan hệ liên kết, căn lề hộp chữ
+- **Che thông tin theo nhãn mọi trường text** (`js/redaction.js`): quy tắc "Nhãn: giá trị" (kể cả không dấu `:`) áp cho phụ đề, chữ trong hình, hộp văn bản, nhãn liên kết; bổ sung biến thể Lào/Thái (`ບັດປະຈຳຕົວປະຊາຊົນ`, `เลขบัตรประชาชน`, `บัตร ปชช`…).
+- **Menu File cuộn được + gộp nhập Excel**: menu có `max-height` theo viewport và cuộn dọc; một mục "Nhập Excel / CSV" tự nhận diện dự án/bảng quan hệ/dữ liệu phẳng; "Tải file Excel mẫu" và "Xuất bảng dữ liệu quan hệ" chuyển xuống hộp ? → Tiện ích Excel.
+- **Quan hệ liên kết**: ẩn/hiện nhãn từng liên kết (`link.labelHidden`) và toàn cục (`diagram.showLinkLabels`); Loại quan hệ thành ô nhập kèm danh sách gợi ý 10 nhóm chuẩn (vẫn nhập tự do); trạng thái xác minh phân biệt bằng kiểu nét + màu riêng (đã xác minh liền/xanh lá, chưa xác minh đứt dài/xám, nghi vấn đứt ngắn/hổ phách, đã bác bỏ gạch-phẩy đỏ mờ) dùng chung cho đường, nhãn, thực thể và chú giải.
+- **Hộp văn bản**: thêm dàn đều hai biên (`justify` khi wrap) và căn dọc trên/giữa/dưới (`verticalAlign`); bản dịch ở `data/i18n-dict-v2.js` đủ 9 ngoại ngữ.
+
+## v26: Đợt 2 — Admiralty 6×6, chọn hỗn hợp + canh lề nhóm, danh sách
+- **Admiralty / NATO**: nguồn chọn A–F (`source.reliabilityGrade`), chứng cứ chọn độ chính xác 1–6 (`evidence.infoGrade`); giữ song song số cũ (`reliability` 1–5, `confidence` 0–1; F ↔ null, mức 6 ↔ confidence null) và migration tự suy ra khi mở file cũ. Mã gộp kiểu "B2" hiển thị ở danh sách chứng cứ/phân tích; trọng số = hệ số A=1 → F=0 nhân mức tin cậy.
+- **Chọn hỗn hợp** (`js/selection-align.js`): kéo khung, Ctrl+A, Shift/Ctrl+click chọn cả thực thể lẫn hộp chữ (`type:'mixed'` tương thích ngược); kéo/di chuyển, xóa, khóa, sao chép, z-order nhận nhóm hỗn hợp.
+- **Canh lề nhóm**: trái/phải/giữa-ngang, trên/giữa-dọc/dưới + dàn đều ngang/dọc trên thanh ngữ cảnh, một lần undo.
+- **Danh sách hộp chữ**: bullet/numbered áp tiền tố vào nội dung (xuất được), thụt dòng treo khi wrap; bản dịch ở `data/i18n-dict-v3.js`.
+
+## v27: Đợt 3 — Thêm nhanh thả nổi, dàn trang tự động, Excel tiếng Anh
+- **Thanh Thêm nhanh dockable** (`js/symbol-library.js`): kéo di chuyển, kéo góc đổi kích thước, bố cục dọc/ngang/lưới và chế độ ✦ tự thích ứng theo tỉ lệ panel; lưu cấu hình ở `anb_quickdock_cfg`, nút 📌 về mặc định; nhãn biểu tượng và mục thư viện dịch qua `symbolLabelText()` (đủ 265 nhãn × 9 ngoại ngữ).
+- **Dàn trang tự động** (`js/auto-layout.js`): nút 🪄 Dàn trang với 3 thuật toán phân tầng trên–xuống, tâm điểm–vệ tinh, vòng tròn đều — phạm vi và cách tránh vật cản xem v28.
+- **Excel tiếng Anh** (`js/io-excel.js`): sheet `Entities, Relationships, Sources, Evidence, Hypotheses, Layers, TextBoxes` và cột tiếng Anh cho Lưu dự án Excel, Xuất bảng quan hệ và file mẫu (`InputData`); bộ đọc nhận cả tên sheet/cột cũ lẫn mới nên đọc được file cũ lẫn file mới; sheet ẩn `_LB_PROJECT` không đổi. Bản dịch ở `data/i18n-dict-v4.js`.
+
+## v28: Đợt 4 — màu lưới, khung xoay, dàn trang vùng chọn, hình tự vẽ, cài đặt Excel
+- **Màu lưới chọn trực tiếp** (`js/grid.js`): ô màu không còn bị vô hiệu hóa khi "Màu tự động" bật — chạm vào màu là tự tắt tự động và xem trước trực tiếp trên lưới, Hủy thì hoàn nguyên.
+- **Khung bao xoay theo đối tượng**: khung chọn + tay nắm của thực thể nằm trong nhóm đã xoay; kéo tay nắm đổi cỡ dùng tọa độ cục bộ; điểm nối liên kết (`getEntityPerimeterPoint`) bám biên đã xoay; hộp bao cho canh lề/dàn trang dùng kích thước bao đã xoay.
+- **Dàn trang vùng chọn / toàn trang**: mặc định dàn vùng chọn khi đang chọn ≥2 thực thể; menu tách 2 nhóm phạm vi + thuật toán "✨ Tự động chọn" (chuỗi/cây → phân tầng, ngôi sao/nhiều thành phần → hub, còn lại → vòng tròn); dàn trong bbox cũ của vùng chọn, coi đối tượng ngoài phạm vi/khóa là vật cản và nới chồng lấn, hộp chữ tự do đi theo thực thể gần nhất, waypoint liên kết biên được tịnh tiến (nội bộ bị xóa sau xác nhận); nút 🪄 trên thanh ngữ cảnh chọn nhiều.
+- **Hình tự vẽ → thư viện** (`js/custom-shapes.js`): công cụ "Hình tự do" (phím F) nhấp từng đỉnh, nhấp gần đỉnh đầu/Enter để đóng hình, Esc hủy; hình lưu dạng `customPath` chuẩn hóa 0–1 co giãn theo kích thước, sửa được màu/chữ/ảnh cắt theo đường path; "Lưu vào thư viện hình" (thanh ngữ cảnh/menu chuột phải) ghi vào `anb_custom_shapes_v1`, ảnh data URL quá lớn bị từ chối; mục "Hình tùy chỉnh" trong thư viện biểu tượng và Ghim vào Thêm nhanh dùng lại (mục đã ghim nhúng snapshot).
+- **Cài đặt Excel** (`js/app-settings-io.js`, panel Thiết lập): xuất toàn bộ khóa cài đặt của app (ngôn ngữ, từ điển tự nạp, mục đã ghim, vị trí panel dock, cấu hình che thông tin, màu gần đây, thư viện hình) ra `MLAS_CaiDat.xlsx` gồm sheet `_APP_SETTINGS` ẩn chứa JSON chia đoạn 30.000 ký tự làm nguồn chuẩn, cộng sheet đọc được `Settings`/`CustomShapes`; nhập thì hợp nhất thư viện hình theo ID (trùng thì đổi ID + hậu tố tên), các khóa khác ghi đè sau xác nhận, khóa lạ bị bỏ qua. Bản dịch ở `data/i18n-dict-v5.js`.

@@ -37,18 +37,25 @@
         : 3.5;
       const rx = (entity.width || 74) / 2 + bw / 2 + 4;
       const ry = (entity.height || 74) / 2 + bw / 2 + 4;
-      const ux = dx / dist;
-      const uy = dy / dist;
-
+      // Hình đã xoay: tính điểm chạm biên trong hệ cục bộ rồi xoay ngược trở lại hệ canvas.
+      const rotRad = (Number(entity.rotation) || 0) * Math.PI / 180;
+      const cosR = Math.cos(rotRad), sinR = Math.sin(rotRad);
+      const ldx = dx * cosR + dy * sinR;
+      const ldy = -dx * sinR + dy * cosR;
+      const ux = ldx / dist;
+      const uy = ldy / dist;
+      let lx, ly;
       if (entity.shape === 'rect') {
         const tx = ux !== 0 ? Math.abs(rx / ux) : Infinity;
         const ty = uy !== 0 ? Math.abs(ry / uy) : Infinity;
         const t = Math.min(tx, ty);
-        return { x: cx + ux * t, y: cy + uy * t };
+        lx = ux * t; ly = uy * t;
+      } else {
+        // Ellipse / Circle / Polygon radius approximation
+        const r = (rx * ry) / Math.hypot(ry * ux, rx * uy);
+        lx = ux * r; ly = uy * r;
       }
-      // Ellipse / Circle / Polygon radius approximation
-      const r = (rx * ry) / Math.hypot(ry * ux, rx * uy);
-      return { x: cx + ux * r, y: cy + uy * r };
+      return { x: cx + lx * cosR - ly * sinR, y: cy + lx * sinR + ly * cosR };
     }
 
     // Smooth Catmull-Rom to Cubic Bezier SVG path so curves pass smoothly through every waypoint

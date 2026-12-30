@@ -19,6 +19,7 @@
             <span>${ent.confirmed ? '⋯ Chuyển sang Chưa xác nhận (Dashed)' : '✓ Chuyển sang Đã xác nhận (Solid)'}</span>
           </button>
           <button onclick="openShapePicker('${id}')" class="ctx-item"><span>⬡ Đổi hình dạng bao (Tròn/Chữ nhật/Tam giác/Thoi...)</span></button>
+          ${ent.shape === 'custom' ? `<button onclick="saveEntityToCustomLibrary('${id}')" class="ctx-item"><span>💾 Lưu hình tự vẽ vào thư viện</span></button>` : ''}
           <button onclick="triggerEntityImageUpload('${id}')" class="ctx-item"><span>🖼️ Tải ảnh chân dung / vật chứng thay thế</span></button>
           <div class="ctx-divider"></div>
           <button onclick="duplicateEntity('${id}')" class="ctx-item"><span>📋 Nhân bản thực thể</span></button>

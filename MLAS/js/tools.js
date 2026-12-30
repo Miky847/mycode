@@ -131,6 +131,26 @@
           return;
         }
 
+        // 1b. Freeform custom-shape mode: click vertices, click near first vertex (or Enter) to close
+        if (state.tool === 'freeform') {
+          const draft = interaction.freeformDraft || (interaction.freeformDraft = { points: [], cursor: pt, canClose: false });
+          const first = draft.points[0];
+          const threshold = Math.max(10, 14 / (state.viewport.scale || 1));
+          if (first && draft.points.length >= 3 && Math.hypot(pt.x - first.x, pt.y - first.y) <= threshold) {
+            const pts = draft.points;
+            interaction.freeformDraft = null;
+            if (typeof finishFreeformShape === 'function') finishFreeformShape(pts);
+            setTool('select');
+            renderOverlays();
+          } else {
+            draft.points.push({ x: Math.round(pt.x), y: Math.round(pt.y) });
+            draft.cursor = pt;
+            draft.canClose = false;
+            renderOverlays();
+          }
+          return;
+        }
+
         // 2. Add Entity Mode
         if (state.tool === 'add-entity') {
           spawnEntityAt(pt.x, pt.y, 'person_anon');
@@ -309,6 +329,14 @@
           state.linkDraft.cursor = pt;
           renderOverlays();
         }
+        if (interaction.freeformDraft) {
+          const fd = interaction.freeformDraft;
+          fd.cursor = pt;
+          const first = fd.points[0];
+          const thr = Math.max(10, 14 / (state.viewport.scale || 1));
+          fd.canClose = !!(first && fd.points.length >= 3 && Math.hypot(pt.x - first.x, pt.y - first.y) <= thr);
+          renderOverlays();
+        }
 
         if (!interaction.mode) return;
 
@@ -414,19 +442,26 @@
         if (interaction.mode === 'resize') {
           const dx = pt.x - interaction.startCanvas.x;
           const dy = pt.y - interaction.startCanvas.y;
+          // Đối tượng đã xoay: đổi delta sang hệ tạm cục bộ (xoay theo -góc) rồi mới tính kích thước.
+          const toLocal = (deg) => {
+            const r = (Number(deg) || 0) * Math.PI / 180, c = Math.cos(r), s = Math.sin(r);
+            return { x: dx * c + dy * s, y: -dx * s + dy * c };
+          };
           if (interaction.targetType === 'entity') {
             const ent = state.entities.find(x => x.id === interaction.targetId);
             if (ent) {
-              ent.width = Math.max(40, Math.round(interaction.initialPositions.width + dx * 2));
-              ent.height = Math.max(40, Math.round(interaction.initialPositions.height + dy * 2));
+              const l = toLocal(ent.rotation);
+              ent.width = Math.max(40, Math.round(interaction.initialPositions.width + l.x * 2));
+              ent.height = Math.max(40, Math.round(interaction.initialPositions.height + l.y * 2));
               renderLinks();
               renderEntities();
             }
           } else {
             const tb = state.textboxes.find(x => x.id === interaction.targetId);
             if (tb) {
-              tb.width = Math.max(80, Math.round(interaction.initialPositions.width + dx * 2));
-              tb.height = Math.max(30, Math.round(interaction.initialPositions.height + dy * 2));
+              const l = toLocal(tb.rotation);
+              tb.width = Math.max(80, Math.round(interaction.initialPositions.width + l.x * 2));
+              tb.height = Math.max(30, Math.round(interaction.initialPositions.height + l.y * 2));
               renderTextboxes();
             }
           }
@@ -599,14 +634,24 @@
       window.addEventListener('keydown', (e) => {
         const activeTag = document.activeElement ? document.activeElement.tagName : '';
         // Escape must cancel canvas placement/edit modes even when focus remains on a toolbar control.
-        if (e.key === 'Escape' && (state.tool === 'place-favorite' || state.activeFavoritePlacement || state.tool !== 'select' || state.linkDraft)) {
+        if (e.key === 'Escape' && (state.tool === 'place-favorite' || state.activeFavoritePlacement || state.tool !== 'select' || state.linkDraft || interaction.freeformDraft)) {
           e.preventDefault(); e.stopPropagation();
+          if (interaction.freeformDraft) { interaction.freeformDraft = null; try { renderOverlays(); } catch (_) {} }
           if (state.activeFavoritePlacement || state.tool === 'place-favorite') cancelFavoritePlacement();
           if (state.tool !== 'select') setTool('select');
           if (state.linkDraft) finishOrCancelLinkDrawing(true);
           return;
         }
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(activeTag) && e.key !== 'Escape') return;
+        if (e.key === 'Enter' && state.tool === 'freeform' && interaction.freeformDraft && interaction.freeformDraft.points.length >= 3) {
+          e.preventDefault();
+          const pts = interaction.freeformDraft.points;
+          interaction.freeformDraft = null;
+          if (typeof finishFreeformShape === 'function') finishFreeformShape(pts);
+          setTool('select');
+          try { renderOverlays(); } catch (_) {}
+          return;
+        }
 
         const anyModalOpen = ['diagram-settings-panel', 'edit-modal', 'library-modal', 'evidence-modal', 'analysis-modal']
           .some(mid => {
@@ -665,6 +710,8 @@
           setTool('add-entity');
         } else if (!hasModifier && e.key.toLowerCase() === 't') {
           setTool('add-text');
+        } else if (!hasModifier && e.key.toLowerCase() === 'f') {
+          setTool('freeform');
         }
       });
 
@@ -689,6 +736,10 @@
       state.tool = toolName;
       if (toolName !== 'link') {
         finishOrCancelLinkDrawing(true);
+      }
+      if (toolName !== 'freeform' && interaction.freeformDraft) {
+        interaction.freeformDraft = null;
+        try { renderOverlays(); } catch (_) {}
       }
       document.querySelectorAll('.tool-btn').forEach(btn => {
         const active = btn.dataset.tool === toolName;

@@ -191,6 +191,7 @@
               <label class="font-semibold block mb-1">Hình dạng viền</label>
               <select id="ed-ent-shape" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
                 <option value="circle" ${e.shape === 'circle' ? 'selected' : ''}>Hình Tròn / Ovan</option>
+                <option value="custom" ${e.shape === 'custom' ? 'selected' : ''}>Hình tự vẽ</option>
                 <option value="square" ${e.shape === 'square' ? 'selected' : ''}>Hình Vuông</option>
                 <option value="rect" ${e.shape === 'rect' ? 'selected' : ''}>Hình Chữ nhật</option>
                 <option value="roundRect" ${e.shape === 'roundRect' ? 'selected' : ''}>Chữ nhật bo tròn</option>
@@ -290,7 +291,7 @@
             <div class="flex flex-wrap gap-1.5">${paletteSwatches}</div>
           </div>
 
-          <div id="ed-ent-visual-section" class="border-t pt-2.5 ${isBlock ? 'hidden' : ''}" style="border-color:var(--panel-border);">
+          <div id="ed-ent-visual-section" class="border-t pt-2.5 ${(isBlock && e.shape !== 'custom') ? 'hidden' : ''}" style="border-color:var(--panel-border);">
             <div class="flex items-center justify-between mb-1">
               <label class="font-semibold">Biểu tượng Emoji, Cờ/Logo SVG hoặc Ảnh thật</label>
               <button type="button" onclick="selectModalVisual({})" class="px-2 py-0.5 rounded border text-[11px] hover:bg-slate-100 dark:hover:bg-slate-800">✕ Xóa biểu tượng</button>
@@ -617,7 +618,7 @@
           e.fillColor = nextFill;
           e.labelBorderColor = document.getElementById('ed-ent-lborder').value;
           e.textColor = document.getElementById('ed-ent-text').value;
-          if (isBlock) {
+          if (isBlock && e.shape !== 'custom') {
             e.icon = '';
             e.customSvg = '';
             e.imageUrl = '';

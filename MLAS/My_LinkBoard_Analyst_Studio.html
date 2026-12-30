@@ -80,6 +80,10 @@
         class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
         <span>📝</span><span class="hidden md:inline">Nhãn Text</span>
       </button>
+      <button data-tool="freeform" onclick="setTool('freeform')" title="Vẽ hình tự do (F): Nhấp từng đỉnh, nhấp gần đỉnh đầu để đóng hình (Enter đóng, Esc hủy)"
+        class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
+        <span>✏️</span><span class="hidden md:inline">Hình tự do</span>
+      </button>
       <div class="h-5 w-px bg-slate-300 mx-0.5"></div>
       <button onclick="undo()" title="Hoàn tác (Ctrl+Z)" class="px-2 py-1.5 rounded-lg text-xs hover:bg-white/60">↩️</button>
       <button onclick="redo()" title="Làm lại (Ctrl+Y)" class="px-2 py-1.5 rounded-lg text-xs hover:bg-white/60">↪️</button>
@@ -154,10 +158,20 @@
           <button type="button" onclick="toggleAutoLayoutMenu(event)" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);" title="Dàn trang tự động">🪄 <span class="hidden md:inline">Dàn trang</span><span>▾</span></button>
           <div id="auto-layout-menu" class="hidden fixed w-64 rounded-xl shadow-xl border p-1.5 z-50" style="background: var(--panel-bg); border-color: var(--panel-border);">
             <div class="px-2.5 py-1 text-[11px] font-bold opacity-60">Dàn trang tự động</div>
-            <button onclick="applyAutoLayout('hierarchy')" class="ctx-item"><span>🌲 Phân tầng từ trên xuống</span></button>
-            <button onclick="applyAutoLayout('hub')" class="ctx-item"><span>🎯 Tâm điểm vệ tinh (Hub &amp; Spoke)</span></button>
-            <button onclick="applyAutoLayout('circular')" class="ctx-item"><span>⭕ Vòng tròn đều</span></button>
-            <div class="px-2.5 py-1 text-[10px] opacity-60">Đối tượng khóa/ẩn được giữ nguyên; điểm uốn liên kết sẽ được xóa để vẽ lại.</div>
+            <button onclick="applyAutoLayout('auto')" class="ctx-item"><span>✨ Tự động chọn thuật toán</span></button>
+            <div class="ctx-divider"></div>
+            <div class="px-2.5 py-1 text-[11px] font-bold opacity-60">Vùng đang chọn<span data-layout-sel-count></span></div>
+            <button data-layout-scope="selection" onclick="applyAutoLayout('auto','selection')" class="ctx-item"><span>✨ Tự động (vùng chọn)</span></button>
+            <button data-layout-scope="selection" onclick="applyAutoLayout('hierarchy','selection')" class="ctx-item"><span>🌲 Phân tầng từ trên xuống (vùng chọn)</span></button>
+            <button data-layout-scope="selection" onclick="applyAutoLayout('hub','selection')" class="ctx-item"><span>🎯 Tâm điểm vệ tinh (vùng chọn)</span></button>
+            <button data-layout-scope="selection" onclick="applyAutoLayout('circular','selection')" class="ctx-item"><span>⭕ Vòng tròn đều (vùng chọn)</span></button>
+            <div class="ctx-divider"></div>
+            <div class="px-2.5 py-1 text-[11px] font-bold opacity-60">Toàn trang sơ đồ</div>
+            <button onclick="applyAutoLayout('auto','page')" class="ctx-item"><span>✨ Tự động (toàn trang)</span></button>
+            <button onclick="applyAutoLayout('hierarchy','page')" class="ctx-item"><span>🌲 Phân tầng từ trên xuống (toàn trang)</span></button>
+            <button onclick="applyAutoLayout('hub','page')" class="ctx-item"><span>🎯 Tâm điểm vệ tinh (toàn trang)</span></button>
+            <button onclick="applyAutoLayout('circular','page')" class="ctx-item"><span>⭕ Vòng tròn đều (toàn trang)</span></button>
+            <div class="px-2.5 py-1 text-[10px] opacity-60">Đối tượng khóa/ẩn và không thuộc vùng chọn được giữ nguyên; điểm uốn liên kết nội bộ sẽ được xóa để vẽ lại.</div>
           </div>
         </div>
 
@@ -287,7 +301,7 @@
           <label>Ngày tạo<input id="ds-created" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
           <label class="col-span-2">Lần cập nhật cuối<input id="ds-modified" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
         </div>
-        <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" onclick="anbClearAppData()" class="px-3 py-2 border rounded text-xs text-red-600 border-red-300" title="Xóa toàn bộ dữ liệu cục bộ của ứng dụng (autosave, cài đặt, bộ nhớ đệm)">🗑️ Xóa dữ liệu cục bộ</button><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
+        <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" onclick="exportAppSettingsExcel()" class="px-3 py-2 border rounded text-xs" title="Xuất toàn bộ cài đặt ứng dụng và thư viện hình tùy chỉnh ra file Excel để lưu/chuyển máy">📤 Xuất cài đặt Excel</button><button type="button" onclick="triggerAppSettingsImport()" class="px-3 py-2 border rounded text-xs" title="Nhập file cài đặt Excel đã xuất trước đó (thư viện hình được hợp nhất)">📥 Nhập cài đặt Excel</button><button type="button" onclick="anbClearAppData()" class="px-3 py-2 border rounded text-xs text-red-600 border-red-300" title="Xóa toàn bộ dữ liệu cục bộ của ứng dụng (autosave, cài đặt, bộ nhớ đệm)">🗑️ Xóa dữ liệu cục bộ</button><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
       </section>
 
       <section id="symbol-library" class="symbol-library hidden no-print">
@@ -487,6 +501,7 @@
   <input id="excel-file-input" type="file" accept=".xlsx,.xls,.csv" class="hidden" onchange="handleExcelFileUpload(event)" />
   <input id="json-file-input" type="file" accept=".json" class="hidden" onchange="handleJSONFileUpload(event)" />
   <input id="excel-project-file-input" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleExcelProjectFileUpload(event)" />
+  <input id="app-settings-file-input" type="file" accept=".xlsx,.xls" class="hidden" onchange="handleAppSettingsFileUpload(event)" />
   <input id="entity-image-input" type="file" accept="image/*" class="hidden" onchange="handleEntityImageUpload(event)" />
 
   <div id="help-dialog" class="hidden fixed inset-0 z-[100] bg-black/40 items-center justify-center p-4"><div class="w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl border shadow-2xl p-5" style="background:var(--panel-bg);border-color:var(--panel-border)"><div class="flex justify-between items-center"><div class="flex items-center gap-2.5"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" class="w-9 h-9 rounded-xl shadow-sm shrink-0"><defs><linearGradient id="mlas-help-grad" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#0f172a"/><stop offset="55%" stop-color="#1d4ed8"/><stop offset="100%" stop-color="#0284c7"/></linearGradient></defs><rect width="64" height="64" rx="15" fill="url(#mlas-help-grad)"/><rect x="2" y="2" width="60" height="60" rx="13" fill="none" stroke="#93c5fd" stroke-opacity="0.35" stroke-width="1.5"/><path d="M16 46 L16 20 L32 35 L48 20 L48 46" fill="none" stroke="#ffffff" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M16 20 L48 20" fill="none" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="3,3" stroke-opacity="0.75"/><circle cx="16" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/><circle cx="16" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/><circle cx="48" cy="20" r="5" fill="#38bdf8" stroke="#ffffff" stroke-width="2"/><circle cx="48" cy="46" r="4.5" fill="#ffffff" stroke="#1d4ed8" stroke-width="1.5"/><circle cx="32" cy="35" r="6" fill="#fbbf24" stroke="#ffffff" stroke-width="2.2"/></svg><h2 class="font-bold text-lg leading-tight">Hướng dẫn My LinkBoard Analyst Studio (MLAS) <span class="text-xs opacity-60">v1.1.24</span></h2></div><button onclick="closeHelpDialog()" class="px-2 py-1 border rounded">✕</button></div><p class="text-sm opacity-70 mt-2">Công cụ phân tích mạng lưới, thực thể, quan hệ và chứng cứ.</p><div class="space-y-2 text-sm mt-3"><p><b>Chọn:</b> V hoặc nút Chọn. Kéo để di chuyển; kéo vùng trống để chọn nhiều đối tượng.</p><p><b>Đặt điểm uốn:</b> bật công cụ ↪ rồi nhấp trực tiếp lên dây; Esc để thoát.</p><p><b>Đặt mục đã ghim:</b> chọn mục trong Thêm nhanh, nhấp nhiều vị trí; Esc để thoát.</p><p><b>Liên kết:</b> chọn công cụ Vẽ liên kết, nhấp thực thể nguồn, điểm uốn, rồi thực thể đích.</p><p><b>Định dạng chữ:</b> chọn thực thể hoặc textbox, dùng Font và cỡ chữ ở thanh thao tác.</p><p><b>Ngôn ngữ:</b> chọn cờ/ngôn ngữ ở góc trên. Có thể nhập bảng dịch Excel để bổ sung/chỉnh sửa bản dịch.</p></div><div class="mt-4 flex flex-wrap gap-2"><button onclick="downloadLanguageWorkbook()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs">Tải mẫu Excel ngôn ngữ</button><button onclick="document.getElementById('language-file-input').click()" class="px-3 py-2 rounded border text-xs">Nạp Excel ngôn ngữ</button></div><div class="mt-4 pt-3 border-t" style="border-color:var(--panel-border)"><div class="font-bold text-sm">Tiện ích Excel</div><p class="text-xs opacity-70 mt-1">File mẫu để nhập dữ liệu phẳng, và bản xuất quan hệ rút gọn (chỉ thực thể + liên kết dạng tên — để giữ toàn bộ dự án incl. chứng cứ/hình dạng hãy dùng File → Lưu dự án Excel).</p><div class="mt-2 flex flex-wrap gap-2"><button onclick="downloadSampleExcel()" class="px-3 py-2 rounded border text-xs">📄 Tải file Excel mẫu</button><button onclick="exportRelationalExcel()" class="px-3 py-2 rounded border text-xs">📤 Xuất bảng dữ liệu quan hệ (.xlsx)</button></div></div></div></div>
@@ -501,6 +516,7 @@
   <script src="data/i18n-dict-v2.js"></script>
   <script src="data/i18n-dict-v3.js"></script>
   <script src="data/i18n-dict-v4.js"></script>
+  <script src="data/i18n-dict-v5.js"></script>
 
   <!-- 2. Lõi dữ liệu, Mẫu sơ đồ & Hình học (Core State & Geometry) -->
   <script src="js/state.js"></script>
@@ -517,6 +533,8 @@
   <script src="js/ui-workspace.js"></script>
   <script src="js/selection-align.js"></script>
   <script src="js/auto-layout.js"></script>
+  <script src="js/custom-shapes.js"></script>
+  <script src="js/app-settings-io.js"></script>
   <script src="js/color-palette.js"></script>
 
   <!-- 4. Xuất/Nhập & Phân tích (I/O & Analytical Workbench) -->
