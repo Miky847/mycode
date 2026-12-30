@@ -32,14 +32,31 @@
     function openStorageDB() {
       if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB không được hỗ trợ'));
       if (!storageDbPromise) storageDbPromise = new Promise((resolve, reject) => {
+        // Sau khi Xóa dữ liệu cục bộ, lệnh xóa DB của trang cũ có thể còn treo khiến
+        // mở DB ở trang mới chờ vô hạn. Đặt hạn 3 giây: quá hạn thì hủy promise
+        // (để lần gọi sau mở lại từ đầu) và báo lỗi để khôi phục rơi xuống localStorage/mẫu.
+        let settled = false;
+        const timer = setTimeout(() => {
+          if (settled) return;
+          settled = true;
+          storageDbPromise = null;
+          reject(new Error('IndexedDB mở quá lâu (có thể đang bị khóa sau khi xóa dữ liệu)'));
+        }, 3000);
+        const done = (fn) => (v) => {
+          if (settled) return;
+          settled = true;
+          clearTimeout(timer);
+          fn(v);
+        };
+        const fail = (err) => { storageDbPromise = null; done(reject)(err); };
         const request = indexedDB.open(STORAGE_DB_NAME, STORAGE_DB_VERSION);
         request.onupgradeneeded = () => {
           const db = request.result;
           if (!db.objectStoreNames.contains(STORAGE_STORE)) db.createObjectStore(STORAGE_STORE);
         };
-        request.onsuccess = () => resolve(request.result);
-        request.onerror = () => reject(request.error || new Error('Không mở được IndexedDB'));
-        request.onblocked = () => reject(new Error('IndexedDB đang bị khóa bởi tab khác'));
+        request.onsuccess = () => done(resolve)(request.result);
+        request.onerror = () => fail(request.error || new Error('Không mở được IndexedDB'));
+        request.onblocked = () => fail(new Error('IndexedDB đang bị khóa bởi tab khác'));
       });
       return storageDbPromise;
     }

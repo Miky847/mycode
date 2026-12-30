@@ -22,6 +22,8 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-v3.js                # Bản dịch đợt 2 (Admiralty, canh lề nhóm, danh sách)
 │   ├── i18n-dict-v4.js                # Bản dịch đợt 3 (thanh Thêm nhanh thả nổi, dàn trang, nhãn biểu tượng thiếu)
 │   ├── i18n-dict-v5.js                # Bản dịch đợt 4 (dàn trang vùng chọn, hình tự vẽ, cài đặt Excel)
+│   ├── i18n-dict-v6.js                # Bản dịch bổ sung đợt 4 (sửa đỉnh, làm mềm hình tự do)
+│   ├── i18n-dict-v7.js                # Bản dịch đợt 5 (double-click nền Chọn/Kéo nền)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -142,3 +144,7 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Cài đặt Excel** (`js/app-settings-io.js`, panel Thiết lập): xuất toàn bộ khóa cài đặt của app (ngôn ngữ, từ điển tự nạp, mục đã ghim, vị trí panel dock, cấu hình che thông tin, màu gần đây, thư viện hình) ra `MLAS_CaiDat.xlsx` gồm sheet `_APP_SETTINGS` ẩn chứa JSON chia đoạn 30.000 ký tự làm nguồn chuẩn, cộng sheet đọc được `Settings`/`CustomShapes`; nhập thì hợp nhất thư viện hình theo ID (trùng thì đổi ID + hậu tố tên), các khóa khác ghi đè sau xác nhận, khóa lạ bị bỏ qua. Bản dịch ở `data/i18n-dict-v5.js`.
 - **Sửa đỉnh & làm mềm hình tự do**: khi chọn hình tự vẽ sẽ hiện tay nắm đỉnh (kéo để sửa, Alt+click/chuột phải để xóa, tối thiểu 3 đỉnh) và điểm giữa cạnh (nhấp để chèn đỉnh rồi kéo tiếp); nút 〰️ Làm mềm trên thanh ngữ cảnh/menu chuột phải chuyển đường bao cứng thành đường cong Catmull-Rom đóng kín (`entity.customSmooth`, đi kèm thư viện/ghim/cài đặt Excel); nút "Vẽ lại hình" mở lại chế độ vẽ với các đỉnh cũ và cập nhật đúng thực thể đó.
 - **Sửa lỗi xoay làm thực thể biến mất**: khung chọn của thực thể từng dùng `rotate(góc, cx, cy)` với `cx/cy` không tồn tại trong phạm vi — đã chọn và đã xoay khác 0° thì `renderEntities()` ném lỗi giữa chừng khiến toàn bộ thực thể không được vẽ (hộp chữ không bị vì khung của nó nằm trong nhóm đã xoay sẵn); nay xoay quanh tâm cục bộ `rotate(góc)`.
+- **Khởi tạo bền**: `js/app-init.js` chạy từng bước khởi tạo độc lập trong `try/catch` — một bước lỗi (file tải thất bại, dữ liệu cục bộ hỏng) không còn làm chết việc gắn chuột/bàn phím.
+
+## v29: Đợt 5 — Double-click nền trống chuyển Chọn ⇄ Kéo nền
+- **Double-click nền trống** (chuột, trong 500ms và lệch ≤8px, chỉ khi đang ở công cụ Chọn hoặc Kéo nền và không giữ Shift/Ctrl): chuyển sang Kéo nền, double-click lần nữa quay về Chọn và hoàn lại vị trí viewport trước lần nhấp đầu; đang vẽ dở liên kết/hình tự do hoặc ở công cụ khác thì không chuyển; cảm ứng giữ nguyên (tránh xung đột chụm 2 ngón). Double-click lên đối tượng vẫn mở menu ngữ cảnh như cũ. Bản dịch ở `data/i18n-dict-v7.js`.

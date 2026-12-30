@@ -56,11 +56,11 @@
 
     <!-- Core Interaction Tools -->
     <div class="flex items-center gap-1 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl border border-slate-200/70 dark:border-slate-700 overflow-x-auto max-w-full">
-      <button data-tool="select" onclick="setTool('select')" title="Chọn & Di chuyển / Quét vùng (V)"
+      <button data-tool="select" onclick="setTool('select')" title="Chọn & Di chuyển / Quét vùng (V) — Double-click nền trống để chuyển sang Kéo nền"
         class="tool-btn active flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-blue-600 text-white shadow-sm">
         <span>↖</span><span class="hidden md:inline">Chọn</span>
       </button>
-      <button data-tool="pan" onclick="setTool('pan')" title="Kéo nền / Di chuyển vùng nhìn (Space / H)"
+      <button data-tool="pan" onclick="setTool('pan')" title="Kéo nền / Di chuyển vùng nhìn (Space / H) — Double-click nền trống để quay lại Chọn"
         class="tool-btn flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium hover:bg-white/60">
         <span>✋</span><span class="hidden md:inline">Kéo nền</span>
       </button>
@@ -518,6 +518,7 @@
   <script src="data/i18n-dict-v4.js"></script>
   <script src="data/i18n-dict-v5.js"></script>
   <script src="data/i18n-dict-v6.js"></script>
+  <script src="data/i18n-dict-v7.js"></script>
 
   <!-- 2. Lõi dữ liệu, Mẫu sơ đồ & Hình học (Core State & Geometry) -->
   <script src="js/state.js"></script>

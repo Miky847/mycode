@@ -13,7 +13,12 @@
 
       const restoreSource = await step('restoreAutosave', async () => {
         if (typeof restoreAutosave !== 'function') throw new Error('restoreAutosave không sẵn sàng (state.js chưa tải?)');
-        return restoreAutosave();
+        // Chặn vô hạn: nếu khôi phục treo (ví dụ IndexedDB bị khóa sau khi xóa dữ liệu),
+        // bỏ qua sau 6 giây và khởi tạo từ mẫu/trạng thái mặc định để chuột/scroll hoạt động.
+        return await Promise.race([
+          restoreAutosave(),
+          new Promise((resolve) => setTimeout(() => resolve('empty'), 6000))
+        ]);
       });
       if (restoreSource === 'empty') await step('loadTemplate', () => loadTemplate('anb_default', true));
 

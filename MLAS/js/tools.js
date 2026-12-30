@@ -51,6 +51,7 @@
       // Pointer Down (Mouse + Touch unified). Detect a double press here,
       // before the normal selection handler re-renders and detaches the SVG node.
       let lastPrimaryPress = null;
+      let lastCanvasPress = null;
       svg.addEventListener('pointerdown', (e) => {
         if (e.button === 2) return; // Right-click handled by contextmenu
         closeAllMenus();
@@ -78,6 +79,36 @@
           lastPrimaryPress = { type: hit.type, id: hit.id, time: now, x: e.clientX, y: e.clientY };
         } else if (e.pointerType === 'mouse' && e.button === 0) {
           lastPrimaryPress = null;
+        }
+
+        // Double-click nền trống (chỉ chuột, khi đang ở Chọn/Kéo nền): chuyển qua lại 2 công cụ này.
+        // Không áp dụng khi đang vẽ dở, giữ phím bổ trợ (kéo khung chọn cộng dồn), hay trên cảm ứng.
+        if (e.pointerType === 'mouse' && e.button === 0 && (state.tool === 'select' || state.tool === 'pan') &&
+            hit.type === 'canvas' && !e.shiftKey && !e.ctrlKey && !e.metaKey && !e.altKey &&
+            !state.linkDraft && !interaction.freeformDraft && !state.activeFavoritePlacement) {
+          const now = Date.now();
+          const isDoubleCanvas = lastCanvasPress && now - lastCanvasPress.time <= 500 &&
+            Math.hypot(e.clientX - lastCanvasPress.x, e.clientY - lastCanvasPress.y) <= 8;
+          if (isDoubleCanvas) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            const vpBefore = lastCanvasPress.viewport;
+            lastCanvasPress = null;
+            const nextTool = state.tool === 'pan' ? 'select' : 'pan';
+            if (nextTool === 'select' && vpBefore) {
+              state.viewport.x = vpBefore.x; state.viewport.y = vpBefore.y;
+              updateViewportTransform();
+            }
+            interaction.mode = null;
+            setTool(nextTool);
+            showToast(nextTool === 'pan'
+              ? 'Đã chuyển sang công cụ Kéo nền — double-click nền để quay lại Chọn'
+              : 'Đã chuyển sang công cụ Chọn — double-click nền để kéo nền');
+            return;
+          }
+          lastCanvasPress = { time: now, x: e.clientX, y: e.clientY, viewport: { x: state.viewport.x, y: state.viewport.y } };
+        } else if (e.pointerType === 'mouse' && e.button === 0 && hit.type !== 'canvas') {
+          lastCanvasPress = null;
         }
 
         // Reusable pinned-item placement mode: each click places a new independent copy.
