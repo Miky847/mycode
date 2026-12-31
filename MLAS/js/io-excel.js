@@ -177,16 +177,22 @@
 
         const verificationStatus = statusFromRaw(pickCol(row, ['Status', 'Trang_Thai', 'Trang_thai']), true);
         const confirmed = verificationStatus === 'confirmed';
+        let customPts = null;
+        const _cpRaw = String(pickCol(row, ['CustomPath'])).trim();
+        if (_cpRaw.startsWith('[')) { try { const arr = JSON.parse(_cpRaw); if (Array.isArray(arr) && arr.length >= 3) customPts = arr.map((p) => ({ x: Number(p.x) || 0, y: Number(p.y) || 0 })); } catch (_) {} }
+        const customSmooth = ['true', '1', 'yes'].includes(String(pickCol(row, ['Smooth'])).trim().toLowerCase());
         const ent = {
           id,
           name: name || id,
           subtitle: String(pickCol(row, ['Subtitle', 'Thong_Tin_Phu', 'Tieu_de_phu'])).trim(),
           type: entType,
-          diagramShape: isDiagramShape,
-          shape: String(pickCol(row, ['Shape', 'Hinh_Dang']) || 'circle').trim() || 'circle',
+          diagramShape: isDiagramShape || !!customPts,
+          shape: customPts ? 'custom' : (String(pickCol(row, ['Shape', 'Hinh_Dang']) || 'circle').trim() || 'circle'),
+          customPath: customPts || undefined,
+          customSmooth,
           customSvg: matchedSvg,
           icon: iconVal,
-          shapeText: isDiagramShape ? (name || '') : '',
+          shapeText: (isDiagramShape || customPts) ? (name || '') : '',
           imageUrl: '',
           x: validXY ? xNum : 200,
           y: validXY ? yNum : 160,
@@ -532,7 +538,7 @@
         const snapshot = getProjectSnapshot();
         const wb = XLSX.utils.book_new();
         const add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeRowsForExcel(rows)), name);
-        add('Entities', (snapshot.entities || []).map(e => ({ ID: e.id, Name: e.name, Type: e.type, Subtitle: e.subtitle || '', Aliases: (e.aliases || []).join(' | '), Identifiers: (e.identifiers || []).join(' | '), Status: e.verificationStatus || '', X: e.x, Y: e.y })));
+        add('Entities', (snapshot.entities || []).map(e => ({ ID: e.id, Name: e.name, Type: e.type, Subtitle: e.subtitle || '', Aliases: (e.aliases || []).join(' | '), Identifiers: (e.identifiers || []).join(' | '), Status: e.verificationStatus || '', X: e.x, Y: e.y, CustomPath: e.shape === 'custom' ? JSON.stringify(e.customPath || []) : '', Smooth: !!e.customSmooth })));
         add('Relationships', (snapshot.links || []).map(l => ({ ID: l.id, SourceID: l.source, TargetID: l.target, Label: l.label || '', LabelHidden: !!l.labelHidden, RelationType: l.relationType || '', Arrow: l.arrowMode || '', Status: l.verificationStatus || '', Confidence: l.confidence, ValidFrom: l.validFrom || '', ValidTo: l.validTo || '', EvidenceIDs: (l.evidenceIds || []).join(' | ') })));
         add('Sources', (snapshot.sources || []).map(x => ({ ID: x.id, Title: x.title || '', Publisher: x.publisher || '', URL: x.url || '', PublishedAt: x.publishedAt || '', Reliability: x.reliability, SourceGrade: typeof getSourceAdmiraltyGrade === 'function' ? getSourceAdmiraltyGrade(x) : (x.reliabilityGrade || '') })));
         add('Evidence', (snapshot.evidence || []).map(x => ({ ID: x.id, SourceID: x.sourceId, TargetType: x.targetType, TargetID: x.targetId, Stance: x.stance, Confidence: x.confidence, InfoGrade: typeof getEvidenceInfoGrade === 'function' ? getEvidenceInfoGrade(x) : (x.infoGrade ?? ''), Note: x.note || '', CollectedAt: x.collectedAt || '' })));

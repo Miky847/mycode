@@ -18,13 +18,8 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict.js                   # Từ điển 10 ngôn ngữ & SVG cờ ngôn ngữ
 │   ├── i18n-dict-ext.js               # Bản dịch bổ sung cho nhãn mới (nạp sau i18n-dict.js)
 │   ├── i18n-dict-enh.js               # Bản dịch tính năng enhancements (67 khóa × 9 ngoại ngữ)
-│   ├── i18n-dict-v2.js                # Bản dịch đợt 1 (menu File, nhãn liên kết, căn lề hộp chữ)
-│   ├── i18n-dict-v3.js                # Bản dịch đợt 2 (Admiralty, canh lề nhóm, danh sách)
-│   ├── i18n-dict-v4.js                # Bản dịch đợt 3 (thanh Thêm nhanh thả nổi, dàn trang, nhãn biểu tượng thiếu)
-│   ├── i18n-dict-v5.js                # Bản dịch đợt 4 (dàn trang vùng chọn, hình tự vẽ, cài đặt Excel)
-│   ├── i18n-dict-v6.js                # Bản dịch bổ sung đợt 4 (sửa đỉnh, làm mềm hình tự do)
-│   ├── i18n-dict-v7.js                # Bản dịch đợt 5 (double-click nền Chọn/Kéo nền)
-│   ├── i18n-dict-v8.js                # Bản dịch đợt 7 (zoom vùng chọn, phím tắt, chổi sơn, đường dẫn căn chỉnh)
+│   ├── i18n-dict-v2-v8.js             # Bản dịch gộp đợt 1–7 (gồm cựu v2..v8; gộp đợt 8 để giảm số request)
+│   ├── i18n-dict-v9.js                # Bản dịch đợt 8 (autosave có mốc thời gian, khôi phục, dán định dạng cho nhóm)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -154,4 +149,10 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Zoom vừa vùng chọn**: nút ⊡ Vùng chọn cạnh "Vừa khung" + phím **Ctrl+0** (`fitToSelection()` trong `js/ui-workspace.js`) — vừa bbox các đối tượng đang chọn (thực thể + hộp chữ) với lề đệm, kẹp tỉ lệ hiện có.
 - **Bảng phím tắt** trong hộp Hướng dẫn (?): liệt kê các công cụ V/H/E/T/L/W/F, Space kéo nền tạm, double-click nền chuyển Chọn/Kéo nền, Ctrl+Z/Y/S/A/D/0, Ctrl+Alt+C/V, Delete/Esc, Enter đóng hình tự do, Alt+click xóa đỉnh.
 - **Sao chép định dạng (chổi sơn)** (`js/format-modals.js`): nút trên thanh ngữ cảnh thực thể/hộp chữ + Ctrl+Alt+C/V — sao chép màu nền/viền/độ dày/màu chữ/font/cỡ chữ (thực thể) hoặc font/cỡ/màu/đậm-nghiêng-gạch/nền/viền/giãn dòng (hộp chữ) rồi dán cho đối tượng đích hoặc cả vùng chọn cùng loại, một lần undo.
-- **Đường dẫn căn chỉnh thông minh** (`anbSmartSnapAdjust()` trong `js/tools.js`, vẽ ở `renderOverlays`): khi kéo đối tượng/nhóm/hộp chữ, cạnh và tâm tự hút về cạnh/tâm đối tượng khác trong ngưỡng 8px màn hình và hiện đường dẫn hồng đứt đoạn; thắng hút-lưới khi cùng xung đột; bật/tắt ở Thiết lập (`diagram.smartGuides`, mặc định bật — tắt là trở lại hành vi cũ). Bản dịch ở `data/i18n-dict-v8.js`.
+- **Đường dẫn căn chỉnh thông minh** (`anbSmartSnapAdjust()` trong `js/tools.js`, vẽ ở `renderOverlays`): khi kéo đối tượng/nhóm/hộp chữ, cạnh và tâm tự hút về cạnh/tâm đối tượng khác trong ngưỡng 8px màn hình và hiện đường dẫn hồng đứt đoạn; thắng hút-lưới khi cùng xung đột; bật/tắt ở Thiết lập (`diagram.smartGuides`, mặc định bật — tắt là trở lại hành vi cũ). Bản dịch ở `data/i18n-dict-v2-v8.js` (gộp từ v2..v8 ở đợt 8).
+
+## v31: Đợt 8 — độ bền dữ liệu: autosave có mốc thời gian, dán định dạng cho nhóm, Excel hình tự do, gộp từ điển
+- **Dán định dạng cho nhiều đối tượng**: thanh ngữ cảnh chọn nhóm/hỗn hợp có nút Sao chép/Dán định dạng — dán áp dụng cho mọi đối tượng cùng loại trong vùng chọn cùng lúc (một lần undo, toast báo số đối tượng đã dán); sao chép lấy từ đối tượng đầu tiên của vùng chọn.
+- **Chỉ báo autosave rõ ràng**: dòng trạng thái dưới ô tiêu đề hiện "Đã lưu tự động • HH:mm" sau mỗi lần lưu thành công (đỏ khi không lưu được); khi khởi động khôi phục được dữ liệu đã lưu thì dòng trạng thái hiện "Đã khôi phục dữ liệu đã lưu • <ngày>", và nếu phải khôi phục từ bản sao localStorage (IndexedDB không khả dụng) thì hiện toast cảnh báo.
+- **Excel hình tự do**: sheet `Entities` của Lưu dự án Excel có thêm cột `CustomPath` (JSON điểm chuẩn hóa) và `Smooth`; nhập từ bảng quan hệ cũng đọc lại hai cột này để dựng lại hình tự vẽ.
+- **Gộp từ điển**: bảy file `i18n-dict-v2.js`…`i18n-dict-v8.js` gộp thành một `data/i18n-dict-v2-v8.js` (giảm 6 request khi tải trang, toàn bộ khóa giữ nguyên); bản dịch đợt 8 ở `data/i18n-dict-v9.js`.

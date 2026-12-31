@@ -21,6 +21,13 @@
         ]);
       });
       if (restoreSource === 'empty') await step('loadTemplate', () => loadTemplate('anb_default', true));
+      await step('restoreNotice', () => {
+        if (restoreSource !== 'indexeddb' && restoreSource !== 'localstorage') return;
+        const st = document.getElementById('autosave-status');
+        const when = (state.diagram && state.diagram.modifiedAt) || '';
+        if (st) st.textContent = 'Đã khôi phục dữ liệu đã lưu' + (when ? ' • ' + when : '');
+        if (restoreSource === 'localstorage') showToast('IndexedDB không khả dụng — đã khôi phục từ bản sao lưu cục bộ.');
+      });
 
       await step('projectTitleInput', () => {
         const input = document.getElementById('project-title-input');
