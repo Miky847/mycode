@@ -46,7 +46,7 @@
           <button onclick="setLinkArrow('${id}', 'none')" class="ctx-item"><span>➖ Xóa mũi tên (Không mũi tên)</span></button>
           <button onclick="reverseLinkDirection('${id}')" class="ctx-item"><span>⇄ Đảo chiều liên kết (Nguồn ↔ Đích)</span></button>
           <div class="ctx-divider"></div>
-          <button onclick="toggleLinkCurved('${id}')" class="ctx-item"><span>${lnk.curved !== false ? '📐 Chuyển nét gấp khúc thẳng' : '〰️ Chuyển nét uốn cong mềm mại'}</span></button>
+          <button onclick="toggleLinkCurved('${id}')" class="ctx-item"><span>〰️📐⌐ Đổi kiểu đường liên kết (hiện tại: ${(typeof linkRouteOf === 'function' && linkRouteOf(lnk) === 'elbow') ? 'Góc vuông' : (lnk.curved !== false ? 'Uốn mềm' : 'Gấp khúc')})</span></button>
           <button onclick="alignLinkLabel('${id}')" class="ctx-item"><span>🧭 Xoay nhãn song song đường dây</span></button>
           <button onclick="attachTextboxToLink('${id}')" class="ctx-item"><span>📎 Gắn thêm Hộp văn bản đi theo dây</span></button>
           <button onclick="addLinkWaypointAtMidpoint('${id}')" class="ctx-item"><span>↪️ Thêm điểm uốn tại trung điểm</span></button>

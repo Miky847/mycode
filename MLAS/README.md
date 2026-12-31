@@ -22,6 +22,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-v9.js                # Bản dịch đợt 8 (autosave có mốc thời gian, khôi phục, dán định dạng cho nhóm)
 │   ├── i18n-dict-v10.js               # Bản dịch đợt 9 (tìm thực thể Ctrl+F, minimap)
 │   ├── i18n-dict-v11.js               # Bản dịch đợt 10 (ảnh chụp phiên bản trong Kho sơ đồ)
+│   ├── i18n-dict-v12.js               # Bản dịch đợt 11 (đường góc vuông, né nhãn, minimap khi xuất)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -168,3 +169,8 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 ## v33: Đợt 10 — Ảnh chụp phiên bản trong Kho sơ đồ
 - **Chụp phiên bản** (`js/ui-workspace.js`, modal Kho sơ đồ): ô nhập tên + nút 📸 Chụp phiên bản lưu snapshot có tên của sơ đồ hiện tại (để trống thì đặt theo giờ) bên cạnh các mục sơ đồ đã lưu; giới hạn lưu tách riêng — tối đa 25 sơ đồ và 15 phiên bản, sắp xếp mới nhất lên đầu theo `createdAt`.
 - **Danh sách Kho**: phiên bản hiện nhãn 📸 Phiên bản kèm tên sơ đồ gốc, nút **Mở phiên bản** để khôi phục đúng trạng thái đã chụp (vẫn hoàn tác được bằng Ctrl+Z như mở sơ đồ từ kho), nút ✏️ đổi tên phiên bản; xóa như mục thường. Mục thư viện cũ (không có `kind`) vẫn đọc và mở bình thường. Bản dịch ở `data/i18n-dict-v11.js`.
+
+## v34: Đợt 11 — đường góc vuông, né nhãn chồng lấn, minimap trong file xuất
+- **Đường liên kết góc vuông (Elbow)**: kiểu đường thứ ba bên cạnh uốn mềm/gấp khúc — bấm nút kiểu đường trên thanh ngữ cảnh hoặc menu chuột phải để xoay vòng 3 kiểu (`link.route`, tương thích ngược qua `link.curved` cũ), hoặc chọn ở modal sửa liên kết; đường bậc thang H-V-H/V-H-V theo đoạn chi phối, có điểm uốn thì bậc từng đoạn; lưu ở sheet `Relationships` cột `Route`. Nhãn nằm trên đoạn giữa của bậc thang.
+- **Tự né nhãn chồng lấn** (`anbResolveLabelOverlaps()` trong `js/geometry.js`, chạy trong `renderLinks()`): các nhãn liên kết tự dời khỏi nhau và khỏi hộp thực thể khi chồng lấn (ghi lại vào `labelOffset` khi dời đáng kể) — hai nhãn trùng điểm giữa không còn đè lên nhau.
+- **Minimap trong ảnh/PDF xuất ra**: `buildCleanExportSVGData()` chèn mảnh minimap (khung trang/nội dung, liên kết, thực thể, hộp chữ, khung nhìn hiện tại) vào góc dưới-phải của SVG xuất — PNG/JPG/PDF đi qua cùng đường này nên đều có; bật/tắt ở Thiết lập (`diagram.showMinimapExport`, mặc định bật). Bản dịch ở `data/i18n-dict-v12.js`.

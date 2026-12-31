@@ -107,6 +107,47 @@ function minimapJumpFromClient(clientX, clientY) {
   if (typeof updateViewportTransform === 'function') updateViewportTransform();
   renderMinimap();
 }
+// Đoạn SVG minimap chèn vào file xuất (SVG/PNG/PDF cùng đi qua đường xuất này).
+// Tọa độ tính theo hệ xuất: (expX, expY) là góc trên-trái viewBox xuất, expW/expH kích thước xuất.
+function minimapExportSVGString(expX, expY, expW, expH) {
+  if (state.diagram && state.diagram.showMinimapExport === false) return '';
+  if (!state.entities.length) return '';
+  const b = minimapBounds();
+  let mmW = Math.min(220, Math.max(120, expW * 0.18));
+  let mmH = mmW * b.h / Math.max(1, b.w);
+  if (mmH > 150) { mmH = 150; mmW = mmH * b.w / Math.max(1, b.h); }
+  if (mmH < 54) { mmH = 54; mmW = Math.min(260, mmH * b.w / Math.max(1, b.h)); }
+  const ox = expX + expW - mmW - 16;
+  const oy = expY + expH - mmH - 40;
+  const sx = mmW / b.w, sy = mmH / b.h;
+  const mx = (wx) => ox + (wx - b.x) * sx;
+  const my = (wy) => oy + (wy - b.y) * sy;
+  const esc = (v) => String(v).replace(/[<>&"]/g, '');
+  let s = `<g id="export-minimap"><clipPath id="export-mm-clip"><rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${mmW.toFixed(1)}" height="${mmH.toFixed(1)}" rx="8"/></clipPath>`;
+  s += `<rect x="${ox.toFixed(1)}" y="${oy.toFixed(1)}" width="${mmW.toFixed(1)}" height="${mmH.toFixed(1)}" rx="8" fill="#ffffff" fill-opacity="0.88" stroke="#94a3b8" stroke-width="1.5"/>`;
+  s += `<g clip-path="url(#export-mm-clip)">`;
+  (state.links || []).forEach((l) => {
+    const a = state.entities.find((e) => e.id === l.source), t = state.entities.find((e) => e.id === l.target);
+    if (!a || !t) return;
+    s += `<line x1="${mx(a.x).toFixed(1)}" y1="${my(a.y).toFixed(1)}" x2="${mx(t.x).toFixed(1)}" y2="${my(t.y).toFixed(1)}" stroke="#64748b" stroke-opacity="0.55" stroke-width="1"/>`;
+  });
+  state.entities.forEach((e) => {
+    let w = e.width || 74, h = e.height || 74;
+    if (typeof anbRotatedSize === 'function') { const sz = anbRotatedSize(e); w = sz.w; h = sz.h; }
+    s += `<rect x="${(mx(e.x) - w * sx / 2).toFixed(1)}" y="${(my(e.y) - h * sy / 2).toFixed(1)}" width="${Math.max(1.5, w * sx).toFixed(1)}" height="${Math.max(1.5, h * sy).toFixed(1)}" fill="${esc(minimapColor(e.fillColor))}" fill-opacity="0.85" stroke="${esc(minimapColor(e.strokeColor))}" stroke-width="0.7"/>`;
+  });
+  (state.textboxes || []).forEach((t) => {
+    s += `<rect x="${(mx(t.x || 0) - (t.width || 160) * sx / 2).toFixed(1)}" y="${(my(t.y || 0) - (t.height || 50) * sy / 2).toFixed(1)}" width="${Math.max(1.5, (t.width || 160) * sx).toFixed(1)}" height="${Math.max(1.5, (t.height || 50) * sy).toFixed(1)}" fill="#cbd5e1" fill-opacity="0.8"/>`;
+  });
+  const cont = document.getElementById('canvas-container');
+  const scale = state.viewport.scale || 1;
+  const vw = (cont ? cont.clientWidth : 800) / scale, vh = (cont ? cont.clientHeight : 600) / scale;
+  const vx = -state.viewport.x / scale, vy = -state.viewport.y / scale;
+  s += `<rect x="${mx(vx).toFixed(1)}" y="${my(vy).toFixed(1)}" width="${(vw * sx).toFixed(1)}" height="${(vh * sy).toFixed(1)}" fill="none" stroke="#2563eb" stroke-width="1.5"/>`;
+  s += `</g><text x="${(ox + 8).toFixed(1)}" y="${(oy + 14).toFixed(1)}" font-size="10" fill="#475569">MLAS · Tổng quan</text></g>`;
+  return s;
+}
+
 function initMinimap() {
   const svg = document.getElementById('minimap-svg');
   if (!svg || svg.dataset.mmInit) return;

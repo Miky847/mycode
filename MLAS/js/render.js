@@ -175,6 +175,33 @@
       const container = document.getElementById('layer-links');
       container.innerHTML = '';
 
+      // Tự né nhãn chồng lấn: tính vị trí nhãn đã nới khỏi nhãn khác và thực thể, ghi lại vào labelOffset khi dời đáng kể
+      const _labelPos = new Map();
+      {
+        const _boxes = [];
+        (state.links || []).forEach((l) => {
+          if (!isLayerVisible(l.layerId) || !l.label || !String(l.label).trim() || l.labelHidden || (state.diagram && state.diagram.showLinkLabels === false)) return;
+          const _pts = getLinkFullPoints(l);
+          if (_pts.length < 2) return;
+          const _disp = (typeof linkRouteOf === 'function' && linkRouteOf(l) === 'elbow' && typeof getElbowPoints === 'function') ? getElbowPoints(_pts) : _pts;
+          const _mid = getPolylineMidpointAndAngle(_disp);
+          const _pillW = Math.max(78, String(l.label).length * 7.2 + 24), _pillH = 26;
+          const _ang = (Number(l.labelAngle) || 0) * Math.PI / 180;
+          const _rw = Math.abs(_pillW * Math.cos(_ang)) + Math.abs(_pillH * Math.sin(_ang));
+          const _rh = Math.abs(_pillW * Math.sin(_ang)) + Math.abs(_pillH * Math.cos(_ang));
+          _boxes.push({ id: l.id, x: _mid.x + (l.labelOffset?.x || 0), y: _mid.y + (l.labelOffset?.y || 0), w: _rw + 8, h: _rh + 8 });
+        });
+        if (_boxes.length && typeof anbResolveLabelOverlaps === 'function') {
+          const _obs = (state.entities || []).filter((e) => isLayerVisible(e.layerId)).map((e) => {
+            let w = e.width || 74, h = e.height || 74;
+            if (typeof anbRotatedSize === 'function') { const s = anbRotatedSize(e); w = s.w; h = s.h; }
+            return { x: e.x || 0, y: e.y || 0, w: w + 10, h: h + 10 };
+          });
+          anbResolveLabelOverlaps(_boxes, _obs);
+          _boxes.forEach((b) => _labelPos.set(b.id, b));
+        }
+      }
+
       state.links.forEach(link => {
         if (!isLayerVisible(link.layerId)) return;
         const pts = getLinkFullPoints(link);
@@ -191,7 +218,9 @@
           : _lc;
         const baseWidth = Math.max(0.5, Math.min(100, Number(link.width) || 2.5));
         const renderWidth = isSelected ? Math.min(102, baseWidth + 1.2) : baseWidth;
-        const pathD = buildSmoothPath(pts, link.curved !== false);
+        const route = (typeof linkRouteOf === 'function') ? linkRouteOf(link) : (link.curved === false ? 'straight' : 'curve');
+        const displayPts = (route === 'elbow' && typeof getElbowPoints === 'function') ? getElbowPoints(pts) : pts;
+        const pathD = route === 'curve' ? buildSmoothPath(pts, true) : buildSmoothPath(displayPts, false);
 
         const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
         g.setAttribute('class', `link-group ${isSelected ? 'selected' : ''}`);
@@ -232,11 +261,18 @@
         g.appendChild(visPath);
 
         // Link Label Pill (Movable & Rotatable)
-        const mid = getPolylineMidpointAndAngle(pts);
+        const mid = getPolylineMidpointAndAngle(displayPts);
         const offX = link.labelOffset?.x || 0;
         const offY = link.labelOffset?.y || 0;
-        const lx = mid.x + offX;
-        const ly = mid.y + offY;
+        let lx = mid.x + offX;
+        let ly = mid.y + offY;
+        const _resolved = _labelPos.get(link.id);
+        if (_resolved) {
+          if (Math.hypot(_resolved.x - lx, _resolved.y - ly) > 1) {
+            link.labelOffset = { x: Math.round(_resolved.x - mid.x), y: Math.round(_resolved.y - mid.y) };
+          }
+          lx = _resolved.x; ly = _resolved.y;
+        }
         const angle = link.labelAngle || 0;
 
         if (link.label && link.label.trim() !== '' && !link.labelHidden && (!state.diagram || state.diagram.showLinkLabels !== false)) {
@@ -1356,7 +1392,7 @@
           <button onclick="setLinkArrow('${lnk.id}', 'both')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'both' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">↔</button>
           <button onclick="setLinkArrow('${lnk.id}', 'none')" class="px-2 py-1 rounded border ${lnk.arrowMode === 'none' ? 'bg-blue-100 border-blue-400 font-bold' : ''}">✕ Mũi tên</button>
           <button onclick="reverseLinkDirection('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Đảo chiều liên kết">⇄ Đảo chiều</button>
-          <button onclick="toggleLinkCurved('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100">${lnk.curved !== false ? '〰️ Uốn mềm' : '📐 Gấp khúc'}</button>
+          <button onclick="toggleLinkCurved('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Nhấp để đổi kiểu đường: uốn mềm / gấp khúc / góc vuông">${(typeof linkRouteOf === 'function' && linkRouteOf(lnk) === 'elbow') ? '⌐ Góc vuông' : (lnk.curved !== false ? '〰️ Uốn mềm' : '📐 Gấp khúc')}</button>
           <span class="inline-flex items-center gap-0.5">
             <button onpointerdown="startContinuousRotate(event,'link',['${lnk.id}'],-1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay nhãn -90° · Nhấn giữ xoay liên tục">↺</button>
             <button onpointerdown="startContinuousRotate(event,'link',['${lnk.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay nhãn +90° · Nhấn giữ xoay liên tục">↻</button>

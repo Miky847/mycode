@@ -1,0 +1,23 @@
+// ============================================================================
+// data/i18n-dict-v12.js — Bản dịch đợt 11 (đường góc vuông, né nhãn chồng lấn, minimap khi xuất)
+// Nạp SAU data/i18n-dict-v11.js. Khóa = chuỗi tiếng Việt gốc; đủ 9 ngôn ngữ: en, lo, th, km, zh, fr, de, pt, es.
+// ============================================================================
+(function () {
+  const V12 = {
+    "⌐ Góc vuông": { "en": "⌐ Elbow", "lo": "⌐ ມຸມສາກ", "th": "⌐ มุมฉาก", "km": "⌐ ជ្រុងកែង", "zh": "⌐ 直角", "fr": "⌐ Angle droit", "de": "⌐ Rechtwinklig", "pt": "⌐ Ângulo reto", "es": "⌐ En ángulo recto" },
+    "〰️ Uốn mềm": { "en": "〰️ Curved", "lo": "〰️ ໂຄ້ງນຸ້ມ", "th": "〰️ โค้งนุ่ม", "km": "〰️ កោងទន់", "zh": "〰️ 曲线", "fr": "〰️ Courbe", "de": "〰️ Geschwungen", "pt": "〰️ Curvo", "es": "〰️ Curvo" },
+    "📐 Gấp khúc": { "en": "📐 Straight segments", "lo": "📐 ເສັ້ນກົງເປັນທ່ອນ", "th": "📐 เส้นตรงหักมุม", "km": "📐 បន្ទាត់ត្រង់បត់", "zh": "📐 折线", "fr": "📐 Segments droits", "de": "📐 Gerade Abschnitte", "pt": "📐 Segmentos retos", "es": "📐 Segmentos rectos" },
+    "⌐ Góc vuông (Elbow)": { "en": "⌐ Elbow routing", "lo": "⌐ ເສັ້ນມຸມສາກ (Elbow)", "th": "⌐ เส้นมุมฉาก (Elbow)", "km": "⌐ បន្ទាត់ជ្រុងកែង (Elbow)", "zh": "⌐ 直角走线 (Elbow)", "fr": "⌐ Routage en angle droit (Elbow)", "de": "⌐ Rechtwinklige Führung (Elbow)", "pt": "⌐ Rota em ângulo reto (Elbow)", "es": "⌐ Enrutado en ángulo recto (Elbow)" },
+    "Nhấp để đổi kiểu đường: uốn mềm / gấp khúc / góc vuông": { "en": "Click to change route style: curved / straight / elbow", "lo": "ຄລິກເພື່ອປ່ຽນແບບເສັ້ນ: ໂຄ້ງນຸ້ມ / ກົງຫັກ / ມຸມສາກ", "th": "คลิกเพื่อเปลี่ยนรูปแบบเส้น: โค้งนุ่ม / หักมุมตรง / มุมฉาก", "km": "ចុចដើម្បីប្តូររបៀបបន្ទាត់៖ កោងទន់ / ត្រង់បត់ / ជ្រុងកែង", "zh": "点击切换走线样式：曲线 / 折线 / 直角", "fr": "Cliquez pour changer le style de tracé : courbe / droit / angle droit", "de": "Klicken, um den Führungsstil zu wechseln: geschwungen / gerade / rechtwinklig", "pt": "Clique para alterar o estilo de rota: curva / reta / ângulo reto", "es": "Haga clic para cambiar el estilo de ruta: curva / recta / ángulo recto" },
+    "Đổi kiểu đường liên kết (hiện tại:": { "en": "Change link route style (current:", "lo": "ປ່ຽນແບບເສັ້ນການເຊື່ອມໂຍງ (ປັດຈຸບັນ:", "th": "เปลี่ยนรูปแบบเส้นลิงก์ (ปัจจุบัน:", "km": "ប្តូររបៀបបន្ទាត់តំណ (បច្ចុប្បន្ន៖", "zh": "更改链接走线样式（当前：", "fr": "Changer le style de tracé du lien (actuel :", "de": "Verbindungsführung ändern (aktuell:", "pt": "Alterar estilo de rota da ligação (atual:", "es": "Cambiar estilo de ruta del enlace (actual:" },
+    "Góc vuông": { "en": "Elbow", "lo": "ມຸມສາກ", "th": "มุมฉาก", "km": "ជ្រុงកែង", "zh": "直角", "fr": "Angle droit", "de": "Rechtwinklig", "pt": "Ângulo reto", "es": "Ángulo recto" },
+    "Uốn mềm": { "en": "Curved", "lo": "ໂຄ້ງນຸ້ມ", "th": "โค้งนุ่ม", "km": "កោងទន់", "zh": "曲线", "fr": "Courbe", "de": "Geschwungen", "pt": "Curvo", "es": "Curvo" },
+    "Gấp khúc": { "en": "Straight segments", "lo": "ກົງຫັກເປັນທ່ອນ", "th": "หักมุมตรง", "km": "ត្រង់បត់", "zh": "折线", "fr": "Segments droits", "de": "Gerade Abschnitte", "pt": "Segmentos retos", "es": "Segmentos rectos" },
+    "Kiểu đường liên kết:": { "en": "Link route style:", "lo": "ແບບເສັ້ນການເຊື່ອມໂຍງ:", "th": "รูปแบบเส้นลิงก์:", "km": "របៀបបន្ទាត់តំណ៖", "zh": "链接走线样式：", "fr": "Style de tracé du lien :", "de": "Verbindungsführung:", "pt": "Estilo de rota da ligação:", "es": "Estilo de ruta del enlace:" },
+    "Nhấp lại để đổi tiếp.": { "en": " Click again to cycle.", "lo": " ຄລິກອີກເພື່ອສະຫຼັບຕໍ່.", "th": " คลิกอีกครั้งเพื่อสลับต่อไป", "km": " ចុចម្តងទៀតដើម្បីប្តូររបៀប។", "zh": "再次点击可继续切换。", "fr": " Cliquez à nouveau pour changer.", "de": " Erneut klicken zum Weiterschalten.", "pt": " Clique novamente para alternar.", "es": " Haga clic de nuevo para cambiar." },
+    "Hiện bản đồ tổng quan trên ảnh/PDF xuất ra": { "en": "Show overview map on exported images/PDF", "lo": "ສະແດງແຜນທີ່ພາບລວມເທິງຮູບ/PDF ທີ່ສົ່ງອອກ", "th": "แสดงแผนที่ภาพรวมบนรูป/PDF ที่ส่งออก", "km": "បង្ហាញផែនទីទូទៅលើរូប/PDF ដែលនាំចេញ", "zh": "在导出的图片/PDF 上显示概览图", "fr": "Afficher la carte d'ensemble sur les images/PDF exportés", "de": "Übersichtskarte auf exportierten Bildern/PDF anzeigen", "pt": "Mostrar mapa geral nas imagens/PDF exportados", "es": "Mostrar mapa general en imágenes/PDF exportados" },
+    "MLAS · Tổng quan": { "en": "MLAS · Overview", "lo": "MLAS · ພາບລວມ", "th": "MLAS · ภาพรวม", "km": "MLAS · ទូទៅ", "zh": "MLAS · 概览", "fr": "MLAS · Aperçu", "de": "MLAS · Übersicht", "pt": "MLAS · Visão geral", "es": "MLAS · Resumen" }
+  };
+  const dict = window.MLAS_I18N_DICT = window.MLAS_I18N_DICT || {};
+  Object.keys(V12).forEach(k => { dict[k] = Object.assign({}, V12[k], dict[k] || {}); });
+})();

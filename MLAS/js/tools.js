@@ -1320,13 +1320,17 @@
 
     function toggleLinkCurved(linkId) {
       closeAllMenus();
-      pushHistory();
       const l = state.links.find(x => x.id === linkId);
-      if (l) {
-        l.curved = l.curved === false ? true : false;
-        renderAll();
-        scheduleAutosave();
-      }
+      if (!l) return;
+      pushHistory();
+      const cur = (typeof linkRouteOf === 'function') ? linkRouteOf(l) : (l.curved === false ? 'straight' : 'curve');
+      const next = cur === 'curve' ? 'straight' : (cur === 'straight' ? 'elbow' : 'curve');
+      l.route = next;
+      l.curved = next === 'curve';
+      renderAll();
+      scheduleAutosave();
+      const names = { curve: '〰️ Uốn mềm', straight: '📐 Gấp khúc', elbow: '⌐ Góc vuông' };
+      showToast(`Kiểu đường liên kết: ${names[next]}. Nhấp lại để đổi tiếp.`);
     }
 
     function alignLinkLabel(linkId) {

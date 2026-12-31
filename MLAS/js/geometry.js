@@ -58,6 +58,76 @@
       return { x: cx + lx * cosR - ly * sinR, y: cy + lx * sinR + ly * cosR };
     }
 
+    function linkRouteOf(link) {
+      if (link && (link.route === 'curve' || link.route === 'straight' || link.route === 'elbow')) return link.route;
+      return (link && link.curved === false) ? 'straight' : 'curve';
+    }
+    // Elbow routing: bậc thang góc vuông giữa từng cặp điểm liên tiếp (không dùng điểm uốn chi tiết)
+    function getElbowPoints(points) {
+      if (!points || points.length < 2) return ptsCopy(points);
+      function ptsCopy(p) { return (p || []).map((q) => ({ x: q.x, y: q.y })); }
+      const out = [{ x: points[0].x, y: points[0].y }];
+      const push = (x, y) => {
+        const last = out[out.length - 1];
+        if (!last || Math.hypot(x - last.x, y - last.y) > 0.01) out.push({ x, y });
+      };
+      for (let i = 1; i < points.length; i++) {
+        const a = points[i - 1], b = points[i];
+        if (Math.abs(a.x - b.x) < 0.01 || Math.abs(a.y - b.y) < 0.01) { push(b.x, b.y); continue; }
+        if (Math.abs(b.x - a.x) >= Math.abs(b.y - a.y)) {
+          const mx = (a.x + b.x) / 2;
+          push(mx, a.y); push(mx, b.y);
+        } else {
+          const my = (a.y + b.y) / 2;
+          push(a.x, my); push(b.x, my);
+        }
+        push(b.x, b.y);
+      }
+      return out;
+    }
+    // Né nhãn chồng lấn: đẩy các hộp nhãn ra khỏi nhau và khỏi vật cản cố định (chỉ dời nhãn)
+    function anbResolveLabelOverlaps(labels, obstacles) {
+      let anyMoved = false;
+      const overlapOf = (a, b) => {
+        const ox = (a.w + b.w) / 2 - Math.abs(a.x - b.x);
+        const oy = (a.h + b.h) / 2 - Math.abs(a.y - b.y);
+        return ox > 0 && oy > 0 ? { ox, oy } : null;
+      };
+      for (let iter = 0; iter < 24; iter++) {
+        let moved = false;
+        for (let i = 0; i < labels.length; i++) {
+          for (let j = i + 1; j < labels.length; j++) {
+            const a = labels[i], b = labels[j], ov = overlapOf(a, b);
+            if (!ov) continue;
+            moved = true; anyMoved = true;
+            if (ov.ox <= ov.oy) {
+              const push = ov.ox / 2 + 1, sgn = a.x <= b.x ? -1 : 1;
+              a.x += sgn * push; b.x -= sgn * push;
+            } else {
+              const push = ov.oy / 2 + 1, sgn = a.y <= b.y ? -1 : 1;
+              a.y += sgn * push; b.y -= sgn * push;
+            }
+          }
+        }
+        labels.forEach((a) => {
+          (obstacles || []).forEach((o) => {
+            const ov = overlapOf(a, o);
+            if (!ov) return;
+            moved = true; anyMoved = true;
+            if (ov.ox <= ov.oy) {
+              const push = ov.ox + 2, sgn = a.x >= o.x ? 1 : -1;
+              a.x += sgn * push;
+            } else {
+              const push = ov.oy + 2, sgn = a.y >= o.y ? 1 : -1;
+              a.y += sgn * push;
+            }
+          });
+        });
+        if (!moved) break;
+      }
+      return anyMoved;
+    }
+
     // Smooth Catmull-Rom to Cubic Bezier SVG path so curves pass smoothly through every waypoint
     function buildSmoothPath(points, curved = true) {
       if (!points || points.length === 0) return '';

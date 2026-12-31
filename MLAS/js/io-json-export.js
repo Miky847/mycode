@@ -50,6 +50,7 @@
   <g>${linksHtml}</g>
   <g>${entitiesHtml}</g>
   <g>${textboxesHtml}</g>
+  ${(typeof minimapExportSVGString === 'function') ? minimapExportSVGString(Math.round(minX - (state.diagram?.frame ? 0 : 40)), Math.round(minY - (state.diagram?.frame ? 0 : 40)), width, height) : ''}
 </svg>`;
 
       return { svgString, width, height };

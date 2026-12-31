@@ -282,7 +282,8 @@
           validFrom: String(pickCol(row, ['ValidFrom', 'Hieu_luc_tu'])).trim(),
           validTo: String(pickCol(row, ['ValidTo', 'Hieu_luc_den'])).trim(),
           evidenceIds: [],
-          curved: true,
+          route: ['curve', 'straight', 'elbow'].includes(String(pickCol(row, ['Route'])).trim().toLowerCase()) ? String(pickCol(row, ['Route'])).trim().toLowerCase() : 'curve',
+          curved: String(pickCol(row, ['Route'])).trim().toLowerCase() !== 'straight' && String(pickCol(row, ['Route'])).trim().toLowerCase() !== 'elbow',
           color: confirmed ? '#1e293b' : '#d97706',
           width: 2.2,
           waypoints: [],
@@ -539,7 +540,7 @@
         const wb = XLSX.utils.book_new();
         const add = (name, rows) => XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(sanitizeRowsForExcel(rows)), name);
         add('Entities', (snapshot.entities || []).map(e => ({ ID: e.id, Name: e.name, Type: e.type, Subtitle: e.subtitle || '', Aliases: (e.aliases || []).join(' | '), Identifiers: (e.identifiers || []).join(' | '), Status: e.verificationStatus || '', X: e.x, Y: e.y, CustomPath: e.shape === 'custom' ? JSON.stringify(e.customPath || []) : '', Smooth: !!e.customSmooth })));
-        add('Relationships', (snapshot.links || []).map(l => ({ ID: l.id, SourceID: l.source, TargetID: l.target, Label: l.label || '', LabelHidden: !!l.labelHidden, RelationType: l.relationType || '', Arrow: l.arrowMode || '', Status: l.verificationStatus || '', Confidence: l.confidence, ValidFrom: l.validFrom || '', ValidTo: l.validTo || '', EvidenceIDs: (l.evidenceIds || []).join(' | ') })));
+        add('Relationships', (snapshot.links || []).map(l => ({ ID: l.id, SourceID: l.source, TargetID: l.target, Label: l.label || '', LabelHidden: !!l.labelHidden, RelationType: l.relationType || '', Arrow: l.arrowMode || '', Route: (typeof linkRouteOf === 'function' ? linkRouteOf(l) : (l.curved === false ? 'straight' : 'curve')), Status: l.verificationStatus || '', Confidence: l.confidence, ValidFrom: l.validFrom || '', ValidTo: l.validTo || '', EvidenceIDs: (l.evidenceIds || []).join(' | ') })));
         add('Sources', (snapshot.sources || []).map(x => ({ ID: x.id, Title: x.title || '', Publisher: x.publisher || '', URL: x.url || '', PublishedAt: x.publishedAt || '', Reliability: x.reliability, SourceGrade: typeof getSourceAdmiraltyGrade === 'function' ? getSourceAdmiraltyGrade(x) : (x.reliabilityGrade || '') })));
         add('Evidence', (snapshot.evidence || []).map(x => ({ ID: x.id, SourceID: x.sourceId, TargetType: x.targetType, TargetID: x.targetId, Stance: x.stance, Confidence: x.confidence, InfoGrade: typeof getEvidenceInfoGrade === 'function' ? getEvidenceInfoGrade(x) : (x.infoGrade ?? ''), Note: x.note || '', CollectedAt: x.collectedAt || '' })));
         add('Hypotheses', (snapshot.hypotheses || []).map(h => ({ ID: h.id, Title: h.title, Description: h.description || '', Status: h.status || 'open', EvidenceLinks: (h.evidenceLinks || []).map(x => `${x.evidenceId}:${x.stance}`).join(' | ') })));

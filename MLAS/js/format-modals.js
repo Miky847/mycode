@@ -22,6 +22,7 @@
       document.getElementById('ds-legend').checked = d.showLegend !== false;
       const _dsLinkLabels = document.getElementById('ds-link-labels'); if (_dsLinkLabels) _dsLinkLabels.checked = d.showLinkLabels !== false;
       const _dsSmart = document.getElementById('ds-smart-guides'); if (_dsSmart) _dsSmart.checked = d.smartGuides !== false;
+      const _dsMmExp = document.getElementById('ds-minimap-export'); if (_dsMmExp) _dsMmExp.checked = d.showMinimapExport !== false;
       document.getElementById('ds-creator').value = d.creator || '';
       document.getElementById('ds-created').value = d.createdAt || '';
       document.getElementById('ds-modified').value = d.modifiedAt || '';
@@ -39,7 +40,7 @@
       const width=Math.max(400,Math.min(10000,Number(document.getElementById('ds-width').value)||1600));
       const height=Math.max(300,Math.min(10000,Number(document.getElementById('ds-height').value)||900));
       pushHistory(); state.title=document.getElementById('ds-title').value.trim()||'Sơ đồ phân tích';
-      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,showLinkLabels:document.getElementById('ds-link-labels')?.checked !== false,smartGuides:document.getElementById('ds-smart-guides')?.checked !== false,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
+      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,showLinkLabels:document.getElementById('ds-link-labels')?.checked !== false,smartGuides:document.getElementById('ds-smart-guides')?.checked !== false,showMinimapExport:document.getElementById('ds-minimap-export')?.checked !== false,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
       const titleInput=document.getElementById('project-title-input'); if(titleInput)titleInput.value=state.title;
       closeDiagramSettings();renderAll();scheduleAutosave(true);showToast('Đã cập nhật trang sơ đồ và chú giải.');
     }
@@ -425,8 +426,9 @@
             <div>
               <label class="font-semibold block mb-1">Kiểu đường dây</label>
               <select id="ed-lnk-curved" class="w-full p-2 rounded-lg border" style="background:var(--bg-canvas); border-color:var(--panel-border);">
-                <option value="true" ${l.curved !== false ? 'selected' : ''}>〰️ Uốn cong mềm mại</option>
-                <option value="false" ${l.curved === false ? 'selected' : ''}>📐 Đoạn thẳng gấp khúc</option>
+                <option value="curve" ${((typeof linkRouteOf === 'function' ? linkRouteOf(l) : (l.curved === false ? 'straight' : 'curve')) === 'curve') ? 'selected' : ''}>〰️ Uốn cong mềm mại</option>
+                <option value="straight" ${((typeof linkRouteOf === 'function' ? linkRouteOf(l) : (l.curved === false ? 'straight' : 'curve')) === 'straight') ? 'selected' : ''}>📐 Đoạn thẳng gấp khúc</option>
+                <option value="elbow" ${((typeof linkRouteOf === 'function' ? linkRouteOf(l) : (l.curved === false ? 'straight' : 'curve')) === 'elbow') ? 'selected' : ''}>⌐ Góc vuông (Elbow)</option>
               </select>
             </div>
           </div>
@@ -711,7 +713,7 @@
           l.validFrom = document.getElementById('ed-lnk-from').value;
           l.validTo = document.getElementById('ed-lnk-to').value;
           l.arrowMode = document.getElementById('ed-lnk-arrow').value;
-          l.curved = document.getElementById('ed-lnk-curved').value === 'true';
+          { const _rv = document.getElementById('ed-lnk-curved').value; l.route = (_rv === 'straight' || _rv === 'elbow') ? _rv : 'curve'; l.curved = _rv === 'curve' || _rv === 'true'; }
           l.color = document.getElementById('ed-lnk-color').value;
           const rawLnkW = parseFloat(document.getElementById('ed-lnk-width').value);
           l.width = Number.isFinite(rawLnkW) ? Math.max(0.5, Math.min(100, rawLnkW)) : 2.5;
