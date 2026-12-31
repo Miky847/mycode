@@ -1173,6 +1173,22 @@
         });
       }
 
+      // 1c. Smart alignment guides (khi kéo đối tượng gần cạnh/tâm đối tượng khác)
+      if (interaction.smartGuides) {
+        const sg = interaction.smartGuides;
+        const mkLine = (x1, y1, x2, y2) => {
+          const ln = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          ln.setAttribute('x1', x1); ln.setAttribute('y1', y1);
+          ln.setAttribute('x2', x2); ln.setAttribute('y2', y2);
+          ln.setAttribute('stroke', '#ec4899'); ln.setAttribute('stroke-width', '1.5');
+          ln.setAttribute('stroke-dasharray', '6,3');
+          ln.style.pointerEvents = 'none';
+          container.appendChild(ln);
+        };
+        (sg.x || []).forEach((gx) => mkLine(gx, sg.y0 - 24, gx, sg.y1 + 24));
+        (sg.y || []).forEach((gy) => mkLine(sg.x0 - 24, gy, sg.x1 + 24, gy));
+      }
+
       // 2. Marquee Selection Box
       if (interaction.mode === 'marquee' && interaction.marqueeRect) {
         const r = interaction.marqueeRect;
@@ -1213,6 +1229,8 @@
           <span class="font-semibold text-blue-600">Đã chọn nhóm ${_items.length} đối tượng${_nEnt ? ` (${_nEnt} thực thể` : ''}${_nEnt && _nTb ? ', ' : ''}${_nTb ? `${_nTb} hộp văn bản${_nEnt ? ')' : ''}` : ''}${_nEnt && !_nTb && _nEnt ? ')' : ''}:</span>
           ${typeof alignButtonsHTML === 'function' ? alignButtonsHTML() : ''}
           <button type="button" onclick="toggleAutoLayoutMenu(event)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dàn trang tự động vùng chọn / toàn trang">🪄 Dàn trang ▾</button>
+          <button onclick="copySelectedFormat()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Sao chép định dạng từ đối tượng đầu tiên trong vùng chọn (Ctrl+Alt+C)">🖌 Sao chép định dạng</button>
+          <button type="button" onclick="pasteSelectedFormat()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dán định dạng đã sao chép lên mọi đối tượng cùng loại trong vùng chọn (Ctrl+Alt+V)">🖌 Dán định dạng cho nhóm</button>
           <button onclick="anbToggleLockSelection()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800">🔒 Khóa/Mở nhóm</button>
           <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200 font-medium">🗑️ Xóa nhóm</button>
         `;
@@ -1245,6 +1263,8 @@
             <button onclick="flipSelection('multi',state.selection.ids,'y')" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Lật dọc (trên ↔ dưới)">⥮</button>
           </span>
           <button type="button" onclick="toggleAutoLayoutMenu(event)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dàn trang tự động vùng chọn / toàn trang">🪄 Dàn trang ▾</button>
+          <button onclick="copySelectedFormat()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Sao chép định dạng từ thực thể đầu tiên trong nhóm (Ctrl+Alt+C)">🖌 Sao chép định dạng</button>
+          <button type="button" onclick="pasteSelectedFormat()" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dán định dạng đã sao chép lên mọi thực thể trong nhóm (Ctrl+Alt+V)">🖌 Dán định dạng cho nhóm</button>
           <button onclick="batchSetConfirm(true)" class="px-2 py-1 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 font-medium">✓ Xác nhận (Solid)</button>
           <button onclick="batchSetConfirm(false)" class="px-2 py-1 rounded bg-amber-50 text-amber-700 border border-amber-200 font-medium">⋯ Chưa xác nhận (Dashed)</button>
           <button onclick="batchToggleLock()" class="px-2 py-1 rounded border hover:bg-slate-100">🔒 Khóa/Mở nhóm</button>
@@ -1304,6 +1324,8 @@
             ${['left','center','right'].map(a => `<button onclick="setEntityShapeText('${ent.id}','align','${a}')" class="px-1 py-0.5 rounded border ${((ent.shapeAlign || 'center') === a) ? 'bg-blue-100 border-blue-400 text-blue-700' : ''}" title="${a === 'left' ? 'Căn trái' : a === 'right' ? 'Căn phải' : 'Căn giữa'}">${alignIconSvg(a)}</button>`).join('')}
           </span>` : ''}
           ${ent.shape === 'custom' ? `<button onclick="toggleCustomSmooth('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Làm mềm các cạnh của hình tự vẽ (đường cong Catmull-Rom đóng kín)">〰️ Làm mềm: ${ent.customSmooth ? 'Bật' : 'Tắt'}</button><button onclick="startFreeformEdit('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Vẽ lại toàn bộ hình từ các đỉnh hiện tại">✏️ Vẽ lại hình</button><button onclick="saveEntityToCustomLibrary('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Lưu hình tự vẽ này vào thư viện hình tùy chỉnh">💾 Lưu thư viện hình</button>` : ''}
+          <button onclick="copyEntityFormat('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Sao chép định dạng (màu, viền, font) để dán sang đối tượng khác (Ctrl+Alt+C)">🖌 Sao chép định dạng</button>
+          <button onclick="pasteEntityFormat('${ent.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Dán định dạng đã sao chép (Ctrl+Alt+V)">🖌 Dán</button>
           <button onclick="openSymbolLibrary()" class="px-2 py-1 rounded border hover:bg-slate-100">😀 Biểu tượng</button>
           <button onclick="startLinkFromEntity('${ent.id}')" class="px-2 py-1 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 font-medium">🔗 Nối liên kết</button>
           <button onclick="toggleConfirm('entity', '${ent.id}')" class="px-2 py-1 rounded border font-medium ${ent.confirmed ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-amber-50 text-amber-700 border-amber-200'}">
@@ -1382,6 +1404,8 @@
             <button onclick="toggleTextboxList('${tb.id}','bullet')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Danh sách dấu đầu dòng (Bulleted list)">•≡</button>
             <button onclick="toggleTextboxList('${tb.id}','numbered')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Danh sách số (Numbered list)">1.</button>
             <button onclick="toggleTextboxList('${tb.id}','none')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Gỡ định dạng danh sách">⦸</button>
+            <button onclick="copyTextboxFormat('${tb.id}')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Sao chép định dạng hộp chữ (Ctrl+Alt+C)">🖌⧉</button>
+            <button onclick="pasteTextboxFormat('${tb.id}')" class="px-1.5 py-0.5 rounded border hover:bg-slate-100 dark:hover:bg-slate-800" title="Dán định dạng hộp chữ (Ctrl+Alt+V)">🖌📥</button>
           </span>
           <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded border" title="Độ dày viền hộp văn bản (0–50 px; 0 = ẩn viền)">▭ Viền <input type="number" min="0" max="50" step="0.5" value="${tb.borderWidth ?? 1.4}" onchange="setTextboxBorderWidth('${tb.id}', this.value)" class="w-12 bg-transparent text-xs outline-none text-right" />px</label>
           <span class="inline-flex items-center gap-0.5">

@@ -87,7 +87,10 @@ function anbItemBBox(item) {
         }
       } catch (_) { /* dùng vị trí lưu */ }
     }
-    const w = Math.max(20, Number(t.width) || 180), h = Math.max(16, Number(t.height) || 60);
+    const w0 = Math.max(20, Number(t.width) || 180), h0 = Math.max(16, Number(t.height) || 60);
+    const _rad = (Number(t.rotation) || 0) * Math.PI / 180;
+    const _c = Math.abs(Math.cos(_rad)), _s = Math.abs(Math.sin(_rad));
+    const w = w0 * _c + h0 * _s, h = w0 * _s + h0 * _c;
     return { cx, cy, w, h, x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
   }
   return null;

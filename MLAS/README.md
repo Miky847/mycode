@@ -24,6 +24,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-v5.js                # Bản dịch đợt 4 (dàn trang vùng chọn, hình tự vẽ, cài đặt Excel)
 │   ├── i18n-dict-v6.js                # Bản dịch bổ sung đợt 4 (sửa đỉnh, làm mềm hình tự do)
 │   ├── i18n-dict-v7.js                # Bản dịch đợt 5 (double-click nền Chọn/Kéo nền)
+│   ├── i18n-dict-v8.js                # Bản dịch đợt 7 (zoom vùng chọn, phím tắt, chổi sơn, đường dẫn căn chỉnh)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -148,3 +149,9 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 
 ## v29: Đợt 5 — Double-click nền trống chuyển Chọn ⇄ Kéo nền
 - **Double-click nền trống** (chuột, trong 500ms và lệch ≤8px, chỉ khi đang ở công cụ Chọn hoặc Kéo nền và không giữ Shift/Ctrl): chuyển sang Kéo nền, double-click lần nữa quay về Chọn và hoàn lại vị trí viewport trước lần nhấp đầu; đang vẽ dở liên kết/hình tự do hoặc ở công cụ khác thì không chuyển; cảm ứng giữ nguyên (tránh xung đột chụm 2 ngón). Double-click lên đối tượng vẫn mở menu ngữ cảnh như cũ. Bản dịch ở `data/i18n-dict-v7.js`.
+
+## v30: Đợt 7 — zoom vùng chọn, bảng phím tắt, chổi sơn định dạng, đường dẫn căn chỉnh
+- **Zoom vừa vùng chọn**: nút ⊡ Vùng chọn cạnh "Vừa khung" + phím **Ctrl+0** (`fitToSelection()` trong `js/ui-workspace.js`) — vừa bbox các đối tượng đang chọn (thực thể + hộp chữ) với lề đệm, kẹp tỉ lệ hiện có.
+- **Bảng phím tắt** trong hộp Hướng dẫn (?): liệt kê các công cụ V/H/E/T/L/W/F, Space kéo nền tạm, double-click nền chuyển Chọn/Kéo nền, Ctrl+Z/Y/S/A/D/0, Ctrl+Alt+C/V, Delete/Esc, Enter đóng hình tự do, Alt+click xóa đỉnh.
+- **Sao chép định dạng (chổi sơn)** (`js/format-modals.js`): nút trên thanh ngữ cảnh thực thể/hộp chữ + Ctrl+Alt+C/V — sao chép màu nền/viền/độ dày/màu chữ/font/cỡ chữ (thực thể) hoặc font/cỡ/màu/đậm-nghiêng-gạch/nền/viền/giãn dòng (hộp chữ) rồi dán cho đối tượng đích hoặc cả vùng chọn cùng loại, một lần undo.
+- **Đường dẫn căn chỉnh thông minh** (`anbSmartSnapAdjust()` trong `js/tools.js`, vẽ ở `renderOverlays`): khi kéo đối tượng/nhóm/hộp chữ, cạnh và tâm tự hút về cạnh/tâm đối tượng khác trong ngưỡng 8px màn hình và hiện đường dẫn hồng đứt đoạn; thắng hút-lưới khi cùng xung đột; bật/tắt ở Thiết lập (`diagram.smartGuides`, mặc định bật — tắt là trở lại hành vi cũ). Bản dịch ở `data/i18n-dict-v8.js`.

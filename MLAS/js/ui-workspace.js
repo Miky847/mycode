@@ -131,6 +131,30 @@
       scheduleAutosave();
     }
 
+    function fitToSelection() {
+      let items = [];
+      if (typeof anbSelectionItems === 'function') items = anbSelectionItems();
+      else if (state.selection && state.selection.ids && state.selection.ids.length) {
+        items = state.selection.ids.map((id) => ({ kind: state.selection.type === 'textbox' ? 'textbox' : 'entity', id }));
+      }
+      const boxes = [];
+      items.forEach((it) => {
+        if (typeof anbItemBBox === 'function') { const b = anbItemBBox(it); if (b) boxes.push(b); }
+      });
+      if (!boxes.length) return showToast('Hãy chọn đối tượng trước để vừa khung vùng chọn.');
+      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
+      boxes.forEach((b) => { minX = Math.min(minX, b.x0); maxX = Math.max(maxX, b.x1); minY = Math.min(minY, b.y0); maxY = Math.max(maxY, b.y1); });
+      const container = document.getElementById('canvas-container');
+      const rect = container.getBoundingClientRect();
+      const contentW = Math.max(40, maxX - minX), contentH = Math.max(40, maxY - minY);
+      const scale = Math.max(0.15, Math.min(3.5, Math.min((rect.width - 80) / contentW, (rect.height - 80) / contentH)));
+      state.viewport.scale = scale;
+      state.viewport.x = (rect.width - contentW * scale) / 2 - minX * scale;
+      state.viewport.y = (rect.height - contentH * scale) / 2 - minY * scale;
+      updateViewportTransform();
+      scheduleAutosave();
+    }
+
     function toggleGrid() {
       state.showGrid = !state.showGrid;
       applyThemeAndGrid();

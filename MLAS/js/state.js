@@ -446,7 +446,17 @@
           console.warn('IndexedDB autosave failed; trying localStorage.', e);
           saved = safeLocalStorageSet(STORAGE_KEY_AUTOSAVE, JSON.stringify(snapshot));
         }
-        if (statusEl) statusEl.textContent = saved ? 'Đã lưu tự động' : 'Không thể lưu — hãy xuất JSON';
+        if (statusEl) {
+          if (saved) {
+            const now = new Date();
+            const hh = String(now.getHours()).padStart(2, '0'), mm = String(now.getMinutes()).padStart(2, '0');
+            statusEl.textContent = `Đã lưu tự động • ${hh}:${mm}`;
+            statusEl.style.color = '';
+          } else {
+            statusEl.textContent = 'Không thể lưu — hãy xuất JSON';
+            statusEl.style.color = '#dc2626';
+          }
+        }
       }, 350);
     }
 

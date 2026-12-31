@@ -3,6 +3,57 @@
 // ============================================================================
 
     /* ===== MODULE: tools ===== */
+    // Hút căn chỉnh thông minh khi kéo: trả về dx/dy đã hút về cạnh/tâm đối tượng khác + đường dẫn để vẽ.
+    function anbBoxOf(kind, obj, cx, cy) {
+      let w = Math.max(10, Number(obj.width) || 74), h = Math.max(10, Number(obj.height) || 60);
+      if (kind === 'entity' && typeof anbRotatedSize === 'function') { const s = anbRotatedSize(obj); w = s.w; h = s.h; }
+      return { kind, id: obj.id, cx, cy, w, h, x0: cx - w / 2, x1: cx + w / 2, y0: cy - h / 2, y1: cy + h / 2 };
+    }
+    function anbSmartSnapAdjust(initialBoxes, movingKeys, dx, dy) {
+      const res = { dx, dy, snapped: false, guides: null };
+      if (!state.diagram || state.diagram.smartGuides === false) return res;
+      const thr = 8 / (state.viewport.scale || 1);
+      const boxes = initialBoxes.map((b) => ({ ...b, cx: b.cx + dx, cy: b.cy + dy, x0: b.x0 + dx, x1: b.x1 + dx, y0: b.y0 + dy, y1: b.y1 + dy }));
+      const mX0 = Math.min(...boxes.map((b) => b.x0)), mX1 = Math.max(...boxes.map((b) => b.x1));
+      const mY0 = Math.min(...boxes.map((b) => b.y0)), mY1 = Math.max(...boxes.map((b) => b.y1));
+      const mCX = (mX0 + mX1) / 2, mCY = (mY0 + mY1) / 2;
+      const others = [];
+      const collect = (kind, obj) => {
+        if (movingKeys.has(kind + ':' + obj.id)) return;
+        if (typeof isLayerVisible === 'function' && !isLayerVisible(obj.layerId)) return;
+        let cx = obj.x, cy = obj.y;
+        if (kind === 'textbox' && obj.attachedLinkId && typeof anbItemBBox === 'function') {
+          const bb = anbItemBBox({ kind, id: obj.id }); if (bb) { cx = bb.cx; cy = bb.cy; }
+        }
+        others.push(anbBoxOf(kind, obj, cx, cy));
+      };
+      state.entities.forEach((e) => collect('entity', e));
+      state.textboxes.forEach((t) => collect('textbox', t));
+      let bestX = null, bestY = null;
+      const mEdgesX = [mX0, mCX, mX1], mEdgesY = [mY0, mCY, mY1];
+      others.forEach((o) => {
+        [o.x0, o.cx, o.x1].forEach((ox) => mEdgesX.forEach((mx) => {
+          const d = ox - mx;
+          if (Math.abs(d) <= thr && (!bestX || Math.abs(d) < Math.abs(bestX.d))) bestX = { d, at: ox };
+        }));
+        [o.y0, o.cy, o.y1].forEach((oy) => mEdgesY.forEach((my) => {
+          const d = oy - my;
+          if (Math.abs(d) <= thr && (!bestY || Math.abs(d) < Math.abs(bestY.d))) bestY = { d, at: oy };
+        }));
+      });
+      if (bestX) { res.dx += bestX.d; res.snapped = true; }
+      if (bestY) { res.dy += bestY.d; res.snapped = true; }
+      if (res.snapped) {
+        res.guides = {
+          x: bestX ? [bestX.at] : [],
+          y: bestY ? [bestY.at] : [],
+          x0: mX0 + res.dx, x1: mX1 + res.dx,
+          y0: mY0 + res.dy, y1: mY1 + res.dy
+        };
+      }
+      return res;
+    }
+
     function setupPointerEvents() {
       const svg = document.getElementById('diagram-svg');
 
@@ -333,6 +384,11 @@
                 : { x: t.x, y: t.y };
             }
           });
+          // Ảnh chụp hộp bao ban đầu để hút căn chỉnh thông minh khi kéo nhóm
+          interaction.smartBoxes = (typeof anbSelectionItems === 'function' && typeof anbItemBBox === 'function')
+            ? anbSelectionItems().map(it => { const b = anbItemBBox(it); return b ? { kind: it.kind, id: it.id, cx: b.cx, cy: b.cy, w: b.w, h: b.h, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 } : null; }).filter(Boolean)
+            : [];
+          interaction.smartMovingKeys = new Set(interaction.smartBoxes.map(b => b.kind + ':' + b.id));
           // A relationship whose BOTH endpoints are in the moving group belongs
           // to that group. Preserve its route by translating every absolute
           // waypoint with the entities; links without waypoints follow endpoints
@@ -377,6 +433,10 @@
               if (ot && !ot.locked && !isLayerLocked(ot.layerId)) interaction.initialGroupPositions['textbox:' + it.id] = ot.attachedLinkId ? { x: ot.attachOffset?.x || 0, y: ot.attachOffset?.y ?? -34 } : { x: ot.x, y: ot.y };
             }
           });
+          interaction.smartBoxes = (typeof anbSelectionItems === 'function' && typeof anbItemBBox === 'function')
+            ? anbSelectionItems().map(it => { const b = anbItemBBox(it); return b ? { kind: it.kind, id: it.id, cx: b.cx, cy: b.cy, w: b.w, h: b.h, x0: b.x0, x1: b.x1, y0: b.y0, y1: b.y1 } : null; }).filter(Boolean)
+            : [];
+          interaction.smartMovingKeys = new Set(interaction.smartBoxes.map(b => b.kind + ':' + b.id));
           return;
         }
 
@@ -418,8 +478,14 @@
         }
 
         if (interaction.mode === 'drag-entities') {
-          const dx = pt.x - interaction.startCanvas.x;
-          const dy = pt.y - interaction.startCanvas.y;
+          const _rawDx = pt.x - interaction.startCanvas.x;
+          const _rawDy = pt.y - interaction.startCanvas.y;
+          const _adj = (interaction.smartBoxes && interaction.smartBoxes.length)
+            ? anbSmartSnapAdjust(interaction.smartBoxes, interaction.smartMovingKeys || new Set(), _rawDx, _rawDy)
+            : { dx: _rawDx, dy: _rawDy, snapped: false, guides: null };
+          const dx = _adj.dx;
+          const dy = _adj.dy;
+          interaction.smartGuides = _adj.guides;
           Object.keys(interaction.initialPositions).forEach(id => {
             const ent = state.entities.find(x => x.id === id);
             if (ent) {
@@ -434,7 +500,7 @@
             else { t.x = Math.round(p.x + dx); t.y = Math.round(p.y + dy); }
           });
           // Hút vào lưới (nếu bật): dời cả nhóm cùng một khoảng để không méo khoảng cách giữa các đối tượng
-          const __snap = (typeof window.anbSnapDrag === 'function') ? window.anbSnapDrag(Object.keys(interaction.initialPositions)) : { x: 0, y: 0 };
+          const __snap = (!_adj.snapped && typeof window.anbSnapDrag === 'function') ? window.anbSnapDrag(Object.keys(interaction.initialPositions)) : { x: 0, y: 0 };
           // Translate routed relationship lines together with a fully selected
           // group. This includes every bend/waypoint, not just the endpoints.
           Object.entries(interaction.initialLinkWaypoints || {}).forEach(([linkId, points]) => {
@@ -447,6 +513,7 @@
           renderLinks();
           renderEntities();
           renderTextboxes();
+          try { renderOverlays(); } catch (_) {}
           return;
         }
 
@@ -496,8 +563,14 @@
         if (interaction.mode === 'drag-textbox') {
           const tb = state.textboxes.find(t => t.id === interaction.targetId);
           if (tb) {
-            const dx = pt.x - interaction.startCanvas.x;
-            const dy = pt.y - interaction.startCanvas.y;
+            const _rawDx = pt.x - interaction.startCanvas.x;
+            const _rawDy = pt.y - interaction.startCanvas.y;
+            const _adj = (interaction.smartBoxes && interaction.smartBoxes.length)
+              ? anbSmartSnapAdjust(interaction.smartBoxes, interaction.smartMovingKeys || new Set(), _rawDx, _rawDy)
+              : { dx: _rawDx, dy: _rawDy, snapped: false, guides: null };
+            const dx = _adj.dx;
+            const dy = _adj.dy;
+            interaction.smartGuides = _adj.guides;
             if (tb.attachedLinkId) {
               tb.attachOffset = {
                 x: Math.round(interaction.initialPositions.x + dx),
@@ -521,6 +594,7 @@
             });
             renderTextboxes();
             if (Object.keys(interaction.initialGroupPositions || {}).length) { renderEntities(); renderLinks(); }
+            try { renderOverlays(); } catch (_) {}
           }
           return;
         }
@@ -639,6 +713,7 @@
           interaction.marqueeRect = null;
           renderAll();
         } else if (interaction.mode) {
+          if (interaction.smartGuides) { interaction.smartGuides = null; try { renderOverlays(); } catch (_) {} }
           if (interaction.mode === 'drag-entities') {
             const movedIds = Object.keys(interaction.initialPositions || {});
             if (movedIds.length) {
@@ -784,6 +859,15 @@
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
           e.preventDefault();
           redo();
+        } else if ((e.ctrlKey || e.metaKey) && e.key === '0') {
+          e.preventDefault();
+          if (typeof fitToSelection === 'function') fitToSelection();
+        } else if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'c' && !e.shiftKey) {
+          e.preventDefault();
+          if (typeof copySelectedFormat === 'function') copySelectedFormat();
+        } else if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'v' && !e.shiftKey) {
+          e.preventDefault();
+          if (typeof pasteSelectedFormat === 'function') pasteSelectedFormat();
         } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'd') {
           if (state.selection.type === 'entity' && state.selection.ids[0]) {
             e.preventDefault();

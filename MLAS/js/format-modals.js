@@ -21,6 +21,7 @@
       document.getElementById('ds-border').value = /^#[0-9a-f]{6}$/i.test(d.borderColor||'') ? d.borderColor : '#94a3b8';
       document.getElementById('ds-legend').checked = d.showLegend !== false;
       const _dsLinkLabels = document.getElementById('ds-link-labels'); if (_dsLinkLabels) _dsLinkLabels.checked = d.showLinkLabels !== false;
+      const _dsSmart = document.getElementById('ds-smart-guides'); if (_dsSmart) _dsSmart.checked = d.smartGuides !== false;
       document.getElementById('ds-creator').value = d.creator || '';
       document.getElementById('ds-created').value = d.createdAt || '';
       document.getElementById('ds-modified').value = d.modifiedAt || '';
@@ -38,7 +39,7 @@
       const width=Math.max(400,Math.min(10000,Number(document.getElementById('ds-width').value)||1600));
       const height=Math.max(300,Math.min(10000,Number(document.getElementById('ds-height').value)||900));
       pushHistory(); state.title=document.getElementById('ds-title').value.trim()||'Sơ đồ phân tích';
-      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,showLinkLabels:document.getElementById('ds-link-labels')?.checked !== false,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
+      state.diagram={frame:document.getElementById('ds-frame').checked,ratio,width,height,titleFont:document.getElementById('ds-title-font').value,titleFontSize:Math.max(10,Math.min(72,Number(document.getElementById('ds-title-size').value)||20)),legendFont:document.getElementById('ds-legend-font').value,legendFontSize:Math.max(7,Math.min(36,Number(document.getElementById('ds-legend-size').value)||11)),background:document.getElementById('ds-bg').value,borderColor:document.getElementById('ds-border').value,showLegend:document.getElementById('ds-legend').checked,showLinkLabels:document.getElementById('ds-link-labels')?.checked !== false,smartGuides:document.getElementById('ds-smart-guides')?.checked !== false,creator:document.getElementById('ds-creator').value.trim(),createdAt:document.getElementById('ds-created').value||'',modifiedAt:document.getElementById('ds-modified').value||new Date().toISOString().slice(0,10)};
       const titleInput=document.getElementById('project-title-input'); if(titleInput)titleInput.value=state.title;
       closeDiagramSettings();renderAll();scheduleAutosave(true);showToast('Đã cập nhật trang sơ đồ và chú giải.');
     }
@@ -53,6 +54,72 @@
       if(state.selection.type==='mixed' && typeof anbSelectionItems==='function'){anbSelectionItems().forEach(it=>{const o=it.kind==='entity'?state.entities.find(x=>x.id===it.id):it.kind==='textbox'?state.textboxes.find(x=>x.id===it.id):null;if(o){o.fontFamily=family;o.fontSize=size;changed=true;}});}
       if(changed){renderAll();scheduleAutosave();}
     }
+
+    // Sao chép định dạng (chổi sơn): lấy kiểu từ một đối tượng, dán cho đối tượng khác/đang chọn.
+    let _formatClipboard = null;
+    function copyFormatFrom(kind, id) {
+      if (kind === 'entity') {
+        const e = state.entities.find(x => x.id === id); if (!e) return;
+        _formatClipboard = { kind: 'entity', entity: { fillColor: e.fillColor, strokeColor: e.strokeColor, borderWidth: e.borderWidth, labelBorderColor: e.labelBorderColor, textColor: e.textColor, fontFamily: e.fontFamily, fontSize: e.fontSize, shapeFontFamily: e.shapeFontFamily, shapeTextColor: e.shapeTextColor, shapeBold: e.shapeBold } };
+      } else {
+        const t = state.textboxes.find(x => x.id === id); if (!t) return;
+        _formatClipboard = { kind: 'textbox', textbox: { fontFamily: t.fontFamily, fontSize: t.fontSize, textColor: t.textColor, bold: t.fontWeight, italic: t.fontStyle, underline: t.textDecoration, bgColor: t.bgColor, borderColor: t.borderColor, borderWidth: t.borderWidth, lineHeight: t.lineHeight } };
+      }
+      showToast('Đã sao chép định dạng. Chọn đối tượng đích rồi bấm Dán định dạng (Ctrl+Alt+V).');
+    }
+    function pasteFormatTo(kind, id) {
+      if (!_formatClipboard) return showToast('Chưa sao chép định dạng nào. Chọn đối tượng nguồn rồi bấm Sao chép định dạng.');
+      pushHistory();
+      if (kind === 'entity' && _formatClipboard.entity) {
+        const e = state.entities.find(x => x.id === id); if (!e) return;
+        Object.assign(e, _formatClipboard.entity);
+      } else if (kind === 'textbox' && _formatClipboard.textbox) {
+        const t = state.textboxes.find(x => x.id === id); if (!t) return;
+        const f = _formatClipboard.textbox;
+        t.fontFamily = f.fontFamily; t.fontSize = f.fontSize; t.textColor = f.textColor;
+        t.fontWeight = f.bold; t.fontStyle = f.italic; t.textDecoration = f.underline;
+        t.bold = f.bold === '700' || f.bold === 'bold'; t.italic = f.italic === 'italic'; t.underline = f.underline === 'underline';
+        t.bgColor = f.bgColor; t.borderColor = f.borderColor; t.borderWidth = f.borderWidth; t.lineHeight = f.lineHeight;
+      } else {
+        showToast('Loại định dạng đã sao chép không khớp loại đối tượng đích.');
+        return;
+      }
+      renderAll(); scheduleAutosave();
+      showToast('Đã dán định dạng.');
+    }
+    function copySelectedFormat() {
+      const s = state.selection;
+      if (!s || !s.ids || !s.ids.length) return showToast('Hãy chọn đối tượng nguồn trước.');
+      const items = (typeof anbSelectionItems === 'function') ? anbSelectionItems() : [];
+      const first = items[0] || { kind: s.type === 'textbox' ? 'textbox' : 'entity', id: s.ids[0] };
+      copyFormatFrom(first.kind, first.id);
+    }
+    function pasteSelectedFormat() {
+      if (!_formatClipboard) return showToast('Chưa sao chép định dạng nào.');
+      const s = state.selection;
+      if (!s || !s.ids || !s.ids.length) return showToast('Hãy chọn đối tượng đích trước.');
+      const items = (typeof anbSelectionItems === 'function') ? anbSelectionItems() : s.ids.map(id => ({ kind: s.type === 'textbox' ? 'textbox' : 'entity', id }));
+      const targets = items.filter(it => it.kind === _formatClipboard.kind);
+      if (!targets.length) return showToast('Loại định dạng đã sao chép không khớp loại đối tượng đích.');
+      pushHistory();
+      targets.forEach(it => {
+        if (it.kind === 'entity') Object.assign(state.entities.find(x => x.id === it.id) || {}, _formatClipboard.entity);
+        else {
+          const t = state.textboxes.find(x => x.id === it.id); if (!t) return;
+          const f = _formatClipboard.textbox;
+          t.fontFamily = f.fontFamily; t.fontSize = f.fontSize; t.textColor = f.textColor;
+          t.fontWeight = f.bold; t.fontStyle = f.italic; t.textDecoration = f.underline;
+          t.bold = f.bold === '700' || f.bold === 'bold'; t.italic = f.italic === 'italic'; t.underline = f.underline === 'underline';
+          t.bgColor = f.bgColor; t.borderColor = f.borderColor; t.borderWidth = f.borderWidth; t.lineHeight = f.lineHeight;
+        }
+      });
+      renderAll(); scheduleAutosave();
+      showToast(`Đã dán định dạng cho ${targets.length} đối tượng.`);
+    }
+    function copyEntityFormat(id) { copyFormatFrom('entity', id); }
+    function pasteEntityFormat(id) { pasteFormatTo('entity', id); }
+    function copyTextboxFormat(id) { copyFormatFrom('textbox', id); }
+    function pasteTextboxFormat(id) { pasteFormatTo('textbox', id); }
 
     function syncToolbarFontControls(){
       const familyEl=document.getElementById('object-font-family');
