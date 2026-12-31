@@ -304,7 +304,7 @@
           <label>Ngày tạo<input id="ds-created" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
           <label class="col-span-2">Lần cập nhật cuối<input id="ds-modified" type="date" class="w-full mt-1 p-2 rounded border" style="background:var(--bg-canvas);border-color:var(--panel-border)" /></label>
         </div>
-        <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" onclick="exportAppSettingsExcel()" class="px-3 py-2 border rounded text-xs" title="Xuất toàn bộ cài đặt ứng dụng và thư viện hình tùy chỉnh ra file Excel để lưu/chuyển máy">📤 Xuất cài đặt Excel</button><button type="button" onclick="triggerAppSettingsImport()" class="px-3 py-2 border rounded text-xs" title="Nhập file cài đặt Excel đã xuất trước đó (thư viện hình được hợp nhất)">📥 Nhập cài đặt Excel</button><button type="button" onclick="anbClearAppData()" class="px-3 py-2 border rounded text-xs text-red-600 border-red-300" title="Xóa toàn bộ dữ liệu cục bộ của ứng dụng (autosave, cài đặt, bộ nhớ đệm)">🗑️ Xóa dữ liệu cục bộ</button><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
+        <div class="flex flex-wrap justify-end gap-2 mt-4"><button type="button" onclick="resetLinkLabelOffsets()" class="px-3 py-2 border rounded text-xs" title="Đưa mọi nhãn liên kết về đúng điểm giữa đường dây của nó">↺ Đặt lại nhãn liên kết</button><button type="button" onclick="exportAppSettingsExcel()" class="px-3 py-2 border rounded text-xs" title="Xuất toàn bộ cài đặt ứng dụng và thư viện hình tùy chỉnh ra file Excel để lưu/chuyển máy">📤 Xuất cài đặt Excel</button><button type="button" onclick="triggerAppSettingsImport()" class="px-3 py-2 border rounded text-xs" title="Nhập file cài đặt Excel đã xuất trước đó (thư viện hình được hợp nhất)">📥 Nhập cài đặt Excel</button><button type="button" onclick="anbClearAppData()" class="px-3 py-2 border rounded text-xs text-red-600 border-red-300" title="Xóa toàn bộ dữ liệu cục bộ của ứng dụng (autosave, cài đặt, bộ nhớ đệm)">🗑️ Xóa dữ liệu cục bộ</button><button type="button" onclick="try{localStorage.removeItem('anb_lang_dict');}catch(e){}location.reload();" class="px-3 py-2 border rounded text-xs" title="Xóa bộ nhớ đệm từ điển và tải lại">🔄 Nạp lại từ điển</button><button onclick="closeDiagramSettings()" class="px-3 py-2 border rounded text-xs">Hủy</button><button onclick="saveDiagramSettings()" class="px-3 py-2 rounded bg-blue-600 text-white text-xs font-semibold">Áp dụng</button></div>
       </section>
 
       <section id="symbol-library" class="symbol-library hidden no-print">
@@ -534,6 +534,7 @@
   <script src="data/i18n-dict-v10.js"></script>
   <script src="data/i18n-dict-v11.js"></script>
   <script src="data/i18n-dict-v12.js"></script>
+  <script src="data/i18n-dict-v13.js"></script>
 
   <!-- 2. Lõi dữ liệu, Mẫu sơ đồ & Hình học (Core State & Geometry) -->
   <script src="js/state.js"></script>

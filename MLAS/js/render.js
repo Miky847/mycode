@@ -175,11 +175,15 @@
       const container = document.getElementById('layer-links');
       container.innerHTML = '';
 
-      // Tự né nhãn chồng lấn: tính vị trí nhãn đã nới khỏi nhãn khác và thực thể, ghi lại vào labelOffset khi dời đáng kể
+      // Tự né nhãn chồng lấn — CHỈ tạm thời khi vẽ (không ghi đè labelOffset, tránh nhãn bị
+      // đẩy tích lũy xa dần khỏi đường liên kết sau nhiều lần kéo đối tượng). Khi đang kéo
+      // đối tượng/marquee thì bỏ qua né nhãn để nhãn bám sát điểm giữa đường liên kết.
       const _labelPos = new Map();
+      window.__anbLabelDelta = {};
       {
+        const _skipResolve = !!(interaction.mode && String(interaction.mode).startsWith('drag'));
         const _boxes = [];
-        (state.links || []).forEach((l) => {
+        if (!_skipResolve) (state.links || []).forEach((l) => {
           if (!isLayerVisible(l.layerId) || !l.label || !String(l.label).trim() || l.labelHidden || (state.diagram && state.diagram.showLinkLabels === false)) return;
           const _pts = getLinkFullPoints(l);
           if (_pts.length < 2) return;
@@ -189,7 +193,8 @@
           const _ang = (Number(l.labelAngle) || 0) * Math.PI / 180;
           const _rw = Math.abs(_pillW * Math.cos(_ang)) + Math.abs(_pillH * Math.sin(_ang));
           const _rh = Math.abs(_pillW * Math.sin(_ang)) + Math.abs(_pillH * Math.cos(_ang));
-          _boxes.push({ id: l.id, x: _mid.x + (l.labelOffset?.x || 0), y: _mid.y + (l.labelOffset?.y || 0), w: _rw + 8, h: _rh + 8 });
+          const _bx = _mid.x + (l.labelOffset?.x || 0), _by = _mid.y + (l.labelOffset?.y || 0);
+          _boxes.push({ id: l.id, x: _bx, y: _by, bx: _bx, by: _by, w: _rw + 8, h: _rh + 8 });
         });
         if (_boxes.length && typeof anbResolveLabelOverlaps === 'function') {
           const _obs = (state.entities || []).filter((e) => isLayerVisible(e.layerId)).map((e) => {
@@ -198,7 +203,14 @@
             return { x: e.x || 0, y: e.y || 0, w: w + 10, h: h + 10 };
           });
           anbResolveLabelOverlaps(_boxes, _obs);
-          _boxes.forEach((b) => _labelPos.set(b.id, b));
+          // Giới hạn khoảng dời tối đa 70 đơn vị so với vị trí gốc trên đường liên kết
+          _boxes.forEach((b) => {
+            const dx = b.x - b.bx, dy = b.y - b.by;
+            const dist = Math.hypot(dx, dy);
+            if (dist > 70) { b.x = b.bx + dx * 70 / dist; b.y = b.by + dy * 70 / dist; }
+            window.__anbLabelDelta[b.id] = { dx: Math.round(b.x - b.bx), dy: Math.round(b.y - b.by) };
+            _labelPos.set(b.id, b);
+          });
         }
       }
 
@@ -267,12 +279,7 @@
         let lx = mid.x + offX;
         let ly = mid.y + offY;
         const _resolved = _labelPos.get(link.id);
-        if (_resolved) {
-          if (Math.hypot(_resolved.x - lx, _resolved.y - ly) > 1) {
-            link.labelOffset = { x: Math.round(_resolved.x - mid.x), y: Math.round(_resolved.y - mid.y) };
-          }
-          lx = _resolved.x; ly = _resolved.y;
-        }
+        if (_resolved) { lx = _resolved.x; ly = _resolved.y; }
         const angle = link.labelAngle || 0;
 
         if (link.label && link.label.trim() !== '' && !link.labelHidden && (!state.diagram || state.diagram.showLinkLabels !== false)) {
@@ -1399,6 +1406,7 @@
             <button onclick="resetRotation('link',['${lnk.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc nhãn 0°">${Math.round(lnk.labelAngle || 0)}°</button>
           </span>
           <button onclick="alignLinkLabel('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Xoay nhãn song song đường dây">🧭 Căn nhãn</button>
+          <button onclick="resetLinkLabelOffsets('${lnk.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Đặt nhãn về đúng điểm giữa đường liên kết">↺ Nhãn về đường</button>
           <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
         `;
         if (window.reapplyActiveLang) window.reapplyActiveLang(); return;

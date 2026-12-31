@@ -332,9 +332,10 @@
           interaction.targetId = hit.id;
           interaction.startCanvas = pt;
           const link = state.links.find(l => l.id === hit.id);
+          const _ld = (window.__anbLabelDelta && window.__anbLabelDelta[hit.id]) || { dx: 0, dy: 0 };
           interaction.initialPositions = {
-            x: link.labelOffset?.x || 0,
-            y: link.labelOffset?.y || 0
+            x: (link.labelOffset?.x || 0) + (_ld.dx || 0),
+            y: (link.labelOffset?.y || 0) + (_ld.dy || 0)
           };
           renderAll();
           return;
@@ -1426,6 +1427,17 @@
           renderEntities();
         }
       }
+    }
+
+    function resetLinkLabelOffsets(linkId) {
+      closeAllMenus();
+      const targets = linkId ? state.links.filter(l => l.id === linkId) : state.links;
+      if (!targets.length) return;
+      pushHistory();
+      targets.forEach(l => { l.labelOffset = { x: 0, y: 0 }; });
+      renderAll();
+      scheduleAutosave();
+      showToast(linkId ? 'Đã đặt nhãn về đường liên kết.' : 'Đã đặt lại toàn bộ nhãn liên kết về đường dây.');
     }
 
     function toggleLock(type, id) {

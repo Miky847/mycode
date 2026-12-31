@@ -23,6 +23,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-v10.js               # Bản dịch đợt 9 (tìm thực thể Ctrl+F, minimap)
 │   ├── i18n-dict-v11.js               # Bản dịch đợt 10 (ảnh chụp phiên bản trong Kho sơ đồ)
 │   ├── i18n-dict-v12.js               # Bản dịch đợt 11 (đường góc vuông, né nhãn, minimap khi xuất)
+│   ├── i18n-dict-v13.js               # Bản dịch đợt 11b (đặt lại nhãn về đường liên kết)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -174,3 +175,4 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Đường liên kết góc vuông (Elbow)**: kiểu đường thứ ba bên cạnh uốn mềm/gấp khúc — bấm nút kiểu đường trên thanh ngữ cảnh hoặc menu chuột phải để xoay vòng 3 kiểu (`link.route`, tương thích ngược qua `link.curved` cũ), hoặc chọn ở modal sửa liên kết; đường bậc thang H-V-H/V-H-V theo đoạn chi phối, có điểm uốn thì bậc từng đoạn; lưu ở sheet `Relationships` cột `Route`. Nhãn nằm trên đoạn giữa của bậc thang.
 - **Tự né nhãn chồng lấn** (`anbResolveLabelOverlaps()` trong `js/geometry.js`, chạy trong `renderLinks()`): các nhãn liên kết tự dời khỏi nhau và khỏi hộp thực thể khi chồng lấn (ghi lại vào `labelOffset` khi dời đáng kể) — hai nhãn trùng điểm giữa không còn đè lên nhau.
 - **Minimap trong ảnh/PDF xuất ra**: `buildCleanExportSVGData()` chèn mảnh minimap (khung trang/nội dung, liên kết, thực thể, hộp chữ, khung nhìn hiện tại) vào góc dưới-phải của SVG xuất — PNG/JPG/PDF đi qua cùng đường này nên đều có; bật/tắt ở Thiết lập (`diagram.showMinimapExport`, mặc định bật). Bản dịch ở `data/i18n-dict-v12.js`.
+- **Sửa lỗi nhãn bị văng xa sau nhiều lần kéo đối tượng**: bộ né nhãn nay chỉ dời nhãn tạm thời khi vẽ, không còn ghi đè `labelOffset` (trước đây mỗi lần vẽ lại trong lúc kéo lại tích lũy đẩy nhãn xa dần khỏi đường liên kết), đồng thời giới hạn khoảng dời tối đa 70 đơn vị và bỏ qua né nhãn khi đang kéo đối tượng. Sơ đồ cũ đã bị văng nhãn: dùng nút **↺ Đặt lại nhãn liên kết** trong Thiết lập (hoặc ↺ Nhãn về đường trên thanh ngữ cảnh từng liên kết) để đưa nhãn về đúng điểm giữa đường dây. Bản dịch ở `data/i18n-dict-v13.js`.
