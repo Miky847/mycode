@@ -61,6 +61,7 @@
         html = `
           <div class="px-2.5 py-1 text-[11px] font-bold opacity-60">🏷️ Hộp Văn bản / Ghi chú</div>
           <button onclick="openEditModal('textbox', '${id}')" class="ctx-item"><span>✏️ Sửa nội dung, màu sắc & liên kết dây</span></button>
+          ${tb.attachedLinkId ? `<button onclick="alignAttachedTextboxLabel('${id}')" class="ctx-item"><span>🧭 Căn nhãn theo đường liên kết</span></button><button onclick="resetAttachedTextboxLabel('${id}')" class="ctx-item"><span>↺ Nhãn về đường liên kết</span></button>` : ''}
           <button onclick="toggleConfirm('textbox', '${id}')" class="ctx-item"><span>${tb.confirmed ? '⋯ Đặt viền gạch đứt' : '✓ Đặt viền liền'}</span></button>
           <button onclick="toggleLock('textbox', '${id}')" class="ctx-item"><span>${tb.locked ? '🔓 Mở khóa' : '🔒 Khóa vị trí'}</span></button>
           ${window.anbZCtxHtml ? window.anbZCtxHtml('textbox', id) : ''}

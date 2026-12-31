@@ -1340,12 +1340,40 @@
       const l = state.links.find(x => x.id === linkId);
       if (l) {
         const pts = getLinkFullPoints(l);
-        const mid = getPolylineMidpointAndAngle(pts);
+        const disp = (typeof linkRouteOf === 'function' && linkRouteOf(l) === 'elbow' && typeof getElbowPoints === 'function') ? getElbowPoints(pts) : pts;
+        const mid = getPolylineMidpointAndAngle(disp);
         l.labelAngle = Math.round(mid.angle);
         renderAll();
         scheduleAutosave();
         showToast(`Đã xoay nhãn theo góc dây (${l.labelAngle}°)`);
       }
+    }
+
+    // Hộp chữ gắn theo đường liên kết hoạt động như một nhãn thật: căn góc theo dây + đặt lại về đường
+    function alignAttachedTextboxLabel(tbId) {
+      const tb = state.textboxes.find(x => x.id === tbId);
+      if (!tb || !tb.attachedLinkId) return showToast('Hộp chữ chưa gắn theo đường liên kết nào.');
+      const link = state.links.find(l => l.id === tb.attachedLinkId);
+      if (!link) return showToast('Đường liên kết được gắn đã không còn tồn tại.');
+      closeAllMenus();
+      pushHistory();
+      const pts = getLinkFullPoints(link);
+      const disp = (typeof linkRouteOf === 'function' && linkRouteOf(link) === 'elbow' && typeof getElbowPoints === 'function') ? getElbowPoints(pts) : pts;
+      const mid = getPolylineMidpointAndAngle(disp);
+      tb.rotation = (typeof normalizeAngle === 'function') ? normalizeAngle(Math.round(mid.angle)) : Math.round(mid.angle);
+      renderAll();
+      scheduleAutosave();
+      showToast(`Đã xoay hộp chữ theo góc dây (${tb.rotation}°)`);
+    }
+    function resetAttachedTextboxLabel(tbId) {
+      const tb = state.textboxes.find(x => x.id === tbId);
+      if (!tb || !tb.attachedLinkId) return showToast('Hộp chữ chưa gắn theo đường liên kết nào.');
+      closeAllMenus();
+      pushHistory();
+      tb.attachOffset = { x: 0, y: -34 };
+      renderAll();
+      scheduleAutosave();
+      showToast('Đã đặt hộp chữ về đường liên kết.');
     }
 
     function addLinkWaypointAtMidpoint(id) {
@@ -1432,9 +1460,11 @@
     function resetLinkLabelOffsets(linkId) {
       closeAllMenus();
       const targets = linkId ? state.links.filter(l => l.id === linkId) : state.links;
-      if (!targets.length) return;
+      const attachedTbs = (state.textboxes || []).filter(t => t.attachedLinkId && (!linkId || t.attachedLinkId === linkId));
+      if (!targets.length && !attachedTbs.length) return;
       pushHistory();
       targets.forEach(l => { l.labelOffset = { x: 0, y: 0 }; });
+      attachedTbs.forEach(t => { t.attachOffset = { x: 0, y: -34 }; });
       renderAll();
       scheduleAutosave();
       showToast(linkId ? 'Đã đặt nhãn về đường liên kết.' : 'Đã đặt lại toàn bộ nhãn liên kết về đường dây.');

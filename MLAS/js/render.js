@@ -1458,6 +1458,7 @@
             <button onpointerdown="startContinuousRotate(event,'textbox',['${tb.id}'],1)" class="px-2 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 select-none" title="Nhấp xoay +90° · Nhấn giữ xoay liên tục">↻</button>
             <button onclick="resetRotation('textbox',['${tb.id}'])" class="px-1.5 py-1 rounded border hover:bg-slate-100 dark:hover:bg-slate-800 text-[11px]" title="Đặt lại góc xoay 0°">${Math.round(tb.rotation || 0)}°</button>
           </span>
+          ${tb.attachedLinkId ? `<button onclick="alignAttachedTextboxLabel('${tb.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Xoay hộp chữ song song đường liên kết">🧭 Căn nhãn</button><button onclick="resetAttachedTextboxLabel('${tb.id}')" class="px-2 py-1 rounded border hover:bg-slate-100" title="Đặt hộp chữ về điểm giữa đường liên kết">↺ Nhãn về đường</button>` : ''}
           <button onclick="toggleConfirm('textbox', '${tb.id}')" class="px-2 py-1 rounded border">${tb.confirmed ? '✓ Viền liền' : '⋯ Viền đứt'}</button>
           <button onclick="toggleLock('textbox', '${tb.id}')" class="px-2 py-1 rounded border">${tb.locked ? '🔓 Mở khóa' : '🔒 Khóa'}</button>
           <button onclick="deleteSelected()" class="px-2 py-1 rounded bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>

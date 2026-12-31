@@ -24,6 +24,7 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-v11.js               # Bản dịch đợt 10 (ảnh chụp phiên bản trong Kho sơ đồ)
 │   ├── i18n-dict-v12.js               # Bản dịch đợt 11 (đường góc vuông, né nhãn, minimap khi xuất)
 │   ├── i18n-dict-v13.js               # Bản dịch đợt 11b (đặt lại nhãn về đường liên kết)
+│   ├── i18n-dict-v14.js               # Bản dịch đợt 11c (hộp chữ gắn dây: căn nhãn, nhãn về đường)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -176,3 +177,4 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Tự né nhãn chồng lấn** (`anbResolveLabelOverlaps()` trong `js/geometry.js`, chạy trong `renderLinks()`): các nhãn liên kết tự dời khỏi nhau và khỏi hộp thực thể khi chồng lấn (ghi lại vào `labelOffset` khi dời đáng kể) — hai nhãn trùng điểm giữa không còn đè lên nhau.
 - **Minimap trong ảnh/PDF xuất ra**: `buildCleanExportSVGData()` chèn mảnh minimap (khung trang/nội dung, liên kết, thực thể, hộp chữ, khung nhìn hiện tại) vào góc dưới-phải của SVG xuất — PNG/JPG/PDF đi qua cùng đường này nên đều có; bật/tắt ở Thiết lập (`diagram.showMinimapExport`, mặc định bật). Bản dịch ở `data/i18n-dict-v12.js`.
 - **Sửa lỗi nhãn bị văng xa sau nhiều lần kéo đối tượng**: bộ né nhãn nay chỉ dời nhãn tạm thời khi vẽ, không còn ghi đè `labelOffset` (trước đây mỗi lần vẽ lại trong lúc kéo lại tích lũy đẩy nhãn xa dần khỏi đường liên kết), đồng thời giới hạn khoảng dời tối đa 70 đơn vị và bỏ qua né nhãn khi đang kéo đối tượng. Sơ đồ cũ đã bị văng nhãn: dùng nút **↺ Đặt lại nhãn liên kết** trong Thiết lập (hoặc ↺ Nhãn về đường trên thanh ngữ cảnh từng liên kết) để đưa nhãn về đúng điểm giữa đường dây. Bản dịch ở `data/i18n-dict-v13.js`.
+- **Hộp chữ gắn dây có Căn nhãn & Nhãn về đường như nhãn thật**: thanh ngữ cảnh và menu chuột phải của hộp chữ đã gắn theo đường liên kết có nút **🧭 Căn nhãn** (xoay hộp chữ theo góc đoạn dây tại điểm giữa, kể cả đường elbow — `alignAttachedTextboxLabel()`) và **↺ Nhãn về đường** (`resetAttachedTextboxLabel()`, đặt `attachOffset` về mặc định trên điểm giữa); nút đặt lại toàn bộ trong Thiết lập cũng đặt lại cả các hộp chữ gắn dây. Bản dịch ở `data/i18n-dict-v14.js`.
