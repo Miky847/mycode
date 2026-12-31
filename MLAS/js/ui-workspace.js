@@ -20,19 +20,74 @@
       }
     }
 
+    function libEntryTime(item) {
+      const t = Date.parse(item.createdAt || '');
+      if (Number.isFinite(t)) return t;
+      const m = String(item.id || '').match(/(\d{10,})/);
+      return m ? Number(m[1]) : 0;
+    }
+    function mergeLibraryCaps(list) {
+      const diagrams = (list || []).filter(x => x.kind !== 'snapshot').slice(0, 25);
+      const snaps = (list || []).filter(x => x.kind === 'snapshot').slice(0, 15);
+      return [...diagrams, ...snaps].sort((a, b) => libEntryTime(b) - libEntryTime(a));
+    }
+    function persistLibrary(list) {
+      return safeLocalStorageSet(STORAGE_KEY_LIBRARY, JSON.stringify(mergeLibraryCaps(list)));
+    }
+
     function saveCurrentToLibrary() {
       const lib = getSavedLibrary();
       lib.unshift({
         id: 'lib_' + Date.now(),
+        kind: 'diagram',
         title: state.title || 'Sơ đồ không tên',
+        createdAt: new Date().toISOString(),
         updatedAt: new Date().toLocaleString('vi-VN'),
         entityCount: state.entities.length,
         linkCount: state.links.length,
         data: getProjectSnapshot()
       });
-      if (!safeLocalStorageSet(STORAGE_KEY_LIBRARY, JSON.stringify(lib.slice(0, 25)))) { showToast('Không đủ bộ nhớ để lưu thư viện. Hãy xuất dự án JSON.'); return; }
+      if (!persistLibrary(lib)) { showToast('Không đủ bộ nhớ để lưu thư viện. Hãy xuất dự án JSON.'); return; }
       renderSavedDiagramsList();
       showToast('Đã lưu vào Kho sơ đồ trên trình duyệt');
+    }
+
+    function saveSnapshotToLibrary() {
+      const nameInput = document.getElementById('snapshot-name');
+      const rawName = nameInput ? String(nameInput.value || '').trim() : '';
+      const now = new Date();
+      const name = rawName || ('Phiên bản ' + now.toLocaleTimeString('vi-VN', { hour: '2-digit', minute: '2-digit', second: '2-digit' }));
+      const lib = getSavedLibrary();
+      lib.unshift({
+        id: 'snap_' + Date.now(),
+        kind: 'snapshot',
+        name,
+        title: state.title || 'Sơ đồ không tên',
+        createdAt: now.toISOString(),
+        updatedAt: now.toLocaleString('vi-VN'),
+        entityCount: state.entities.length,
+        linkCount: state.links.length,
+        data: getProjectSnapshot()
+      });
+      if (!persistLibrary(lib)) { showToast('Không đủ bộ nhớ để chụp phiên bản. Hãy xuất dự án JSON.'); return; }
+      if (nameInput) nameInput.value = '';
+      renderSavedDiagramsList();
+      showToast(`Đã chụp phiên bản "${name}".`);
+    }
+
+    function renameSnapshot(libId) {
+      const lib = getSavedLibrary();
+      const item = lib.find(x => x.id === libId);
+      if (!item) return;
+      const name = window.prompt('Tên phiên bản mới', item.name || item.title || '');
+      if (name === null) return;
+      const trimmed = String(name).trim();
+      if (!trimmed) return;
+      item.name = trimmed;
+      item.kind = 'snapshot';
+      if (!persistLibrary(lib)) { showToast('Không lưu được tên phiên bản (hết bộ nhớ cục bộ).'); return; }
+      renderSavedDiagramsList();
+      showToast('Tên phiên bản đã cập nhật.');
     }
 
     function renderSavedDiagramsList() {
@@ -45,11 +100,12 @@
       container.innerHTML = lib.map(item => `
         <div class="flex items-center justify-between p-2.5 rounded-xl border" style="border-color: var(--panel-border);">
           <div class="min-w-0 pr-2">
-            <div class="font-bold truncate">${escapeHTML(item.title)}</div>
-            <div class="text-[11px] opacity-65">${escapeHTML(item.updatedAt)} • ${Number(item.entityCount)||0} thực thể, ${Number(item.linkCount)||0} liên kết</div>
+            <div class="font-bold truncate">${item.kind === 'snapshot' ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 border border-amber-200 mr-1">📸 Phiên bản</span>' : ''}${escapeHTML(item.kind === 'snapshot' ? (item.name || item.title) : item.title)}</div>
+            <div class="text-[11px] opacity-65">${item.kind === 'snapshot' && item.name && item.title && item.name !== item.title ? escapeHTML(item.title) + ' • ' : ''}${escapeHTML(item.updatedAt)} • ${Number(item.entityCount)||0} thực thể, ${Number(item.linkCount)||0} liên kết</div>
           </div>
           <div class="flex gap-1.5 shrink-0">
-            <button onclick="loadFromLibrary(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">Mở sửa</button>
+            <button onclick="loadFromLibrary(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2.5 py-1.5 rounded-lg bg-blue-600 text-white font-medium hover:bg-blue-700">${item.kind === 'snapshot' ? 'Mở phiên bản' : 'Mở sửa'}</button>
+            ${item.kind === 'snapshot' ? `<button onclick="renameSnapshot(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2 py-1.5 rounded-lg border hover:bg-slate-100 dark:hover:bg-slate-800" title="Đổi tên phiên bản">✏️</button>` : ''}
             <button onclick="deleteFromLibrary(decodeURIComponent('${encodeURIComponent(item.id)}'))" class="px-2 py-1.5 rounded-lg bg-rose-50 text-rose-600 border border-rose-200">🗑️</button>
           </div>
         </div>

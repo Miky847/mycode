@@ -143,6 +143,7 @@
         <span>📚</span><span class="hidden md:inline">Chứng cứ</span>
       </button>
       <button onclick="openAnalysisStudio()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-violet-50 text-violet-700 border border-violet-200 hover:bg-violet-100 flex items-center gap-1" title="Phân tích chứng cứ, thời gian và đường liên kết"><span>🔎</span><span class="hidden md:inline">Phân tích</span></button>
+      <button onclick="openEntityFinder()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);" title="Tìm thực thể theo tên (Ctrl+F)"><span>🔍</span><span class="hidden md:inline">Tìm</span></button>
 
       <!-- Save / Saved Library -->
       <button onclick="openLibraryModal()" class="px-2.5 py-1.5 rounded-lg text-xs font-medium border hover:bg-slate-100 dark:hover:bg-slate-800 flex items-center gap-1" style="border-color: var(--panel-border);">
@@ -323,6 +324,11 @@
         <button onclick="cancelFavoritePlacement()" class="bg-white/20 hover:bg-white/30 px-2.5 py-0.5 rounded-full">Thoát (Esc)</button>
       </div>
 
+      <!-- Minimap (bản đồ tổng quan, bật/tắt bằng nút 🗺 ở cụm zoom) -->
+      <div id="minimap-panel" class="hidden no-print absolute left-3 bottom-3 z-20 rounded-xl border shadow-md p-1" style="background: var(--panel-bg); border-color: var(--panel-border);" title="Nhấp hoặc kéo để di chuyển vùng nhìn">
+        <svg id="minimap-svg" width="220" height="150" preserveAspectRatio="none" style="display:block;cursor:crosshair;touch-action:none" aria-label="Bản đồ tổng quan"></svg>
+      </div>
+
       <!-- Bottom-Right Zoom & Navigation Controls -->
       <div class="no-print absolute bottom-3 right-3 flex items-center gap-1 p-1 rounded-xl border shadow-md z-20" style="background: var(--panel-bg); border-color: var(--panel-border);">
         <button onclick="zoomBy(0.85)" title="Thu nhỏ (-)" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 font-bold text-sm">−</button>
@@ -332,6 +338,7 @@
         <button onclick="fitToScreen()" title="Vừa màn hình" class="px-2.5 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium">⊡ Vừa khung</button>
         <button onclick="fitToSelection()" title="Vừa vùng chọn (Ctrl+0)" class="px-2.5 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium">⊡ Vùng chọn</button>
         <button onclick="toggleGrid()" title="Ẩn/Hiện lưới nền" class="px-2 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">⊞</button>
+        <button onclick="toggleMinimap()" title="Bản đồ tổng quan (minimap)" class="w-8 h-8 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 text-xs">🗺</button>
       </div>
 
       <!-- Floating Layers Panel -->
@@ -411,6 +418,12 @@
         <div class="flex gap-2">
           <button onclick="saveCurrentToLibrary()" class="flex-1 py-2.5 rounded-xl bg-blue-600 text-white font-semibold hover:bg-blue-700">
             💾 Lưu sơ đồ hiện tại vào Kho
+          </button>
+        </div>
+        <div class="flex gap-2">
+          <input id="snapshot-name" type="text" placeholder="Tên phiên bản (để trống = theo giờ)" class="flex-1 min-w-0 p-2.5 rounded-xl border text-xs" style="background:var(--bg-canvas);border-color:var(--panel-border)" onkeydown="if(event.key==='Enter'){event.preventDefault();saveSnapshotToLibrary();}" />
+          <button onclick="saveSnapshotToLibrary()" class="px-3 py-2.5 rounded-xl border font-semibold hover:bg-slate-100 dark:hover:bg-slate-800 shrink-0" title="Chụp snapshot của sơ đồ hiện tại để khôi phục về sau">
+            📸 Chụp phiên bản
           </button>
         </div>
         <div id="saved-diagrams-list" class="space-y-2"></div>
@@ -517,6 +530,8 @@
   <script src="data/i18n-dict-enh.js"></script>
   <script src="data/i18n-dict-v2-v8.js"></script>
   <script src="data/i18n-dict-v9.js"></script>
+  <script src="data/i18n-dict-v10.js"></script>
+  <script src="data/i18n-dict-v11.js"></script>
 
   <!-- 2. Lõi dữ liệu, Mẫu sơ đồ & Hình học (Core State & Geometry) -->
   <script src="js/state.js"></script>
@@ -535,6 +550,9 @@
   <script src="js/auto-layout.js"></script>
   <script src="js/custom-shapes.js"></script>
   <script src="js/app-settings-io.js"></script>
+  <script src="js/entity-finder.js"></script>
+  <script src="js/minimap.js"></script>
+
   <script src="js/color-palette.js"></script>
 
   <!-- 4. Xuất/Nhập & Phân tích (I/O & Analytical Workbench) -->

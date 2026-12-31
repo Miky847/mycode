@@ -862,6 +862,9 @@
         } else if ((e.ctrlKey || e.metaKey) && e.key === '0') {
           e.preventDefault();
           if (typeof fitToSelection === 'function') fitToSelection();
+        } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f') {
+          e.preventDefault();
+          if (typeof openEntityFinder === 'function') openEntityFinder();
         } else if ((e.ctrlKey || e.metaKey) && e.altKey && e.key.toLowerCase() === 'c' && !e.shiftKey) {
           e.preventDefault();
           if (typeof copySelectedFormat === 'function') copySelectedFormat();

@@ -1210,6 +1210,7 @@
       document.getElementById('layer-count').textContent = state.layers.length;
       renderLayersList();
       renderQuickActionBar();
+      if (typeof renderMinimap === 'function') { try { renderMinimap(); } catch (_) {} }
     }
 
     function renderQuickActionBar() {

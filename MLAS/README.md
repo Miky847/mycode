@@ -20,6 +20,8 @@ My_LinkBoard_Analyst_Studio_MLAS/
 │   ├── i18n-dict-enh.js               # Bản dịch tính năng enhancements (67 khóa × 9 ngoại ngữ)
 │   ├── i18n-dict-v2-v8.js             # Bản dịch gộp đợt 1–7 (gồm cựu v2..v8; gộp đợt 8 để giảm số request)
 │   ├── i18n-dict-v9.js                # Bản dịch đợt 8 (autosave có mốc thời gian, khôi phục, dán định dạng cho nhóm)
+│   ├── i18n-dict-v10.js               # Bản dịch đợt 9 (tìm thực thể Ctrl+F, minimap)
+│   ├── i18n-dict-v11.js               # Bản dịch đợt 10 (ảnh chụp phiên bản trong Kho sơ đồ)
 │   └── templates.js                   # 5 mẫu sơ đồ phân tích & hàm nạp mẫu
 └── js/                                # Mã nguồn nghiệp vụ tách theo trách nhiệm
     ├── state.js                       # State, IndexedDB/localStorage, migrate, validate, undo/redo, autosave
@@ -43,6 +45,8 @@ My_LinkBoard_Analyst_Studio_MLAS/
     ├── auto-layout.js                 # Dàn trang tự động (vùng chọn/toàn trang, 3 thuật toán + tự chọn)
     ├── custom-shapes.js               # Hình tự vẽ đóng kín + thư viện hình tùy chỉnh (localStorage)
     ├── app-settings-io.js             # Xuất/nhập cài đặt ứng dụng qua Excel (gồm thư viện hình)
+    ├── entity-finder.js               # Tìm thực thể theo tên/bí danh/định danh (Ctrl+F), nhảy tới kết quả
+    ├── minimap.js                     # Bản đồ tổng quan (minimap): khung nhìn, nhấp/kéo để di chuyển
     ├── i18n-engine.js                 # Engine dịch DOM động & nhập/xuất Excel ngôn ngữ
     └── app-init.js                    # Khởi chạy ứng dụng khi DOMContentLoaded
 ```
@@ -156,3 +160,11 @@ Thực thể có `shapeText` (chữ trong hình) hỗ trợ thêm kiểu riêng 
 - **Chỉ báo autosave rõ ràng**: dòng trạng thái dưới ô tiêu đề hiện "Đã lưu tự động • HH:mm" sau mỗi lần lưu thành công (đỏ khi không lưu được); khi khởi động khôi phục được dữ liệu đã lưu thì dòng trạng thái hiện "Đã khôi phục dữ liệu đã lưu • <ngày>", và nếu phải khôi phục từ bản sao localStorage (IndexedDB không khả dụng) thì hiện toast cảnh báo.
 - **Excel hình tự do**: sheet `Entities` của Lưu dự án Excel có thêm cột `CustomPath` (JSON điểm chuẩn hóa) và `Smooth`; nhập từ bảng quan hệ cũng đọc lại hai cột này để dựng lại hình tự vẽ.
 - **Gộp từ điển**: bảy file `i18n-dict-v2.js`…`i18n-dict-v8.js` gộp thành một `data/i18n-dict-v2-v8.js` (giảm 6 request khi tải trang, toàn bộ khóa giữ nguyên); bản dịch đợt 8 ở `data/i18n-dict-v9.js`.
+
+## v32: Đợt 9 — tìm thực thể (Ctrl+F) + minimap
+- **Tìm thực thể** (`js/entity-finder.js`, nút 🔍 Tìm trên thanh tiêu đề hoặc **Ctrl+F**): ô tìm nổi giữa trên canvas lọc theo tên, chữ trong hình, phụ đề, bí danh và định danh (có/không dấu); Enter/↓ đi tới kết quả tiếp, Shift+Enter/↑ quay lại, nhấp kết quả hoặc Enter để nhảy tới — thực thể được chọn và vừa khung (`fitToSelection()`), Esc đóng panel.
+- **Minimap** (`js/minimap.js`, nút 🗺 ở cụm zoom): vẽ khung trang (hoặc bbox nội dung), liên kết, thực thể, hộp chữ và khung nhìn hiện tại ở góc dưới-trái; nhấp/kéo trên minimap để di chuyển viewport tới vị trí đó; trạng thái bật/tắt lưu ở `mlas_minimap_on`; tự vẽ lại sau mỗi lần dựng sơ đồ. Bản dịch ở `data/i18n-dict-v10.js`.
+
+## v33: Đợt 10 — Ảnh chụp phiên bản trong Kho sơ đồ
+- **Chụp phiên bản** (`js/ui-workspace.js`, modal Kho sơ đồ): ô nhập tên + nút 📸 Chụp phiên bản lưu snapshot có tên của sơ đồ hiện tại (để trống thì đặt theo giờ) bên cạnh các mục sơ đồ đã lưu; giới hạn lưu tách riêng — tối đa 25 sơ đồ và 15 phiên bản, sắp xếp mới nhất lên đầu theo `createdAt`.
+- **Danh sách Kho**: phiên bản hiện nhãn 📸 Phiên bản kèm tên sơ đồ gốc, nút **Mở phiên bản** để khôi phục đúng trạng thái đã chụp (vẫn hoàn tác được bằng Ctrl+Z như mở sơ đồ từ kho), nút ✏️ đổi tên phiên bản; xóa như mục thường. Mục thư viện cũ (không có `kind`) vẫn đọc và mở bình thường. Bản dịch ở `data/i18n-dict-v11.js`.
